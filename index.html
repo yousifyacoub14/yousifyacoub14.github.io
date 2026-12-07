@@ -438,7 +438,7 @@
      الحالة
      ========================================================= */
   var grid = new Uint8Array(N * N);      // 0 = فاضى، 1..6 = لون
-  var PIECES_PER_TURN = 4;
+  var PIECES_PER_TURN = 3;
   var TURN_BUDGET = 14;          // أقصى مجموع خانات فى الدور الواحد
   var pieces = new Array(PIECES_PER_TURN);  // {shape, color, used}
   var score = 0;
@@ -730,10 +730,9 @@
   }
 
   function newTurn() {
-    var tries = 0, set, fits, total;
-    do {
-      set = [randSmall(), randBig()];
-      for (var i = 2; i < PIECES_PER_TURN; i++) set.push(randShape());
+    var tries = 0, set, fits, total;    do {
+      set = [randBig()];
+      for (var i = 1; i < PIECES_PER_TURN; i++) set.push(randShape());
       tries++;
       fits = 0; total = 0;
       for (var k = 0; k < set.length; k++) {
