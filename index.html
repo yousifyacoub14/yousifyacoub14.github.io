@@ -91,7 +91,7 @@
   #hud #pibar{ display:none; align-items:center; justify-content:flex-start; gap:6px; font-size:11px; line-height:1; color:var(--muted); direction:ltr; unicode-bidi:isolate; max-width:100%; overflow:hidden; margin-top:4px; }
   #hud #pibar.on{ display:flex; }
   #menuButton{ width:44px; height:44px; padding:0; font-size:26px; line-height:1; border-radius:14px; background:var(--panel); border:1px solid var(--line); color:var(--txt); }
-  #gameMenu{ position:absolute; top:50px; right:0; z-index:33; width:min(78vw,270px); display:flex; flex-direction:column; gap:4px; padding:8px; border:1px solid var(--line); border-radius:16px; background:#111a2b; box-shadow:0 14px 40px rgba(0,0,0,.48); direction:rtl; }
+  #gameMenu{ position:fixed; top:calc(12px + env(safe-area-inset-top, 0px) + 54px); right:16px; z-index:33; width:min(270px, calc(100vw - 32px)); display:flex; flex-direction:column; gap:4px; padding:8px; border:1px solid var(--line); border-radius:16px; background:#111a2b; box-shadow:0 14px 40px rgba(0,0,0,.48); direction:rtl; }
   #gameMenu[hidden]{ display:none; }
   #gameMenu:not([hidden]){ display:flex; }
   #gameMenu .menu-item{ flex:none; width:100%; min-height:40px; padding:8px 12px; text-align:right; background:transparent; border:0; border-radius:10px; color:var(--txt); font:inherit; cursor:pointer; }
