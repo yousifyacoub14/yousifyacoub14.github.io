@@ -106,6 +106,11 @@
   #stage.picking-assist #hint{ color:#b7d8ff; }
   #paymentStatus{ min-height:1.2em; width:100%; max-width:560px; text-align:center; color:var(--muted); font-size:12px; padding:0 12px; }
   #paymentStatus[hidden]{ display:none; }
+  .token-stat{ min-width:78px; }
+  .status-actions{ display:flex; justify-content:center; gap:8px; margin-top:5px; }
+  .status-action{ border:1px solid var(--line); background:var(--panel); color:var(--txt); border-radius:10px; padding:5px 10px; font:inherit; font-size:12px; cursor:pointer; }
+  .status-action[hidden]{ display:none; }
+  .status-action.primary{ background:#2d7be0; border-color:#2d7be0; color:#fff; font-weight:700; }
   @media (max-height:720px){ #hud{ padding-top:calc(8px + env(safe-area-inset-top, 0px)); } #statGroup .stat{ padding:4px 10px; } #statGroup .stat .val{ font-size:19px; } #stage{ gap:12px; } }
 
   /* ---------- overlay ---------- */
@@ -145,6 +150,12 @@
   .card-score .box span{ display:block; font-size:11px; color:var(--muted); margin-bottom:2px; }
   .card .btn{ width:100%; }
   .card .btn + .btn{ margin-top:10px; }
+  .gameover-actions{ margin:10px 0 4px; display:grid; gap:6px; }
+  .gameover-actions[hidden]{ display:none; }
+  .gameover-actions .btn{ width:100%; padding:10px 12px; font-size:14px; }
+  #overlay:has(.gameover-actions:not([hidden])) .card-score{ margin:8px 0 10px; }
+  #overlay:has(.gameover-actions:not([hidden])) .card-score .box{ padding:6px; }
+  #overlay:has(.gameover-actions:not([hidden])) #overlayBtn{ padding:11px 12px; font-size:14px; }
   .card-score .box b{
     font-size:22px; font-variant-numeric:tabular-nums; direction:ltr; unicode-bidi:isolate;
   }
@@ -184,7 +195,7 @@
     appId: '',
 
     version: '2.0',
-    paidPrices: Object.freeze({ rotate: '0.3', deletePiece: '0.5' }),
+    tokenEconomy: Object.freeze({ buyPi: 1, buyTokens: 100, rotate: 10, deletePiece: 20 }),
 
     /* 'auto' = true جوه sandbox.minepi.com أو localhost (Testnet)،
        و false على الدومين الحقيقى جوه Pi Browser.
@@ -303,6 +314,7 @@
     <div id="statGroup">
       <div class="stat"><span class="lbl">النقاط</span><span class="val" id="score">0</span></div>
       <div class="stat"><span class="lbl">أفضل</span><span class="val" id="best">0</span></div>
+      <div class="stat token-stat" id="tokenStat" hidden><span class="lbl">توكنات</span><span class="val" id="tokenBalance">—</span></div>
       <div id="combo">كومبو ×2</div>
     </div>
     <div id="menuWrap">
@@ -312,6 +324,7 @@
         <button class="menu-item" type="button" data-menu="pause">إيقاف مؤقت</button>
         <button class="menu-item" type="button" data-menu="rotate" hidden>تدوير قطعة</button>
         <button class="menu-item" type="button" data-menu="delete" hidden>حذف قطعة</button>
+        <button class="menu-item" type="button" data-menu="buy" hidden>شراء توكن</button>
         <button class="menu-item" type="button" data-menu="help">مساعدة</button>
         <button class="menu-item" type="button" data-menu="about">حول التطبيق</button>
       </nav>
@@ -323,7 +336,16 @@
 <main id="stage">
   <canvas id="game"></canvas>
   <div id="hint">اسحب القطعة على الشبكة<br>اكمل سطر أو عمود وهو يتمسح</div>
-  <div id="paymentStatus" role="status" aria-live="polite" hidden></div>
+  <div id="paymentStatus" role="status" aria-live="polite" hidden>
+    <span id="paymentStatusText"></span>
+    <div class="status-actions">
+      <button class="status-action" id="buyTokensNow" type="button" hidden>شراء توكن</button>
+      <button class="status-action" id="retrySpend" type="button" hidden>إعادة المحاولة</button>
+      <button class="status-action primary" id="confirmRotate" type="button" hidden>تدوير ١٠ توكن</button>
+      <button class="status-action primary" id="confirmDelete" type="button" hidden>حذف ٢٠ توكن</button>
+      <button class="status-action" id="cancelRotate" type="button" hidden>إلغاء</button>
+    </div>
+  </div>
 </main>
 
 <div id="overlay" class="hidden">
@@ -333,6 +355,11 @@
     <div class="card-score" id="overlayScore" style="display:none">
       <div class="box"><span>النقاط</span><b id="ovScore">0</b></div>
       <div class="box"><span>أفضل</span><b id="ovBest">0</b></div>
+    </div>
+    <div class="gameover-actions" id="gameOverActions" hidden>
+      <button class="btn" id="gameOverRotate" type="button">تدوير قطعة (١٠ توكن)</button>
+      <button class="btn" id="gameOverDelete" type="button">حذف قطعة (٢٠ توكن)</button>
+      <button class="btn" id="gameOverBuy" type="button">شراء توكن</button>
     </div>
     <button class="btn primary" id="overlayBtn" type="button">كمّل</button>
     <button class="btn" id="overlayBtn2" type="button" style="display:none">لعبة جديدة</button>
@@ -438,10 +465,38 @@
   var gameMenu = document.getElementById('gameMenu');
   var menuRotate = gameMenu.querySelector('[data-menu=rotate]');
   var menuDelete = gameMenu.querySelector('[data-menu=delete]');
+  var menuBuy = gameMenu.querySelector('[data-menu=buy]');
   var selectionMode = null;
+  var rotationPreview = null;
+  var deletePreview = null;
   var statusEl = document.getElementById('paymentStatus');
-  function setStatus(message) { if (statusEl) { var wasHidden = statusEl.hidden; statusEl.textContent = message || ''; statusEl.hidden = !message; if (wasHidden !== statusEl.hidden) window.dispatchEvent(new Event('resize')); } }
-  window.GameUI = { menuRotate: menuRotate, menuDelete: menuDelete, setStatus: setStatus };
+  var statusTextEl = document.getElementById('paymentStatusText');
+  var buyNowBtn = document.getElementById('buyTokensNow');
+  var retrySpendBtn = document.getElementById('retrySpend');
+  var confirmRotateBtn = document.getElementById('confirmRotate');
+  var confirmDeleteBtn = document.getElementById('confirmDelete');
+  var cancelRotateBtn = document.getElementById('cancelRotate');
+  var tokenStat = document.getElementById('tokenStat');
+  var tokenBalanceEl = document.getElementById('tokenBalance');
+  tokenStat.hidden = true;
+  function setStatus(message, opts) {
+    if (!statusEl) return;
+    var wasHidden = statusEl.hidden;
+    statusTextEl.textContent = message || '';
+    statusEl.hidden = !message;
+    buyNowBtn.hidden = !(opts && opts.offerBuy);
+    retrySpendBtn.hidden = !(opts && opts.retrySpend);
+    confirmRotateBtn.hidden = !(opts && opts.confirmRotate);
+    confirmDeleteBtn.hidden = !(opts && opts.confirmDelete);
+    cancelRotateBtn.hidden = !(opts && opts.cancelRotate);
+    if (wasHidden !== statusEl.hidden) window.dispatchEvent(new Event('resize'));
+  }
+  window.GameUI = { menuRotate: menuRotate, menuDelete: menuDelete, menuBuy: menuBuy, setStatus: setStatus, closeMenu: function () { gameMenu.hidden = true; menuButton.setAttribute('aria-expanded', 'false'); } };
+  buyNowBtn.addEventListener('click', function () { if (window.TokenWallet) window.TokenWallet.buyTokens(); });
+  retrySpendBtn.addEventListener('click', function () { if (window.TokenWallet) window.TokenWallet.retrySpend(); });
+  confirmRotateBtn.addEventListener('click', function () { if (window.TokenWallet) window.TokenWallet.confirmRotation(); });
+  confirmDeleteBtn.addEventListener('click', function () { if (window.TokenWallet) window.TokenWallet.confirmDeletion(); });
+  cancelRotateBtn.addEventListener('click', function () { if (window.BlockGame) { if (window.BlockGame.getDeletePreview()) window.BlockGame.cancelDeletePreview(); else window.BlockGame.cancelRotationPreview(); } });
   var scoreEl = document.getElementById('score');
   var bestEl = document.getElementById('best');
   var comboEl = document.getElementById('combo');
@@ -451,6 +506,10 @@
   var overlayScore = document.getElementById('overlayScore');
   var overlayBtn = document.getElementById('overlayBtn');
   var overlayBtn2 = document.getElementById('overlayBtn2');
+  var gameOverActions = document.getElementById('gameOverActions');
+  var gameOverRotateBtn = document.getElementById('gameOverRotate');
+  var gameOverDeleteBtn = document.getElementById('gameOverDelete');
+  var gameOverBuyBtn = document.getElementById('gameOverBuy');
   var ovScore = document.getElementById('ovScore');
   var ovBest = document.getElementById('ovBest');
 
@@ -820,11 +879,11 @@
 
   function saveState() {
     if (!canStore) return;
-    if (phase === 'over') { clearState(); return; }
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify({
         v: 1,
         g: grid.join(''),
+        over: phase === 'over' ? 1 : 0,
         s: score,
         cb: combo,
         p: pieces.map(function (p) { return p ? { i: p.shape.i, c: p.color, u: p.used ? 1 : 0, w: p.shape.w, h: p.shape.h, cells: p.shape.cells } : null; })
@@ -853,7 +912,7 @@
       }
       var s = parseInt(d.s, 10);
       if (!isFinite(s) || s < 0) s = 0;
-      if (!filled && !s) return null;              // مفيش حاجة تستاهل الاستكمال
+      if (!filled && !s && !d.over) return null;   // مفيش حاجة تستاهل الاستكمال
       if (!Array.isArray(d.p) || d.p.length !== PIECES_PER_TURN) return null;
       var ps = [];
       for (var j = 0; j < d.p.length; j++) {
@@ -870,7 +929,7 @@
       }
       var cb = parseInt(d.cb, 10);
       if (!isFinite(cb) || cb < 0) cb = 0;
-      return { grid: g, score: s, combo: cb, pieces: ps };
+      return { grid: g, score: s, combo: cb, pieces: ps, over: !!d.over };
     } catch (e) { return null; }
   }
 
@@ -883,12 +942,15 @@
     popMap.clear();
     cancelDrag();
     busy = false;
-    phase = 'play';
+    phase = st.over ? 'over' : 'play';
+    overlayMode = st.over ? 'over' : 'play';
+    gameOverActions.hidden = !st.over;
     scoreEl.textContent = fmt.format(score);
     updateComboUI();
     overlay.classList.add('hidden');
     overlayBtn2.style.display = 'none';
-    if (pieces.every(function (p) { return !p || p.used; })) newTurn();
+    if (st.over) { overlayTitle.textContent = 'مفيش حركة متاحة'; overlaySub.textContent = 'تقدر تستخدم مساعدة أو تنهي الجولة مجاناً. ما فيش توكنات هتتخصم إلا بعد التأكيد.'; overlayScore.style.display = 'flex'; ovScore.textContent = fmt.format(score); ovBest.textContent = fmt.format(best); overlayBtn.textContent = 'إنهاء الجولة / ابدأ من جديد'; overlay.classList.remove('hidden'); }
+    else if (pieces.every(function (p) { return !p || p.used; })) newTurn();
     dirty = true;
   }
 
@@ -1003,19 +1065,21 @@
     phase = 'over';
     overlayMode = 'over';
     cancelDrag();
-    clearState();
-    overlayTitle.textContent = 'خلصت اللعبة';
-    overlaySub.textContent = 'مفيش قطعة تنفع تتحط';
+    saveState();
+    gameOverActions.hidden = false;
+    overlayTitle.textContent = 'مفيش حركة متاحة';
+    overlaySub.textContent = 'تقدر تستخدم مساعدة أو تنهي الجولة مجاناً. ما فيش توكنات هتتخصم إلا بعد التأكيد.';
     overlayScore.style.display = 'flex';
     ovScore.textContent = fmt.format(score);
     ovBest.textContent = fmt.format(best);
-    overlayBtn.textContent = 'من الأول';
+    overlayBtn.textContent = 'إنهاء الجولة / ابدأ من جديد';
     overlayBtn2.style.display = 'none';
     overlay.classList.remove('hidden');
     vibrate([20, 60, 20]);
   }
 
   function restart() {
+    rotationPreview = null; deletePreview = null; gameOverActions.hidden = true;
     grid.fill(0);
     score = 0;
     combo = 0;
@@ -1025,6 +1089,7 @@
     busy = false;
     phase = 'play';
     overlayMode = 'play';
+    gameOverActions.hidden = true;
     scoreEl.textContent = '0';
     updateComboUI();
     overlay.classList.add('hidden');
@@ -1175,7 +1240,8 @@
         continue;
       }
       if (drag && drag.slot === s3) continue;
-      drawPieceCells(p3.shape, COLORS[p3.color - 1], box.x, box.y, box.scale, 1);
+      var visibleShape = rotationPreview && rotationPreview.slot === s3 ? rotationPreview.shape : p3.shape;
+      drawPieceCells(visibleShape, COLORS[p3.color - 1], box.x, box.y, box.scale, 1);
     }
 
     // رجوع القطعة
@@ -1241,8 +1307,21 @@
   }
 
   function onDown(e) {
+    if (rotationPreview) {
+      if ((phase !== 'play' && phase !== 'over') || busy || paymentPending) { e.preventDefault(); return; }
+      var previewPt = toLocal(e);
+      var previewBox = slotBox(rotationPreview.slot);
+      var previewPad = Math.max(10, previewBox.scale * 0.55);
+      if (previewPt.x >= previewBox.x - previewPad && previewPt.x <= previewBox.x + previewBox.w + previewPad &&
+          previewPt.y >= previewBox.y - previewPad && previewPt.y <= previewBox.y + previewBox.h + previewPad) {
+        window.BlockGame.cycleRotationPreview();
+        setStatus(rotationPreview.turns === 0 ? 'معاينة التدوير: ٠° · اضغط القطعة لتدويرها، ثم أكّد أو ألغِ.' : 'معاينة التدوير: ' + (rotationPreview.turns * 90) + '° · اضغط القطعة لتغيير الاتجاه، ثم أكّد أو ألغِ.', { confirmRotate: true, cancelRotate: true });
+      }
+      e.preventDefault();
+      return;
+    }
     if (selectionMode) {
-      if (phase !== 'play' || busy || paymentPending) return;
+      if ((phase !== 'play' && phase !== 'over') || busy || paymentPending) return;
       var pickPt = toLocal(e);
       for (var pick = 0; pick < pieces.length; pick++) {
         var candidate = pieces[pick];
@@ -1255,7 +1334,13 @@
           selectionMode = null;
           canvas.classList.remove('picking-piece');
           stage.classList.remove('picking-assist');
-          if (window.PaidAssists) window.PaidAssists.spendForAssist(chosenMode, pick);
+          if (chosenMode === 'rotate' && window.BlockGame) {
+            window.BlockGame.beginRotationPreview(pick);
+            setStatus('معاينة التدوير: ٠° · اضغط القطعة لتدويرها، ثم أكّد أو ألغِ.', { confirmRotate: true, cancelRotate: true });
+          } else if (chosenMode === 'delete' && window.BlockGame) {
+            window.BlockGame.beginDeletePreview(pick);
+            setStatus('حذف هذه القطعة مقابل ٢٠ توكن؟', { confirmDelete: true, cancelRotate: true });
+          } else if (window.PaidAssists) window.PaidAssists.spendForAssist(chosenMode, pick);
           e.preventDefault();
           dirty = true;
           return;
@@ -1379,16 +1464,18 @@
   }
   function beginPieceSelection(action) {
     closeMenu();
-    if (phase !== 'play' || busy || paymentPending) return;
+    if ((phase !== 'play' && phase !== 'over') || busy || paymentPending) return;
     if (!window.__piAuth || !window.Pi || typeof window.Pi.createPayment !== 'function') {
       setStatus('افتح اللعبة في Pi Browser لاستخدام المساعدة المدفوعة.');
+      if (phase === 'over') { overlay.classList.remove('hidden'); }
       return;
     }
     selectionMode = action;
     canvas.classList.add('picking-piece');
     stage.classList.add('picking-assist');
-    var price = action === 'rotate' ? window.PI_CONFIG.paidPrices.rotate : window.PI_CONFIG.paidPrices.deletePiece;
-    setStatus(action === 'rotate' ? 'تدوير قطعة · ' + price + ' Pi. اضغط على القطعة التي تريد تدويرها.' : 'حذف قطعة · ' + price + ' Pi. اضغط على القطعة التي تريد حذفها.');
+    var cost = action === 'rotate' ? window.PI_CONFIG.tokenEconomy.rotate : window.PI_CONFIG.tokenEconomy.deletePiece;
+    overlay.classList.add('hidden');
+    setStatus(action === 'rotate' ? 'تدوير قطعة · ' + cost + ' توكن. اضغط على القطعة التي تريد تدويرها.' : 'حذف قطعة · ' + cost + ' توكن. اضغط على القطعة التي تريد حذفها.');
   }
   function runMenuAction(action) {
     closeMenu();
@@ -1398,7 +1485,8 @@
     else if (action === 'pause') { togglePause(); gameMenu.querySelector('[data-menu=pause]').textContent = phase === 'paused' ? 'استئناف' : 'إيقاف مؤقت'; }
     else if (action === 'rotate') beginPieceSelection('rotate');
     else if (action === 'delete') beginPieceSelection('delete');
-    else if (action === 'help') openModal('مساعدة', 'ضع القطع الأربع على الشبكة، وأكمل صفاً أو عموداً لمسحه. اسحب أي قطعة إلى مكانها. من القائمة يمكنك اختيار قطعة لتدويرها أو حذفها، وستظهر تكلفة المساعدة قبل الدفع عبر Pi.', 'help');
+    else if (action === 'buy') { if (window.TokenWallet) window.TokenWallet.buyTokens(); }
+    else if (action === 'help') openModal('مساعدة', 'ضع القطع الأربع على الشبكة، وأكمل صفاً أو عموداً لمسحه. اسحب أي قطعة إلى مكانها. استخدم التوكنات لتدوير القطع أو حذفها، واشترِ المزيد من القائمة.', 'help');
     else if (action === 'about') openModal('حول التطبيق', 'بلوك بازل\nلعبة تركيب قطع على شبكة.\nالإصدار 1.0', 'about');
   }
   menuButton.addEventListener('click', function (e) {
@@ -1410,13 +1498,17 @@
     var item = e.target.closest('[data-menu]');
     if (item && !item.disabled && !item.hidden) runMenuAction(item.getAttribute('data-menu'));
   });
+  gameOverRotateBtn.addEventListener('click', function () { beginPieceSelection('rotate'); });
+  gameOverDeleteBtn.addEventListener('click', function () { beginPieceSelection('delete'); });
+  gameOverBuyBtn.addEventListener('click', function () { if (window.TokenWallet) window.TokenWallet.buyTokens(); });
   document.addEventListener('pointerdown', function (e) {
     if (!gameMenu.hidden && !e.target.closest('#menuWrap')) closeMenu();
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeMenu(); selectionMode = null; canvas.classList.remove('picking-piece'); stage.classList.remove('picking-assist'); setStatus(''); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeMenu(); selectionMode = null; canvas.classList.remove('picking-piece'); stage.classList.remove('picking-assist'); if (rotationPreview && window.BlockGame) window.BlockGame.cancelRotationPreview(); else setStatus(''); } });
   overlayBtn.addEventListener('click', function () {
     if (overlayMode === 'resume') {
       overlay.classList.add('hidden');
+      gameOverActions.hidden = true;
       overlayBtn2.style.display = 'none';
       overlayMode = 'play';
       phase = 'play';
@@ -1428,25 +1520,83 @@
   });
   overlayBtn2.addEventListener('click', function () { clearState(); restart(); });
 
+  function rotatedShape(shape) {
+    var cells = shape.cells.map(function (cell) { return [cell[1], shape.h - 1 - cell[0]]; });
+    var minR = Math.min.apply(null, cells.map(function (cell) { return cell[0]; }));
+    var minC = Math.min.apply(null, cells.map(function (cell) { return cell[1]; }));
+    cells = cells.map(function (cell) { return [cell[0] - minR, cell[1] - minC]; });
+    return { i: shape.i, cells: cells, w: shape.h, h: shape.w, n: cells.length };
+  }
   function rotatePieceAt(slot) {
     if (phase !== 'play' || busy) return false;
     var p = pieces[slot];
     if (!p || p.used) return false;
-    var cells = p.shape.cells.map(function (cell) { return [cell[1], p.shape.h - 1 - cell[0]]; });
-    var minR = Math.min.apply(null, cells.map(function (cell) { return cell[0]; }));
-    var minC = Math.min.apply(null, cells.map(function (cell) { return cell[1]; }));
-    cells = cells.map(function (cell) { return [cell[0] - minR, cell[1] - minC]; });
-    p.shape = { i: p.shape.i, cells: cells, w: p.shape.h, h: p.shape.w, n: cells.length };
+    p.shape = rotatedShape(p.shape);
     saveState();
     dirty = true;
     return true;
   }
+  function beginRotationPreview(slot) {
+    var p = pieces[slot];
+    if ((phase !== 'play' && phase !== 'over') || busy || paymentPending || !p || p.used) return false;
+    rotationPreview = { slot: slot, original: p.shape, shape: p.shape, turns: 0 };
+    dirty = true;
+    return true;
+  }
+  function cycleRotationPreview() {
+    if (!rotationPreview || busy || paymentPending) return false;
+    rotationPreview.shape = rotatedShape(rotationPreview.shape);
+    rotationPreview.turns = (rotationPreview.turns + 1) % 4;
+    dirty = true;
+    return true;
+  }
+  function cancelRotationPreview() {
+    if (!rotationPreview || busy || paymentPending) return false;
+    rotationPreview = null;
+    if (phase === 'over') overlay.classList.remove('hidden');
+    setStatus('تم إلغاء المعاينة. لم تُخصم توكنات.');
+    dirty = true;
+    return true;
+  }
+  function beginDeletePreview(slot) {
+    var p = pieces[slot];
+    if ((phase !== 'play' && phase !== 'over') || busy || paymentPending || !p || p.used) return false;
+    deletePreview = { slot: slot };
+    dirty = true;
+    return true;
+  }
+  function cancelDeletePreview() {
+    if (!deletePreview || busy || paymentPending) return false;
+    deletePreview = null;
+    if (phase === 'over') overlay.classList.remove('hidden');
+    setStatus('تم الإلغاء. لم تُخصم توكنات.');
+    return true;
+  }
+  function confirmDeletePreview(slot) {
+    if (!deletePreview || deletePreview.slot !== slot) return false;
+    deletePreview = null;
+    return deletePieceAt(slot);
+  }
+  function commitRotationPreview(slot) {
+    if (!rotationPreview || rotationPreview.slot !== slot || !pieces[slot] || pieces[slot].used) return false;
+    var wasOver = phase === 'over';
+    pieces[slot].shape = rotationPreview.shape;
+    rotationPreview = null;
+    if (wasOver) phase = 'play';
+    saveState();
+    dirty = true;
+    if (wasOver) afterMove();
+    return true;
+  }
   function deletePieceAt(slot) {
-    if (phase !== 'play' || busy) return false;
+    if ((phase !== 'play' && phase !== 'over') || busy) return false;
+    var wasOver = phase === 'over';
+    if (wasOver) { phase = 'play'; }
     var p = pieces[slot];
     if (!p || p.used) return false;
     p.used = true;
-    afterMove();
+    if (wasOver) { saveState(); dirty = true; afterMove(); }
+    else afterMove();
     return true;
   }
   function rotateNextPiece() {
@@ -1464,8 +1614,17 @@
     rotateNextPiece: rotateNextPiece,
     deleteNextPiece: deleteNextPiece,
     rotatePieceAt: rotatePieceAt,
+    beginRotationPreview: beginRotationPreview,
+    cycleRotationPreview: cycleRotationPreview,
+    cancelRotationPreview: cancelRotationPreview,
+    commitRotationPreview: commitRotationPreview,
+    getRotationPreview: function () { return rotationPreview; },
+    beginDeletePreview: beginDeletePreview,
+    getDeletePreview: function () { return deletePreview; },
+    cancelDeletePreview: cancelDeletePreview,
+    confirmDeletePreview: confirmDeletePreview,
     deletePieceAt: deletePieceAt,
-    canUsePaidPower: function () { return phase === 'play' && !busy && !paymentPending && pieces.some(function (p) { return p && !p.used; }); },
+    canUsePaidPower: function () { return (phase === 'play' || phase === 'over') && !busy && !paymentPending && pieces.some(function (p) { return p && !p.used; }); },
     setPaidPending: function (pending) {
       paymentPending = !!pending;
       if (paymentPending) cancelDrag();
@@ -1572,27 +1731,31 @@
 (function () {
   'use strict';
 
-  var prices = window.PI_CONFIG.paidPrices;
+  var economy = window.PI_CONFIG.tokenEconomy;
   var backend = 'https://nuri-payments.vercel.app/api/';
   var rotateBtn = window.GameUI.menuRotate;
   var deleteBtn = window.GameUI.menuDelete;
+  var buyBtn = window.GameUI.menuBuy;
+  var tokenStat = document.getElementById('tokenStat');
+  var tokenBalanceEl = document.getElementById('tokenBalance');
   var busy = false;
-  var applied = Object.create(null);
+  var pendingSpend = null;
+  var appliedRequests = Object.create(null);
 
-  function setStatus(message) { window.GameUI.setStatus(message); }
+  function setStatus(message, opts) { window.GameUI.setStatus(message, opts); }
   function setEnabled(enabled) {
     rotateBtn.hidden = !enabled;
     deleteBtn.hidden = !enabled;
+    buyBtn.hidden = !enabled;
+    tokenStat.hidden = !enabled;
   }
-  function post(path, payload) {
-    return fetch(backend + path, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    }).then(function (res) {
+  function requestJson(url, options) {
+    return fetch(url, options).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (body) {
-        if (!res.ok || body.ok === false) {
-          var error = new Error('payment-server-' + path + '-' + res.status);
+        body = body && typeof body === 'object' ? body : {};
+        body._status = res.status;
+        if (!res.ok && !(res.status === 402 && body.error === 'insufficient_tokens') && !(res.status === 409 && body.error === 'already_fulfilled')) {
+          var error = new Error(body.error || 'request-failed-' + res.status);
           error.status = res.status;
           error.code = body.error || body.code || '';
           throw error;
@@ -1601,121 +1764,208 @@
       });
     });
   }
-  function startPayment(action, amount, memo, slot) {
-    if (busy || !window.Pi || typeof window.Pi.createPayment !== 'function' || !window.__piAuth || !window.__piAuth.accessToken || !window.BlockGame || !window.BlockGame.canUsePaidPower()) return;
-    var accessToken = window.__piAuth.accessToken;
-    var actionName = action === 'rotate' ? 'rotate' : 'delete';
+  function getBalance() {
+    var token = window.__piAuth && window.__piAuth.accessToken;
+    if (!token) return Promise.reject(new Error('missing-access-token'));
+    return requestJson(backend + 'balance', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accessToken: token }) }).then(function (body) {
+      if (body.ok !== true || !Number.isInteger(Number(body.tokens)) || Number(body.tokens) < 0) throw new Error('invalid-balance-response');
+      showBalance(Number(body.tokens));
+      return Number(body.tokens);
+    });
+  }
+  function showBalance(tokens) {
+    tokenBalanceEl.textContent = String(tokens);
+    tokenStat.hidden = false;
+  }
+  function hideBalance() {
+    tokenBalanceEl.textContent = '—';
+    tokenStat.hidden = true;
+  }
+  function post(path, payload) {
+    return requestJson(backend + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  }
+  function newRequestId() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+    return 'spend-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+  }
+  function unlockGame() {
+    busy = false;
+    window.BlockGame.setPaidPending(false);
+    rotateBtn.disabled = false;
+    deleteBtn.disabled = false;
+    buyBtn.disabled = false;
+  }
+  function spend(action, slot, reuse) {
+    if (busy || !window.BlockGame || (!reuse && !window.BlockGame.canUsePaidPower())) return Promise.resolve(false);
+    if (!reuse && Number(tokenBalanceEl.textContent) < (action === 'rotate' ? economy.rotate : economy.deletePiece)) {
+      setStatus('رصيد التوكنات غير كافٍ. اشترِ توكنات للمتابعة.', { offerBuy: true, confirmRotate: action === 'rotate', cancelRotate: action === 'rotate' });
+      return Promise.resolve(false);
+    }
+    if (!reuse) pendingSpend = { action: action, slot: slot, requestId: newRequestId() };
+    if (!pendingSpend) return Promise.resolve(false);
     busy = true;
     window.BlockGame.setPaidPending(true);
     rotateBtn.disabled = true;
     deleteBtn.disabled = true;
-    setStatus('جارٍ فتح الدفع…');
+    setStatus('جارٍ استخدام التوكنات…');
+    var attempt = pendingSpend;
+    return post('spend', {
+      accessToken: window.__piAuth.accessToken,
+      action: attempt.action,
+      requestId: attempt.requestId
+    }).then(function (body) {
+      if (body.ok === true && Number.isInteger(Number(body.tokens)) && Number(body.tokens) >= 0) {
+        showBalance(Number(body.tokens));
+        var ok = false;
+        if (!appliedRequests[attempt.requestId]) {
+          ok = attempt.action === 'rotate' ? window.BlockGame.commitRotationPreview(attempt.slot) : (window.BlockGame.getDeletePreview() ? window.BlockGame.confirmDeletePreview(attempt.slot) : window.BlockGame.deletePieceAt(attempt.slot));
+          if (ok) appliedRequests[attempt.requestId] = true;
+        }
+        pendingSpend = null;
+        unlockGame();
+        setStatus(ok ? 'تم تطبيق المساعدة.' : 'تم خصم التوكنات، لكن القطعة لم تعد متاحة.');
+        return ok;
+      }
+      if (body._status === 402 && body.error === 'insufficient_tokens') {
+        if (Number.isInteger(Number(body.tokens)) && Number(body.tokens) >= 0) showBalance(Number(body.tokens));
+        pendingSpend = null;
+        unlockGame();
+        setStatus('رصيد التوكنات غير كافٍ. اشترِ توكنات للمتابعة.', { offerBuy: true, confirmRotate: attempt.action === 'rotate', confirmDelete: attempt.action === 'delete', cancelRotate: true });
+        return false;
+      }
+      throw new Error(body.error || 'invalid-spend-response');
+    }).catch(function (error) {
+      if (error && error.status === 402 && error.code === 'insufficient_tokens') {
+        if (Number.isInteger(Number(error.tokens)) && Number(error.tokens) >= 0) showBalance(Number(error.tokens));
+        pendingSpend = null;
+        unlockGame();
+        setStatus('رصيد التوكنات غير كافٍ. اشترِ توكنات للمتابعة.', { offerBuy: true, confirmRotate: attempt.action === 'rotate', confirmDelete: attempt.action === 'delete', cancelRotate: true });
+        return false;
+      }
+      busy = false;
+      window.BlockGame.setPaidPending(true);
+      rotateBtn.disabled = true;
+      deleteBtn.disabled = true;
+      setStatus('تعذر إتمام استخدام التوكنات. أعد المحاولة بنفس الطلب.', { retrySpend: true });
+      window.__tokenSpendError = String((error && error.message) || error);
+      return false;
+    });
+  }
+  function confirmDeletion() {
+    var preview = window.BlockGame && window.BlockGame.getDeletePreview();
+    if (!preview || busy || pendingSpend || !window.BlockGame.canUsePaidPower()) return Promise.resolve(false);
+    if (Number(tokenBalanceEl.textContent) < economy.deletePiece) {
+      setStatus('رصيد التوكنات غير كافٍ. اشترِ توكنات للمتابعة.', { offerBuy: true, confirmDelete: true, cancelRotate: true });
+      return Promise.resolve(false);
+    }
+    return spend('delete', preview.slot, false);
+  }
+  function confirmRotation() {
+    var preview = window.BlockGame && window.BlockGame.getRotationPreview();
+    if (!preview || preview.turns === 0 || busy || pendingSpend) return Promise.resolve(false);
+    if (!window.BlockGame.canUsePaidPower()) return Promise.resolve(false);
+    if (Number(tokenBalanceEl.textContent) < economy.rotate) {
+      setStatus('رصيد التوكنات غير كافٍ. اشترِ توكنات للمتابعة.', { offerBuy: true, confirmRotate: true, cancelRotate: true });
+      return Promise.resolve(false);
+    }
+    setStatus('جارٍ تأكيد التدوير…');
+    return spend('rotate', preview.slot, false);
+  }
+  function retrySpend() {
+    if (!pendingSpend || busy) return Promise.resolve(false);
+    return spend(pendingSpend.action, pendingSpend.slot, true);
+  }
+  function completeBuyPayment() {
+    var accessToken = window.__piAuth && window.__piAuth.accessToken;
+    if (!accessToken || busy) return;
+    busy = true;
+    window.BlockGame.setPaidPending(true);
+    rotateBtn.disabled = true;
+    deleteBtn.disabled = true;
+    buyBtn.disabled = true;
+    setStatus('جارٍ شراء التوكنات عبر Pi…');
     try {
       window.Pi.createPayment({
-        amount: Number(amount),
-        memo: memo,
-        metadata: { action: actionName }
+        amount: economy.buyPi,
+        memo: economy.buyTokens + ' tokens',
+        metadata: { action: 'buy_tokens' }
       }, {
         onReadyForServerApproval: function (paymentId) {
-          return post('approve', { paymentId: paymentId, accessToken: accessToken }).then(function () {
+          return post('approve', { paymentId: paymentId, accessToken: accessToken }).then(function (body) {
+            if (body.ok !== true) throw new Error('approval-not-confirmed');
             setStatus('تم تأكيد الدفع، جارٍ إتمامه…');
           });
         },
         onReadyForServerCompletion: function (paymentId, txid) {
-          return post('complete', { paymentId: paymentId, txid: txid, accessToken: accessToken }).then(function (result) {
-            if (!result || result.ok !== true) {
-              var invalid = new Error('payment-completion-not-confirmed');
-              invalid.status = 200;
-              invalid.code = result && (result.error || result.code) || '';
-              throw invalid;
-            }
-            if (!applied[paymentId]) {
-              var ok = action === 'rotate' ? window.BlockGame.rotatePieceAt(slot) : window.BlockGame.deletePieceAt(slot);
-              if (ok) {
-                applied[paymentId] = true;
-                setStatus('تم تطبيق المساعدة.');
-              } else {
-                setStatus('تم الدفع، لكن لا توجد قطعة متاحة للتعديل.');
-              }
-            }
-            busy = false;
-            window.BlockGame.setPaidPending(false);
-            rotateBtn.disabled = false;
-            deleteBtn.disabled = false;
-          }).catch(function (e) {
-            if (e.status === 409 && e.code === 'already_fulfilled') {
-              busy = false;
-              window.BlockGame.setPaidPending(false);
-              rotateBtn.disabled = false;
-              deleteBtn.disabled = false;
-              setStatus('تم استخدام هذا الدفع من قبل.');
-              return;
-            }
+          return post('complete', { paymentId: paymentId, txid: txid, accessToken: accessToken }).then(function (body) {
+            if (!body || body.ok !== true) throw new Error('completion-not-confirmed');
+            return getBalance().then(function () {
+              unlockGame();
+              setStatus('تم شراء ' + economy.buyTokens + ' توكن.');
+            });
+          }).catch(function (error) {
             busy = false;
             window.BlockGame.setPaidPending(true);
-            rotateBtn.disabled = true;
-            deleteBtn.disabled = true;
-            setStatus('تعذر تأكيد الدفع من الخادم. أعد المحاولة داخل Pi.');
-            throw e;
+            setStatus('لم نتمكن من تأكيد شراء التوكنات. أعد المحاولة داخل Pi.');
+            window.__tokenPurchaseError = String((error && error.message) || error);
+            throw error;
           });
         },
         onCancel: function (paymentId) {
-          return post('cancel', { paymentId: paymentId, accessToken: accessToken }).catch(function (e) {
-            window.__piCancelError = String((e && e.message) || e);
+          return post('cancel', { paymentId: paymentId, accessToken: accessToken }).catch(function (error) {
+            window.__tokenCancelError = String((error && error.message) || error);
           }).then(function () {
-            busy = false;
-            window.BlockGame.setPaidPending(false);
-            rotateBtn.disabled = false;
-            deleteBtn.disabled = false;
-            setStatus('تم إلغاء الدفع.');
+            unlockGame();
+            setStatus('تم إلغاء شراء التوكنات.');
           });
         },
-        onError: function (error, payment) {
-          if (payment && payment.identifier && payment.status && payment.status.developer_completed) {
-            busy = false;
-            window.BlockGame.setPaidPending(false);
-            rotateBtn.disabled = false;
-            deleteBtn.disabled = false;
-            setStatus('هذا الدفع استُخدم بالفعل.');
-            return;
-          }
-          busy = false;
-          window.BlockGame.setPaidPending(false);
-          rotateBtn.disabled = false;
-          deleteBtn.disabled = false;
-          setStatus('تعذر إتمام الدفع.');
-          window.__piPaymentError = String((error && error.message) || error);
+        onError: function (error) {
+          unlockGame();
+          setStatus('تعذر إتمام شراء التوكنات.');
+          window.__tokenPurchaseError = String((error && error.message) || error);
         }
       });
-    } catch (e) {
-      busy = false;
-      window.BlockGame.setPaidPending(false);
-      rotateBtn.disabled = false;
-      deleteBtn.disabled = false;
-      setStatus('تعذر بدء الدفع.');
-      window.__piPaymentError = String((e && e.message) || e);
+    } catch (error) {
+      unlockGame();
+      setStatus('تعذر بدء شراء التوكنات.');
+      window.__tokenPurchaseError = String((error && error.message) || error);
     }
   }
-
-  rotateBtn.textContent = 'تدوير قطعة';
-  deleteBtn.textContent = 'حذف قطعة';
-  function spendForAssist(action, slot) {
-    var isRotate = action === 'rotate';
-    startPayment(isRotate ? 'rotate' : 'delete', isRotate ? prices.rotate : prices.deletePiece,
-      isRotate ? 'Rotate one game piece' : 'Delete one game piece', slot);
+  function buyTokens() {
+    if (busy || !window.Pi || typeof window.Pi.createPayment !== 'function' || !window.__piAuth || !window.__piAuth.accessToken) return;
+    window.GameUI.closeMenu();
+    completeBuyPayment();
   }
+  function spendForAssist(action, slot) {
+    if (action !== 'rotate' && action !== 'delete') return;
+    return spend(action, slot, false);
+  }
+  buyBtn.textContent = 'شراء توكن';
+  buyBtn.addEventListener('click', buyTokens);
+  window.TokenWallet = { buyTokens: buyTokens, retrySpend: retrySpend, confirmRotation: confirmRotation, confirmDeletion: confirmDeletion, refreshBalance: getBalance };
   window.PaidAssists = { spendForAssist: spendForAssist };
 
   var waitStarted = Date.now();
   var readyTimer = setInterval(function () {
-    if (window.__piAuth && window.Pi && typeof window.Pi.createPayment === 'function' && window.BlockGame) {
+    if (window.__piAuth && window.__piAuth.accessToken && window.Pi && typeof window.Pi.createPayment === 'function' && window.BlockGame) {
       clearInterval(readyTimer);
       setEnabled(true);
       rotateBtn.disabled = false;
       deleteBtn.disabled = false;
+      buyBtn.disabled = false;
+      getBalance().catch(function (error) {
+        hideBalance();
+        setStatus('تعذر تحميل رصيد التوكنات.');
+        window.__tokenBalanceError = String((error && error.message) || error);
+      });
     } else if (Date.now() - waitStarted > 18000) {
       clearInterval(readyTimer);
       setEnabled(false);
+      hideBalance();
     }
   }, 100);
 })();
