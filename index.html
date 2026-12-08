@@ -80,18 +80,27 @@
   /* ---------- top bar and menu ---------- */
   #hud{ width:100%; max-width:560px; margin-inline:auto; padding:calc(12px + env(safe-area-inset-top, 0px)) 16px 4px; flex:0 0 auto; }
   #hudRow{ display:flex; direction:ltr; align-items:center; justify-content:space-between; gap:10px; width:100%; position:relative; z-index:2; }
-  #statGroup{ display:flex; align-items:center; justify-content:flex-start; gap:8px; }
-  #statGroup .stat{ flex:none; }
+  #statGroup{ display:flex; align-items:center; justify-content:flex-start; gap:8px; min-width:0; flex:1 1 auto; }
+  #statGroup .stat{ flex:0 1 auto; min-width:0; }
   .btn{ font-family:inherit; font-size:15px; font-weight:600; color:var(--txt); background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 8px; cursor:pointer; transition:transform .08s ease, background .15s ease, opacity .15s ease; }
   .btn:active{ transform:scale(.97); background:rgba(255,255,255,.1); }
   .btn.primary{ background:linear-gradient(180deg,#3d8fe0,#2f74bd); border-color:rgba(255,255,255,.16); }
   .stat{ min-width:82px; padding:5px 12px; }
-  #menuWrap{ position:relative; z-index:31; flex:none; }
+  #menuWrap{ position:relative; z-index:31; flex:0 0 44px; margin-left:16px; }
   #menuButton{ position:relative; z-index:32; }
   #hud #pibar{ display:none; align-items:center; justify-content:flex-start; gap:6px; font-size:11px; line-height:1; color:var(--muted); direction:ltr; unicode-bidi:isolate; max-width:100%; overflow:hidden; margin-top:4px; }
   #hud #pibar.on{ display:flex; }
-  #menuButton{ width:44px; height:44px; padding:0; font-size:26px; line-height:1; border-radius:14px; background:var(--panel); border:1px solid var(--line); color:var(--txt); }
+  #menuButton{ display:block; width:44px; min-width:44px; height:44px; padding:0; font-size:26px; line-height:1; border-radius:14px; background:var(--panel); border:1px solid var(--line); color:var(--txt); }
   #gameMenu{ position:fixed; top:calc(12px + env(safe-area-inset-top, 0px) + 54px); right:16px; left:auto; box-sizing:border-box; max-width:calc(100vw - 32px); z-index:33; width:min(270px, calc(100vw - 32px)); display:flex; flex-direction:column; gap:4px; padding:8px; border:1px solid var(--line); border-radius:16px; background:#111a2b; box-shadow:0 14px 40px rgba(0,0,0,.48); direction:rtl; }
+  @media (max-width:400px){
+    #hud{ padding-left:12px; padding-right:16px; }
+    #hudRow{ gap:6px; }
+    #statGroup{ gap:4px; }
+    #statGroup .stat{ padding:4px 5px; }
+    #statGroup .stat .lbl{ font-size:9px; letter-spacing:0; }
+    #statGroup .stat .val{ font-size:18px; }
+    #menuWrap{ margin-left:16px; }
+  }
   #gameMenu[hidden]{ display:none; }
   #gameMenu:not([hidden]){ display:flex; }
   #gameMenu .menu-item{ flex:none; width:100%; min-height:40px; padding:8px 12px; text-align:right; background:transparent; border:0; border-radius:10px; color:var(--txt); font:inherit; cursor:pointer; }
@@ -99,7 +108,7 @@
   #gameMenu .menu-item[hidden]{ display:none; }
   #gameMenu .menu-item:disabled{ opacity:.42; cursor:default; }
   #stage{ width:100%; min-width:0; gap:18px; padding:4px 0 10px; position:relative; }
-  #previewConfirm{ position:absolute; z-index:5; left:50%; transform:translateX(-50%); white-space:nowrap; max-width:calc(100% - 24px); padding:4px 9px; border-radius:9px; font-size:12px; line-height:1.25; box-shadow:0 3px 10px rgba(0,0,0,.32); }
+  #previewConfirm{ position:absolute; z-index:20; left:50%; transform:translateX(-50%); white-space:nowrap; max-width:calc(100% - 24px); padding:4px 9px; border-radius:9px; font-size:12px; line-height:1.25; box-shadow:0 3px 10px rgba(0,0,0,.32); }
   #previewConfirm[hidden]{ display:none; }
   #game{ max-width:min(calc(100vw - 4px), 560px); height:auto; }
   #hint{ margin-top:6px; }
@@ -488,7 +497,7 @@
     statusEl.hidden = !message;
     buyNowBtn.hidden = !(opts && opts.offerBuy);
     retrySpendBtn.hidden = !(opts && opts.retrySpend);
-    confirmRotateBtn.hidden = !(opts && opts.confirmRotate);
+    confirmRotateBtn.hidden = !rotationPreview;
     confirmDeleteBtn.hidden = !(opts && opts.confirmDelete);
     cancelRotateBtn.hidden = !(opts && opts.cancelRotate);
     if (wasHidden !== statusEl.hidden) window.dispatchEvent(new Event('resize'));
@@ -510,7 +519,7 @@
   window.GameUI = { menuRotate: menuRotate, menuDelete: menuDelete, menuBuy: menuBuy, setStatus: setStatus, closeMenu: function () { gameMenu.hidden = true; menuButton.setAttribute('aria-expanded', 'false'); } };
   buyNowBtn.addEventListener('click', function () { if (window.TokenWallet) window.TokenWallet.buyTokens(); });
   retrySpendBtn.addEventListener('click', function () { if (window.TokenWallet) window.TokenWallet.retrySpend(); });
-  confirmRotateBtn.addEventListener('click', function () { confirmRotateBtn.hidden = true; if (window.TokenWallet) window.TokenWallet.confirmRotation(); });
+  confirmRotateBtn.addEventListener('click', function () { if (window.TokenWallet) window.TokenWallet.confirmRotation(); });
   confirmDeleteBtn.addEventListener('click', function () { if (window.TokenWallet) window.TokenWallet.confirmDeletion(); });
   cancelRotateBtn.addEventListener('click', function () { if (window.BlockGame) { if (window.BlockGame.getDeletePreview()) window.BlockGame.cancelDeletePreview(); else window.BlockGame.cancelRotationPreview(); } });
   var scoreEl = document.getElementById('score');
