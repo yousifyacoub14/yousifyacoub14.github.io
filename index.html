@@ -98,7 +98,9 @@
   #gameMenu .menu-item:active{ background:rgba(255,255,255,.1); }
   #gameMenu .menu-item[hidden]{ display:none; }
   #gameMenu .menu-item:disabled{ opacity:.42; cursor:default; }
-  #stage{ width:100%; min-width:0; gap:18px; padding:4px 0 10px; }
+  #stage{ width:100%; min-width:0; gap:18px; padding:4px 0 10px; position:relative; }
+  #previewConfirm{ position:absolute; z-index:5; left:50%; transform:translateX(-50%); white-space:nowrap; max-width:calc(100% - 24px); padding:4px 9px; border-radius:9px; font-size:12px; line-height:1.25; box-shadow:0 3px 10px rgba(0,0,0,.32); }
+  #previewConfirm[hidden]{ display:none; }
   #game{ max-width:min(calc(100vw - 4px), 560px); height:auto; }
   #hint{ margin-top:6px; }
   #game.picking-piece{ outline:2px solid rgba(77,171,247,.62); outline-offset:5px; border-radius:10px; cursor:pointer; }
@@ -335,13 +337,13 @@
 
 <main id="stage">
   <canvas id="game"></canvas>
+  <button class="status-action primary" id="previewConfirm" type="button" hidden>تدوير ١٠ توكن</button>
   <div id="hint">اسحب القطعة على الشبكة<br>اكمل سطر أو عمود وهو يتمسح</div>
   <div id="paymentStatus" role="status" aria-live="polite" hidden>
     <span id="paymentStatusText"></span>
     <div class="status-actions">
       <button class="status-action" id="buyTokensNow" type="button" hidden>شراء توكن</button>
       <button class="status-action" id="retrySpend" type="button" hidden>إعادة المحاولة</button>
-      <button class="status-action primary" id="confirmRotate" type="button" hidden>تدوير ١٠ توكن</button>
       <button class="status-action primary" id="confirmDelete" type="button" hidden>حذف ٢٠ توكن</button>
       <button class="status-action" id="cancelRotate" type="button" hidden>إلغاء</button>
     </div>
@@ -473,7 +475,7 @@
   var statusTextEl = document.getElementById('paymentStatusText');
   var buyNowBtn = document.getElementById('buyTokensNow');
   var retrySpendBtn = document.getElementById('retrySpend');
-  var confirmRotateBtn = document.getElementById('confirmRotate');
+  var confirmRotateBtn = document.getElementById('previewConfirm');
   var confirmDeleteBtn = document.getElementById('confirmDelete');
   var cancelRotateBtn = document.getElementById('cancelRotate');
   var tokenStat = document.getElementById('tokenStat');
@@ -491,10 +493,24 @@
     cancelRotateBtn.hidden = !(opts && opts.cancelRotate);
     if (wasHidden !== statusEl.hidden) window.dispatchEvent(new Event('resize'));
   }
+  function positionRotationConfirm() {
+    if (!confirmRotateBtn) return;
+    confirmRotateBtn.hidden = !rotationPreview;
+    if (!rotationPreview) return;
+    var cr = canvas.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    var boardBottom = cr.top + PAD + boardSize;
+    var trayTop = cr.top + PAD + trayY - FRAME;
+    var gapH = Math.max(0, trayTop - boardBottom);
+    var buttonH = confirmRotateBtn.offsetHeight || 30;
+    var centerY = (boardBottom + trayTop) / 2 - sr.top;
+    confirmRotateBtn.style.top = Math.max(0, centerY - buttonH / 2) + 'px';
+    confirmRotateBtn.style.maxHeight = Math.max(20, gapH - 2) + 'px';
+    confirmRotateBtn.style.fontSize = gapH < 30 ? '10px' : '12px';
+  }
   window.GameUI = { menuRotate: menuRotate, menuDelete: menuDelete, menuBuy: menuBuy, setStatus: setStatus, closeMenu: function () { gameMenu.hidden = true; menuButton.setAttribute('aria-expanded', 'false'); } };
   buyNowBtn.addEventListener('click', function () { if (window.TokenWallet) window.TokenWallet.buyTokens(); });
   retrySpendBtn.addEventListener('click', function () { if (window.TokenWallet) window.TokenWallet.retrySpend(); });
-  confirmRotateBtn.addEventListener('click', function () { if (window.TokenWallet) window.TokenWallet.confirmRotation(); });
+  confirmRotateBtn.addEventListener('click', function () { confirmRotateBtn.hidden = true; if (window.TokenWallet) window.TokenWallet.confirmRotation(); });
   confirmDeleteBtn.addEventListener('click', function () { if (window.TokenWallet) window.TokenWallet.confirmDeletion(); });
   cancelRotateBtn.addEventListener('click', function () { if (window.BlockGame) { if (window.BlockGame.getDeletePreview()) window.BlockGame.cancelDeletePreview(); else window.BlockGame.cancelRotationPreview(); } });
   var scoreEl = document.getElementById('score');
@@ -746,6 +762,7 @@
     canvas.width = Math.round(cw * dpr);
     canvas.height = Math.round(ch * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, PAD * dpr, PAD * dpr);
+    positionRotationConfirm();
 
     sprites.clear();
     buildBackgrounds();
@@ -1540,6 +1557,7 @@
     var p = pieces[slot];
     if ((phase !== 'play' && phase !== 'over') || busy || paymentPending || !p || p.used) return false;
     rotationPreview = { slot: slot, original: p.shape, shape: p.shape, turns: 0 };
+    positionRotationConfirm();
     dirty = true;
     return true;
   }
@@ -1553,6 +1571,7 @@
   function cancelRotationPreview() {
     if (!rotationPreview || busy || paymentPending) return false;
     rotationPreview = null;
+    positionRotationConfirm();
     if (phase === 'over') overlay.classList.remove('hidden');
     setStatus('تم إلغاء المعاينة. لم تُخصم توكنات.');
     dirty = true;
@@ -1582,6 +1601,7 @@
     var wasOver = phase === 'over';
     pieces[slot].shape = rotationPreview.shape;
     rotationPreview = null;
+    positionRotationConfirm();
     if (wasOver) phase = 'play';
     saveState();
     dirty = true;
