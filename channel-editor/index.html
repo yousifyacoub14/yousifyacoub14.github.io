@@ -625,7 +625,9 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 108px}
    proof. Nothing here is invented.
      header   0x00 "db15S", 0x05 3 bytes, 0x08 u32 transponders,
               0x0C u32 TV, 0x10 u32 radio, 0x14 u32 satellites
-     satellite 36 B  name at +5, prefix at +4, position*10 i32 at +24
+     satellite 36 B  name at +4 (20 B, NUL padded). Some records put a
+              prefix byte at +4 that is below 0x20; then the text starts at +5,
+              the same rule the service name uses. position*10 i32 at +24
      transponder 36 B provider at +0, u16 freq MHz at +16, u16 symbol rate
               at +18, satellite index at +20, own index at +22, u16 net id at +30
      service  92 B  0x01 at +0, kind 1=TV 2=radio at +1, name prefix at +2,
@@ -735,11 +737,11 @@ var CORE = (function () {
     return pre < 0x20 ? decodeField(this.buf, o + 3, o + 28) : decodeField(this.buf, o + 2, o + 28);
   };
   Db.prototype.sat = function (k) {
-    var o = this.satOff(k), r = this.buf;
+    var o = this.satOff(k), r = this.buf, pre = r[o + 4];
     return {
       i: k,
-      name: decodeField(r, o + 5, o + 19),
-      prefix: r[o + 4],
+      name: pre < 0x20 ? decodeField(r, o + 5, o + 24) : decodeField(r, o + 4, o + 24),
+      prefix: pre,
       pos: this.dv.getInt32(o + 24, true) / 10
     };
   };
