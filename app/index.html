@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chann-ed — محرر ملفات القنوات</title>
+<style>
+  :root{
+    --bg:#f2f6f6; --card:#ffffff; --ink:#12211f; --muted:#5c6f6c;
+    --line:#dde8e6; --teal:#0f6e63; --teal-dark:#0b5a51; --soft:#e7f2f0;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,-apple-system,sans-serif;
+    line-height:1.7; -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:18px 14px 40px}
+  header{display:flex;align-items:center;gap:10px;margin:6px 0 16px}
+  .mark{width:42px;height:42px;border-radius:12px;background:var(--teal);color:#fff;
+    display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .mark svg{width:24px;height:24px}
+  .titles{min-width:0}
+  h1{font-size:19px;margin:0;font-weight:700;letter-spacing:0}
+  .sub{font-size:12.5px;color:var(--muted);margin:1px 0 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .ver{font-weight:700;font-size:16px}
+  .pill{background:var(--soft);color:var(--teal-dark);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600}
+  .meta{color:var(--muted);font-size:13px;margin:2px 0 0}
+  .btn{
+    display:block;width:100%;border:0;border-radius:13px;background:var(--teal);color:#fff;
+    font-family:inherit;font-size:16.5px;font-weight:700;padding:14px 16px;margin:14px 0 6px;
+    cursor:pointer;text-align:center;text-decoration:none;
+  }
+  .btn:active{background:var(--teal-dark)}
+  .btn[disabled]{opacity:.6;cursor:default}
+  .hint{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+  ul.steps{margin:8px 0 0;padding:0 18px 0 0;font-size:13.5px;color:#263a37}
+  ul.steps li{margin:3px 0}
+  .fp{margin:10px 0 0;font-size:11.5px;color:var(--muted);word-break:break-all;direction:ltr;text-align:left;
+      font-family:ui-monospace,Menlo,Consolas,monospace;background:#f7faf9;border:1px solid var(--line);border-radius:10px;padding:8px}
+  .msg{font-size:13px;margin:8px 0 0;min-height:20px}
+  .msg.err{color:#a3341f}
+  .msg.ok{color:var(--teal-dark)}
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
+  a{color:var(--teal-dark)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="13" rx="2"></rect>
+        <path d="M8 21h8M12 17v4"></path>
+      </svg>
+    </div>
+    <div class="titles">
+      <h1>Chann-ed</h1>
+      <p class="sub">محرر ملفات القنوات · db15S</p>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="row">
+      <div>
+        <div class="ver">الإصدار <span id="ver"></span></div>
+        <p class="meta"><span id="size"></span> · ملف APK</p>
+      </div>
+      <span class="pill">تجريبي</span>
+    </div>
+
+    <button class="btn" id="dl" type="button">تحميل Chann-ed (APK)</button>
+    <p class="msg" id="msg"></p>
+
+    <ul class="steps">
+      <li>اضغط التحميل، ثم افتح الملف من إشعار التنزيل أو من مجلد التنزيلات.</li>
+      <li>قد يسألك الهاتف السماح بالتثبيت من مصدر غير معروف: اسمح للتطبيق مرة واحدة.</li>
+      <li>التطبيق يقرأ ملف db.bin من الفلاشة أو من ذاكرة الهاتف، ولا يعدّل الملف الأصلي.</li>
+      <li>داخل التطبيق: عند الحفظ تفتح نافذة تختار منها مكان النسخة المعدّلة، على الهاتف أو على الفلاشة.</li>
+    </ul>
+
+    <p class="fp">sha256 <span id="fp"></span></p>
+  </section>
+
+  <section class="card">
+    <p class="meta" style="margin:0">صفحة المحرر على المتصفح: <a href="../channel-editor/">محرر ملفات القنوات</a></p>
+  </section>
+
+  <footer>yousifyacoub14.github.io</footer>
+</div>
+
+<script>
+(function () {
+  var APK_FILE = "4-channel-editor-0.2.1.apk";
+  var APK_NAME = "channel-editor-0.2.1.apk";
+  var APK_SIZE = "73 كيلوبايت";
+  var APK_SHA  = "1b14ac861f9d0f383fc1f8246b1b645cfd901278cd5ce37b0eb57468972925b8";
+  var APK_VER  = "0.2.1";
+
+  var elVer = document.getElementById("ver");
+  var elSize = document.getElementById("size");
+  var elFp = document.getElementById("fp");
+  var elMsg = document.getElementById("msg");
+  var btn = document.getElementById("dl");
+
+  elVer.textContent = APK_VER;
+  elSize.textContent = APK_SIZE;
+  elFp.textContent = APK_SHA;
+
+  function say(text, cls) { elMsg.textContent = text; elMsg.className = "msg " + (cls || ""); }
+
+  btn.addEventListener("click", function () {
+    say("جارٍ تجهيز الملف…", "");
+    btn.disabled = true;
+    fetch(APK_FILE, { cache: "no-store" })
+      .then(function (r) {
+        if (!r.ok) throw new Error("http " + r.status);
+        return r.blob();
+      })
+      .then(function (blob) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = APK_NAME;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 30000);
+        say("تم. افتح الملف من التنزيلات لتثبيت التطبيق.", "ok");
+        btn.disabled = false;
+      })
+      .catch(function () {
+        say("لم أستطع تجهيز الملف. سأفتحه مباشرة.", "");
+        window.location.href = APK_FILE;
+        setTimeout(function () { btn.disabled = false; }, 1500);
+      });
+  });
+})();
+</script>
+</body>
+</html>
