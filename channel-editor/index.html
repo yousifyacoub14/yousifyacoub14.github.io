@@ -380,8 +380,56 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 108px}
 }
 
 </style>
+
+<style id="trialStyle">
+/* ---- 24h trial wrapper ---- */
+#trialBar{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:7px 12px;padding-top:calc(7px + env(safe-area-inset-top));
+  background:#fff6e5;border-bottom:1px solid #f0dcae;color:#6b4a00;
+  font-family:inherit;font-size:13px;font-weight:600;line-height:1.4;text-align:center;
+}
+#trialBar.warn{background:#fdecea;border-bottom-color:#f3c9c2;color:#8a2b1f}
+#trialBar .tbDot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.65;flex:0 0 auto}
+#trialBar .tbNum{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;letter-spacing:.3px}
+#trialLock{
+  position:fixed;inset:0;z-index:200;display:none;
+  background:#eef2f5;padding:24px 16px;padding-top:calc(24px + env(safe-area-inset-top));
+  overflow:auto;-webkit-overflow-scrolling:touch;
+  align-items:center;justify-content:center;
+}
+#trialLock.on{display:flex}
+#trialLock .tlCard{
+  width:100%;max-width:420px;background:#fff;border:1px solid #e1e8ee;border-radius:18px;
+  padding:26px 20px;text-align:center;font-family:inherit;color:#0e1519;
+  box-shadow:0 10px 30px rgba(14,21,25,.08);
+}
+#trialLock .tlIcon{
+  width:56px;height:56px;margin:0 auto 14px;border-radius:16px;background:#e2f2ef;color:#0a5f56;
+  display:flex;align-items:center;justify-content:center;
+}
+#trialLock .tlIcon svg{width:28px;height:28px}
+#trialLock h2{margin:0 0 8px;font-size:20px;font-weight:800;letter-spacing:0}
+#trialLock p{margin:0 0 6px;font-size:14px;line-height:1.7;color:#3c4d59}
+#trialLock .tlBtn{
+  display:block;width:100%;margin:18px 0 0;padding:14px 16px;border:0;border-radius:13px;
+  background:#c9d4db;color:#5b6b76;font-family:inherit;font-size:15.5px;font-weight:700;
+  cursor:default;text-align:center;text-decoration:none;
+}
+#trialLock .tlBtn.live{background:#0c7a6e;color:#fff;cursor:pointer}
+#trialLock .tlBtn .b1{display:block;font-size:15.5px;line-height:1.35}
+#trialLock .tlBtn .b2{display:block;font-size:12.5px;line-height:1.4;margin-top:2px;opacity:.9}
+#trialLock .tlNote{margin:10px 0 0;font-size:12.5px;color:#5c6e7b}
+#trialLock .tlFoot{margin:16px 0 0;font-size:12px;color:#8a9aa5}
+</style>
 </head>
 <body>
+<div id="trialBar" role="status" aria-live="polite">
+  <span class="tbDot" aria-hidden="true"></span>
+  <span id="trialTxt">التجربة المجانية</span>
+  <span class="tbNum" id="trialNum">--:--:--</span>
+</div>
+
 <header class="topbar">
   <div class="brand">
     <span class="logo" aria-hidden="true">
@@ -2922,5 +2970,90 @@ function bindGlobal() {
     runOp: runOp, dropOp: dropOp, moveSvc: moveSvc, startDrag: startDrag, dragEnd: dragEnd, renderAll: renderAll };
 })();
 </script>
+
+<div id="trialLock" role="dialog" aria-modal="true" aria-labelledby="tlTitle">
+  <div class="tlCard">
+    <div class="tlIcon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="10" width="16" height="10" rx="2"></rect>
+        <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+      </svg>
+    </div>
+    <h2 id="tlTitle">انتهت فترة التجربة</h2>
+    <p>جرّبت محرر ملفات القنوات ٢٤ ساعة كاملة.</p>
+    <p>النسخة الكاملة قادمة على Google Play.</p>
+    <button type="button" class="tlBtn" id="trialBuy" disabled><span class="b1">النسخة الكاملة</span><span class="b2">قريبًا على Google Play</span></button>
+    <p class="tlNote" id="trialNote">شكرًا لتجربتك. الملف الذي حمّلته من قبل على جهازك لم يُمس.</p>
+    <p class="tlFoot">Chann-ed · db15S</p>
+  </div>
+</div>
+
+<script id="trialScript">
+(function () {
+  var TRIAL_MS = 24 * 60 * 60 * 1000;          // 24 hours
+  var KEY = "chaned.trial.start.v1";           // when this device first opened the page
+  var FULL_VERSION_URL = "";                   // <- put the Google Play link here when it is live
+
+  var bar = document.getElementById("trialBar");
+  var num = document.getElementById("trialNum");
+  var txt = document.getElementById("trialTxt");
+  var lock = document.getElementById("trialLock");
+  var buy = document.getElementById("trialBuy");
+  var timer = null, locked = false;
+
+  function readStart() {
+    try {
+      var v = parseInt(localStorage.getItem(KEY), 10);
+      if (isFinite(v) && v > 0) return v;
+    } catch (e) {}
+    return 0;
+  }
+  function writeStart(v) {
+    try { localStorage.setItem(KEY, String(v)); } catch (e) {}
+  }
+
+  var start = readStart();
+  if (!start) { start = Date.now(); writeStart(start); }
+  if (start > Date.now()) { start = Date.now(); writeStart(start); }  // clock moved backwards
+
+  function two(n) { return (n < 10 ? "0" : "") + n; }
+
+  function paint(msLeft) {
+    var s = Math.max(0, Math.floor(msLeft / 1000));
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    num.textContent = two(h) + ":" + two(m) + ":" + two(sec);
+    if (msLeft <= 60 * 60 * 1000) bar.className = "warn"; else bar.className = "";
+    txt.textContent = msLeft <= 60 * 60 * 1000 ? "باقي أقل من ساعة في التجربة" : "باقي من التجربة المجانية";
+  }
+
+  function showLock() {
+    if (locked) return;
+    locked = true;
+    if (timer) { clearInterval(timer); timer = null; }
+    if (bar) bar.style.display = "none";
+    lock.className = "on";
+    try { window.scrollTo(0, 0); } catch (e) {}
+    if (FULL_VERSION_URL) {
+      buy.disabled = false;
+      buy.className = "tlBtn live";
+      buy.innerHTML = '<span class="b1">النسخة الكاملة</span><span class="b2">على Google Play</span>';
+      buy.addEventListener("click", function () { window.location.href = FULL_VERSION_URL; });
+    }
+  }
+
+  function tick() {
+    var left = start + TRIAL_MS - Date.now();
+    if (left <= 0) { paint(0); showLock(); return; }
+    paint(left);
+  }
+
+  if (start + TRIAL_MS - Date.now() <= 0) {
+    showLock();
+  } else {
+    tick();
+    timer = setInterval(tick, 1000);
+  }
+})();
+</script>
 </body>
-</html>
+  </html>
