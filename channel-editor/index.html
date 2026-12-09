@@ -180,7 +180,7 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 108px}
 .row{display:flex;gap:10px;align-items:flex-start;padding:10px 2px;border-top:1px solid #eff3f6}
 .group + .row{border-top:1px solid #eff3f6}
 .row .body{flex:1;min-width:0}
-.rname{font-weight:600;font-size:14.5px;overflow-wrap:anywhere;line-height:1.35}
+.rname{font-weight:600;font-size:16px;overflow-wrap:anywhere;line-height:1.22}
 .meta{color:var(--muted);font-size:12px;display:flex;flex-wrap:wrap;gap:3px 11px;margin-top:3px;align-items:center}
 .meta > span{overflow-wrap:anywhere;min-width:0}
 .num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;display:inline-block}
@@ -188,6 +188,40 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 108px}
 .pill.tv{background:#e8f1fb;color:#1d4a76}
 .pill.radio{background:#f3ecfb;color:#5a2d80}
 .pill.chg{background:#fff3d6;color:#8a5200}
+/* ---------- row v3: serial chip, drag square, transponder as one unit ---------- */
+.sernum{
+  flex:0 0 auto;min-width:40px;height:26px;display:inline-flex;align-items:center;justify-content:center;
+  font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums;color:#3f5162;
+  background:#f3f7f9;border:1px solid #e4edf2;border-radius:8px;padding:0 5px;margin-top:1px;
+}
+.mchunk{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px 11px;min-width:0}
+.freqpair{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.polchip{flex:0 0 auto;font-size:11.5px;font-weight:800;letter-spacing:.4px;color:#0c6f65;padding:0}
+.dragSq{
+  width:34px;height:34px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;padding:0;cursor:grab;flex:0 0 auto;background:#fff;border:1.5px solid #b6dcd6;border-radius:8px;
+  color:#0c7a6e;box-shadow:0 1px 0 rgba(12,122,110,.06);touch-action:none;
+}
+.dragSq:active{cursor:grabbing}
+.dragSq svg{width:15px;height:9px;display:block;pointer-events:none}
+.dragSq .dv{width:16px;height:1.5px;background:#bfdfd9;display:block;border-radius:1px}
+/* floating selection actions, above the save bar */
+.fabWrap{position:fixed;inset-inline:12px;z-index:55;display:flex;gap:8px;align-items:center;pointer-events:none}
+.fabWrap > *{pointer-events:auto}
+.fabCard{
+  flex:1;display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.96);
+  border:1px solid #e2ebf0;border-radius:16px;padding:7px;box-shadow:0 10px 26px rgba(14,21,25,.16);
+}
+.fab{
+  flex:1;height:44px;border-radius:12px;border:1px solid transparent;font-family:inherit;font-size:13px;
+  font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;
+  padding:0 6px;white-space:nowrap;
+}
+.fab.del{background:#b3261e;border-color:#9e211a;color:#fff;box-shadow:0 2px 6px rgba(179,38,30,.28)}
+.fab.move{background:var(--accent);border-color:#0a675d;color:#fff;box-shadow:0 2px 6px rgba(12,122,110,.28)}
+.fab.cancel{flex:0 0 auto;width:70px;background:#fff;border:1.5px solid #d7e3ea;color:#42525e;gap:5px;font-size:12.5px}
+.fab.cancel svg{width:14px;height:14px}
+.fab:disabled{opacity:.45;cursor:not-allowed}
 .pill.pol{background:#e7f0f7;color:#1d4a76}
 .polRow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
 .seg2{display:flex;gap:6px}
@@ -2158,22 +2192,73 @@ function endSel() { S.sel = null; renderList(); }
 function renderSelBar() {
   var box = $("selBar");
   if (!box) return;
-  if (S.tab !== "channels" || !S.db) { box.hidden = true; box.innerHTML = ""; return; }
+  if (S.tab !== "channels" || !S.db) { box.hidden = true; box.innerHTML = ""; renderFab(0); return; }
   box.hidden = false;
   if (!S.sel) {
     box.innerHTML = '<div class="selRow"><button type="button" class="btn ghost small" id="selStart">' + esc(t("selStart")) + "</button></div>";
     return;
   }
-  var n = selCount(), dis = n ? "" : " disabled";
-  box.innerHTML =
-    '<div class="selRow"><span class="selCount">' + esc(t("selCount", { n: n })) + "</span>" +
-      '<span class="spacer"></span>' +
-      '<button type="button" class="btn ghost small" id="selAll">' + esc(t("selAll")) + "</button>" +
-      '<button type="button" class="btn ghost small" id="selNone">' + esc(t("selNone")) + "</button></div>" +
-    '<div class="selRow">' +
-      '<button type="button" class="btn small danger" id="selDel"' + dis + ">" + esc(t("selDelete")) + "</button>" +
-      '<button type="button" class="btn small" id="selMove"' + dis + ">" + esc(t("selMove")) + "</button>" +
-      '<button type="button" class="btn ghost small" id="selDone">' + esc(t("selDone")) + "</button></div>";
+  var n = selCount();
+  box.innerHTML = '<div class="selRow"><span class="selCount">' + esc(t("selCount", { n: n })) + "</span></div>";
+  renderFab(n);
+}
+
+/* The selection actions float just above the save bar instead of sitting in the
+   top bar, so the count stands alone up there and the list keeps its width. */
+function renderFab(n) {
+  var w = $("fabWrap"), list = $("list");
+  if (!S.sel || S.tab !== "channels" || !S.db) {
+    if (w) w.hidden = true;
+    if (list) list.style.paddingBottom = "";
+    return;
+  }
+  if (!w) {
+    w = document.createElement("div");
+    w.className = "fabWrap";
+    w.id = "fabWrap";
+    w.innerHTML = '<div class="fabCard">' +
+      '<button type="button" class="fab del" id="selDel">' + esc(t("selDelete")) + "</button>" +
+      '<button type="button" class="fab move" id="selMove">' + esc(t("selMove")) + "</button>" +
+      '<button type="button" class="fab cancel" id="selDone">' + ICON.x + "<span>" + esc(t("cancel")) + "</span></button>" +
+      "</div>";
+    w.addEventListener("click", function (e) {
+      var b = e.target.closest("button");
+      if (!b) return;
+      if (b.id === "selDone") endSel();
+      else if (b.id === "selDel") dlgBulkDelete();
+      else if (b.id === "selMove") dlgBulkMove();
+    });
+    document.body.appendChild(w);
+  }
+  w.hidden = false;
+  var off = !n;
+  var del = $("selDel"), mv = $("selMove");
+  if (del) del.disabled = off;
+  if (mv) mv.disabled = off;
+  var bar = $("bar");
+  var barTop = (bar && !bar.hidden) ? bar.getBoundingClientRect().top : window.innerHeight;
+  w.style.bottom = Math.max(8, window.innerHeight - barTop + 10) + "px";
+  if (list) list.style.paddingBottom = (window.innerHeight - w.getBoundingClientRect().top + 18) + "px";
+}
+
+/* The serial number sits in the gap beside the checkbox, but it yields to the
+   channel name: on a row where it would push the name onto another line, the
+   number is dropped for that row. */
+function fitSerNums() {
+  if (!S.sel) return;
+  var rows = document.querySelectorAll('#list .row[data-row^="svc:"]'), r, row, num, nameEl, h1, h0;
+  for (r = 0; r < rows.length; r++) {
+    row = rows[r];
+    num = row.querySelector(".sernum");
+    if (!num) continue;
+    nameEl = row.querySelector(".rname");
+    if (!nameEl) continue;
+    num.style.display = "none";
+    h1 = nameEl.getBoundingClientRect().height;
+    num.style.display = "";
+    h0 = nameEl.getBoundingClientRect().height;
+    if (h0 > h1 + 1) num.parentNode.removeChild(num);
+  }
 }
 function toggleTick(i) {
   if (!S.sel) return;
@@ -2216,6 +2301,7 @@ function renderChannels() {
   if (!shown) h = '<div class="emptyChanges">' + esc(t("noResults")) + "</div>";
   $("list").innerHTML = h;
   $("listNote").textContent = t("listNote", { shown: shown, total: S.svcs.length });
+  fitSerNums();
 }
 
 function matchSvc(s, q) {
@@ -2230,7 +2316,10 @@ var ICON = {
   down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></svg>',
   edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16z"/></svg>',
   del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg>',
-  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg>'
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg>',
+  chevU: '<svg viewBox="0 0 15 9" aria-hidden="true"><path d="M1.2 7.2 L7.5 1.4 L13.8 7.2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  chevD: '<svg viewBox="0 0 15 9" aria-hidden="true"><path d="M1.2 1.8 L7.5 7.6 L13.8 1.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  x: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 3.2 L12.8 12.8 M12.8 3.2 L3.2 12.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'
 };
 
 function svcRow(s) {
@@ -2244,20 +2333,24 @@ function svcRow(s) {
     if (S.sel) {
       var tickOn = !!S.sel.set[s.i];
       h += '<button type="button" class="tick' + (tickOn ? " on" : "") + '" data-act="tick" data-i="' + s.i + '" aria-pressed="' + (tickOn ? "true" : "false") + '">' + (tickOn ? ICON.check : "") + "</button>";
+      h += '<span class="sernum" aria-hidden="true">' + (s.i + 1) + "</span>";
     } else {
-      h += '<button type="button" class="grip" data-act="drag" data-i="' + s.i + '" aria-label="' + esc(t("dragHandle")) + '" title="' + esc(t("dragHint")) + '">' + ICON.grip + "</button>";
+      h += '<span class="sernum" aria-hidden="true">' + (s.i + 1) + "</span>";
     }
     h += '<div class="body"><div class="rname" dir="auto">' + esc(s.name) + '</div><div class="meta">';
     h += '<span class="pill ' + (s.kind === "TV" ? "tv" : "radio") + '">' + esc(s.kind === "TV" ? t("fTv") : t("fRadio")) + "</span>";
-    h += '<span>SID <span class="num">' + s.sid + "</span></span>";
-    if (tp) h += '<span class="num">' + tp.freq + "/" + tp.sr + "</span>";
-    if (tp && tp.provider) h += '<span dir="auto">' + esc(tp.provider) + "</span>";
+    if (tp) {
+      var pol = polLetter(tp.pol);
+      h += '<span class="mchunk"><span class="freqpair">' +
+        (pol ? '<span class="polchip">' + pol + "</span>" : "") +
+        '<span class="num">' + tp.freq + "/" + tp.sr + "</span></span>" +
+        (tp.provider ? '<span dir="auto">' + esc(tp.provider) + "</span>" : "") + "</span>";
+    }
     if (edited) h += '<span class="pill chg">' + esc(t("edited")) + "</span>";
     h += "</div></div>";
     if (!S.sel) {
       h += '<div class="acts">';
-      h += '<button type="button" class="iconBtn" data-act="up" data-i="' + s.i + '" aria-label="' + esc(t("actUp")) + '" title="' + esc(t("actUp")) + '"' + (s.i === 0 ? " disabled" : "") + ">" + ICON.up + "</button>";
-      h += '<button type="button" class="iconBtn" data-act="down" data-i="' + s.i + '" aria-label="' + esc(t("actDown")) + '" title="' + esc(t("actDown")) + '"' + (s.i === S.svcs.length - 1 ? " disabled" : "") + ">" + ICON.down + "</button>";
+      h += '<button type="button" class="dragSq" data-act="drag" data-i="' + s.i + '" aria-label="' + esc(t("dragHandle")) + '" title="' + esc(t("dragHint")) + '">' + ICON.chevU + '<span class="dv"></span>' + ICON.chevD + "</button>";
       h += '<button type="button" class="iconBtn edit" data-act="edit-svc" data-i="' + s.i + '" aria-label="' + esc(t("actEdit")) + '" title="' + esc(t("actEdit")) + '">' + ICON.edit + "</button>";
       h += '<button type="button" class="iconBtn del" data-act="del-svc" data-i="' + s.i + '" aria-label="' + esc(t("actDelete")) + '" title="' + esc(t("actDelete")) + '">' + ICON.del + "</button>";
       h += "</div>";
