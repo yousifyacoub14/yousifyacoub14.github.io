@@ -1,0 +1,1775 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="تعديل ملفات قنوات الرسيفر db15S: تغيير اسم قناة أو تردد، وحفظ ملف جديد. يعمل بدون إنترنت.">
+<title>محرر ملفات القنوات</title>
+<style>
+:root{
+  --bg:#eef2f5; --card:#ffffff; --ink:#0e1519; --muted:#5c6e7b; --line:#e1e8ee;
+  --accent:#0c7a6e; --accent-ink:#0a5f56; --accent-soft:#e2f2ef;
+  --warn-bg:#fff7e0; --warn-ink:#8a5200; --warn-line:#f2d79a;
+  --err-bg:#fdeceb; --err-ink:#a3221c; --err-line:#f3c3c0;
+  --ok-bg:#e6f6ec; --ok-ink:#15653a; --ok-line:#b7e3c6;
+  --radius:16px; --shadow:0 1px 2px rgba(14,21,25,.05),0 6px 18px rgba(14,21,25,.04);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink); min-height:100vh;
+  font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,"Noto Sans Arabic","Noto Naskh Arabic","Geeza Pro",sans-serif;
+  -webkit-text-size-adjust:100%;
+}
+[hidden]{display:none !important}
+h1,h2,h3,p{margin:0}
+button{font:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:40;background:rgba(255,255,255,.94);
+  backdrop-filter:saturate(1.2) blur(8px);
+  border-bottom:1px solid var(--line);
+  padding:9px 14px;display:flex;align-items:center;gap:12px;
+}
+@media (min-width:820px){ .topbar{padding-inline:calc((100vw - 760px)/2)} }
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.logo{
+  width:36px;height:36px;border-radius:11px;flex:0 0 auto;
+  background:linear-gradient(160deg,#0e8b7d,#0a5f56);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 6px rgba(12,122,110,.28);
+}
+.logo svg{width:22px;height:22px;display:block}
+.titles{min-width:0}
+.titles h1{font-size:16px;font-weight:700;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.titles p{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.langs{display:flex;gap:2px;background:#eff3f6;padding:3px;border-radius:11px;flex:0 0 auto}
+.langs button{
+  border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:700;
+  padding:6px 8px;border-radius:8px;cursor:pointer;line-height:1;min-width:30px;
+}
+.langs button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(14,21,25,.16)}
+.langs button:disabled{opacity:.42;cursor:default}
+
+/* ---------- layout ---------- */
+main{max-width:760px;margin:0 auto;padding:12px 12px 108px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px;box-shadow:var(--shadow);scroll-margin-top:64px}
+.card > h2{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.card > h2 .step{
+  width:20px;height:20px;border-radius:6px;background:var(--accent-soft);color:var(--accent-ink);
+  font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+}
+.hint{color:var(--muted);font-size:12.5px;margin-top:4px;line-height:1.5}
+.tiny{color:var(--muted);font-size:11.5px;line-height:1.5}
+.mt{margin-top:10px}
+.mt-s{margin-top:6px}
+
+/* ---------- buttons ---------- */
+.btn{
+  appearance:none;border:1px solid transparent;border-radius:11px;background:var(--accent);color:#fff;
+  padding:11px 16px;font-weight:700;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;
+  justify-content:center;gap:7px;transition:filter .12s,transform .06s;
+}
+.btn:active{transform:translateY(1px)}
+.btn:hover{filter:brightness(1.05)}
+.btn.ghost{background:#fff;border-color:#cfdae2;color:var(--ink)}
+.btn.ghost:hover{filter:none;background:#f6f9fb}
+.btn.soft{background:var(--accent-soft);color:var(--accent-ink);border-color:transparent}
+.btn.small{padding:7px 12px;font-size:13px;border-radius:9px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none;transform:none}
+.btn svg{width:16px;height:16px;flex:0 0 auto}
+
+/* ---------- picker ---------- */
+.drop{
+  margin-top:11px;border:1.5px dashed #c3d2dc;border-radius:13px;background:#f8fbfc;
+  padding:20px 14px;text-align:center;transition:border-color .15s,background .15s;
+}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.dropIcon{width:44px;height:44px;margin:0 auto 8px;border-radius:13px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.dropIcon svg{width:24px;height:24px;color:var(--accent)}
+.dropText{font-size:13px;color:var(--muted);margin-bottom:10px}
+
+/* ---------- file info ---------- */
+.fileTop{display:flex;align-items:center;gap:10px;margin-top:12px}
+.fname{
+  flex:1;min-width:0;font-weight:700;font-size:14px;text-align:start;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.chip{
+  display:inline-flex;align-items:center;gap:5px;background:#f0f4f7;border:1px solid #e4ecf1;
+  border-radius:999px;padding:4px 10px;font-size:12px;color:#3d4d59;font-weight:600;
+}
+.chip b{font-weight:800;color:var(--ink)}
+.chip.tv{background:#e8f1fb;border-color:#d3e4f6;color:#1d4a76}
+.chip.radio{background:#f3ecfb;border-color:#e6d8f5;color:#5a2d80}
+.status{
+  display:flex;gap:9px;align-items:flex-start;border-radius:12px;padding:10px 12px;margin-top:10px;
+  font-size:12.5px;line-height:1.5;border:1px solid transparent;
+}
+.status svg{width:16px;height:16px;flex:0 0 auto;margin-top:1px}
+.status.ok{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok-ink)}
+.status.warn{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn-ink)}
+.status.err{background:var(--err-bg);border-color:var(--err-line);color:var(--err-ink)}
+.status ul{margin:4px 0 0;padding-inline-start:16px}
+.status li{margin:2px 0}
+.status b{font-weight:800}
+
+/* ---------- tabs + search ---------- */
+.tabs{display:flex;gap:4px;background:#eef3f6;padding:4px;border-radius:12px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:1 0 auto;border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:700;
+  padding:9px 11px;border-radius:9px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;justify-content:center;
+}
+.tab[aria-selected="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(14,21,25,.13)}
+.tab .cnt{font-size:11px;font-weight:700;color:var(--muted);background:#e9eff3;border-radius:999px;padding:1px 6px}
+.tab[aria-selected="true"] .cnt{background:var(--accent-soft);color:var(--accent-ink)}
+.search{position:relative;margin-top:10px}
+.search svg{position:absolute;inset-inline-start:11px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:#8b9aa5;pointer-events:none}
+.search input{
+  width:100%;padding:11px 12px;padding-inline-start:36px;border:1px solid #cfdae2;border-radius:11px;
+  font:inherit;font-size:14px;background:#fff;color:var(--ink);
+}
+.search input::placeholder{color:#93a3ae}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.fchip{
+  border:1px solid #d5e0e8;background:#fff;color:#485964;border-radius:999px;padding:5px 11px;
+  font-size:12px;font-weight:700;cursor:pointer;
+}
+.fchip[aria-pressed="true"]{background:var(--accent-soft);border-color:#b8ded8;color:var(--accent-ink)}
+
+/* ---------- list ---------- */
+.list{margin-top:6px}
+.group{
+  display:flex;align-items:center;gap:8px;padding:12px 2px 5px;font-size:12px;font-weight:800;
+  color:#41535f;letter-spacing:.2px;
+}
+.group .gname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.group .gcount{font-weight:700;color:var(--muted);font-size:11px;background:#eef3f6;border-radius:999px;padding:1px 7px;flex:0 0 auto}
+.row{display:flex;gap:10px;align-items:flex-start;padding:10px 2px;border-top:1px solid #eff3f6}
+.group + .row{border-top:1px solid #eff3f6}
+.row .body{flex:1;min-width:0}
+.rname{font-weight:600;font-size:14.5px;overflow-wrap:anywhere;line-height:1.35}
+.meta{color:var(--muted);font-size:12px;display:flex;flex-wrap:wrap;gap:3px 11px;margin-top:3px;align-items:center}
+.meta > span{overflow-wrap:anywhere;min-width:0}
+.num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;display:inline-block}
+.pill{font-size:10.5px;padding:1px 6px;border-radius:999px;background:#eef3f6;color:#42525e;font-weight:800;letter-spacing:.3px}
+.pill.tv{background:#e8f1fb;color:#1d4a76}
+.pill.radio{background:#f3ecfb;color:#5a2d80}
+.pill.chg{background:#fff3d6;color:#8a5200}
+.editBtn{
+  border:1px solid #cfe6e2;background:var(--accent-soft);color:var(--accent-ink);border-radius:9px;
+  padding:6px 11px;font-size:12.5px;font-weight:700;cursor:pointer;flex:0 0 auto;
+}
+.editBtn:active{transform:translateY(1px)}
+
+/* ---------- inline editor ---------- */
+.editor{background:#f7fbfc;border:1px solid #dbe8ee;border-radius:12px;padding:11px;margin-top:2px}
+.edHead{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;color:var(--muted);font-weight:700;margin-bottom:7px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field > span{font-size:11.5px;color:var(--muted);font-weight:700}
+.field input{
+  padding:10px 11px;border:1px solid #cfdae2;border-radius:10px;background:#fff;font:inherit;
+  font-size:14.5px;color:var(--ink);width:100%;min-width:0;
+}
+.field input.bad{border-color:#dc2626;background:#fffafa}
+.field input.num-input{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.editFoot{display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap}
+.editFoot .spacer{flex:1}
+.counter{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;direction:ltr}
+.counter.full{color:#8a5200;font-weight:700}
+.errLine{color:#a3221c;font-size:12px;margin-top:6px;font-weight:600;line-height:1.4}
+
+/* ---------- save card ---------- */
+.changes{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.change{
+  display:flex;gap:9px;align-items:center;background:#f7fbfc;border:1px solid #e3edf2;
+  border-radius:11px;padding:8px 10px;font-size:12.5px;
+}
+.change .ctext{flex:1;min-width:0;overflow-wrap:anywhere}
+.change .ctext .lbl{color:var(--muted);font-weight:700;font-size:11px;display:block}
+.change .old{color:#7b8a95;text-decoration:line-through}
+.change .new{font-weight:700}
+.change .arrow{color:#8b9aa5;font-size:12px;margin:0 3px;direction:ltr;unicode-bidi:isolate}
+.xbtn{
+  border:1px solid #e3d3d1;background:#fdf3f2;color:#a3221c;border-radius:8px;padding:5px 9px;
+  font-size:12px;font-weight:700;cursor:pointer;flex:0 0 auto;
+}
+.emptyChanges{border:1px dashed #d5e0e8;border-radius:11px;padding:12px;text-align:center;color:var(--muted);font-size:12.5px;background:#fafcfd}
+
+/* ---------- footer bar ---------- */
+.bar{
+  position:fixed;inset-inline:0;bottom:0;z-index:35;background:rgba(255,255,255,.97);
+  backdrop-filter:blur(8px);border-top:1px solid var(--line);
+  padding:9px 12px calc(9px + env(safe-area-inset-bottom));
+  display:flex;align-items:center;gap:10px;box-shadow:0 -3px 14px rgba(14,21,25,.06);
+}
+@media (min-width:820px){ .bar{padding-inline:calc((100vw - 760px)/2)} }
+.bar .bcount{font-size:12.5px;color:var(--muted);font-weight:700;min-width:0;flex:1}
+.bar .bcount b{color:var(--ink);font-weight:800}
+.bar .btn{flex:0 0 auto}
+
+/* ---------- pi card ---------- */
+.piRow{display:flex;align-items:center;gap:10px;margin-top:10px}
+.avatar{
+  width:38px;height:38px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  background:#f0e9fb;color:#6b3fa0;font-weight:800;font-size:15px;border:1px solid #e2d5f4;
+}
+.avatar.in{background:#f5eefc;border-color:#dcc9f2}
+.piWho{flex:1;min-width:0}
+.piName{font-weight:800;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.piState{font-size:11.5px;color:var(--muted);margin-top:1px}
+.badge{font-size:10.5px;font-weight:800;border-radius:999px;padding:1px 7px;display:inline-block}
+.badge.ok{background:var(--ok-bg);color:var(--ok-ink)}
+.badge.wait{background:var(--warn-bg);color:var(--warn-ink)}
+.badge.off{background:#eef3f6;color:#5c6e7b}
+.note{
+  margin-top:9px;font-size:11.5px;color:var(--muted);line-height:1.5;border-inline-start:2px solid #dfe8ee;
+  padding-inline-start:9px;
+}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;inset-inline:12px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:60;
+  margin:0 auto;max-width:520px;background:#12211f;color:#fff;border-radius:12px;padding:11px 14px;
+  font-size:13px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);
+  opacity:0;transform:translateY(8px);transition:opacity .18s,transform .18s;pointer-events:none;
+  display:flex;gap:8px;align-items:center;
+}
+.toast.show{opacity:1;transform:none}
+.toast svg{width:16px;height:16px;flex:0 0 auto;color:#7fe0c6}
+
+@media (max-width:420px){
+  .titles p{display:none}
+  .langs button{padding:6px 7px;min-width:28px}
+  main{padding:10px 10px 104px}
+  .card{padding:12px}
+}
+@media (min-width:640px){
+  .row{padding:11px 4px}
+  .rname{font-size:15px}
+}
+@media (max-width:380px){
+  .titles h1{font-size:14.5px}
+  .langs button:disabled{display:none}
+  .tab{padding:8px 8px;font-size:12.5px}
+  .tab .cnt{display:none}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="5" width="18" height="12" rx="2.6"/>
+        <path d="M9 20.5h6"/>
+      </svg>
+    </span>
+    <div class="titles">
+      <h1 id="appTitle">محرر ملفات القنوات</h1>
+      <p id="appSub">db15S · تعديل وحفظ نسخة جديدة</p>
+    </div>
+  </div>
+  <div class="langs" id="langs" role="group" aria-label="Language"></div>
+</header>
+
+<main>
+
+  <!-- ================= account ================= -->
+  <section class="card" id="piCard">
+    <h2><span class="step" aria-hidden="true">1</span><span data-i18n="piTitle">حساب Pi</span></h2>
+    <p class="hint" data-i18n="piHint">الدخول اختياري. تعديل الملف وحفظه يعملان بدون حساب.</p>
+    <div class="piRow">
+      <div class="avatar" id="piAvatar" aria-hidden="true">π</div>
+      <div class="piWho">
+        <div class="piName" id="piName" data-i18n="piGuest">زائر</div>
+        <div class="piState" id="piState" data-i18n="piGuestState">لم تسجّل الدخول</div>
+      </div>
+      <button class="btn soft small" id="piBtn" data-i18n="piSignIn">دخول Pi</button>
+    </div>
+    <div class="note" id="piNote" data-i18n="piNote">الدخول يفتح من داخل Pi Browser. لن يُطلب منك الدخول لمجرد فتح ملف أو حفظه.</div>
+  </section>
+
+  <!-- ================= file ================= -->
+  <section class="card" id="fileCard">
+    <h2><span class="step" aria-hidden="true">2</span><span data-i18n="fileTitle">ملف القنوات</span></h2>
+    <p class="hint" data-i18n="fileHint">اختر ملف db.bin من الفلاشة أو من ذاكرة الهاتف. الملف يُقرأ داخل المتصفح فقط ولا يُرسل إلى أي مكان.</p>
+
+    <div class="drop" id="drop">
+      <div class="dropIcon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 16V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+        </svg>
+      </div>
+      <div class="dropText" data-i18n="dropText">اسحب الملف إلى هنا، أو</div>
+      <button class="btn" id="pickBtn" data-i18n="pickBtn">اختيار ملف</button>
+      <input type="file" id="fileInput" accept=".bin,.db,.dat,application/octet-stream" hidden>
+    </div>
+
+    <div id="fileInfo" hidden>
+      <div class="fileTop">
+        <div class="fname" id="fname"></div>
+        <button class="btn ghost small" id="changeBtn" data-i18n="changeFile">تغيير الملف</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div id="statusBox"></div>
+    </div>
+  </section>
+
+  <!-- ================= browse ================= -->
+  <section class="card" id="browseCard" hidden>
+    <h2><span class="step" aria-hidden="true">3</span><span data-i18n="browseTitle">تصفح وعدّل</span></h2>
+    <div class="tabs" role="tablist" id="tabs">
+      <button class="tab" role="tab" data-tab="channels" aria-selected="true">
+        <span data-i18n="tabChannels">القنوات</span><span class="cnt" id="cntCh">0</span>
+      </button>
+      <button class="tab" role="tab" data-tab="transponders" aria-selected="false">
+        <span data-i18n="tabTp">الترددات</span><span class="cnt" id="cntTp">0</span>
+      </button>
+      <button class="tab" role="tab" data-tab="satellites" aria-selected="false">
+        <span data-i18n="tabSat">الأقمار</span><span class="cnt" id="cntSat">0</span>
+      </button>
+    </div>
+
+    <div class="search" id="searchWrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>
+      </svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="ابحث باسم القناة أو التردد">
+    </div>
+
+    <div class="filters" id="filters"></div>
+    <div class="list" id="list"></div>
+    <div class="tiny mt" id="listNote"></div>
+  </section>
+
+  <!-- ================= save ================= -->
+  <section class="card" id="saveCard" hidden>
+    <h2><span class="step" aria-hidden="true">4</span><span data-i18n="saveTitle">حفظ نسخة جديدة</span></h2>
+    <p class="hint" data-i18n="saveHint">الملف الأصلي لا يتغير أبداً. ستحصل على ملف جديد باسم تختاره، ويُفحص قبل التنزيل.</p>
+    <div class="changes" id="changes"></div>
+    <label class="field mt" style="max-width:100%">
+      <span data-i18n="fileName">اسم الملف الجديد</span>
+      <input id="outName" type="text" dir="ltr" autocomplete="off" spellcheck="false" value="db-new.bin">
+    </label>
+    <div id="saveMsg"></div>
+    <button class="btn block mt" id="saveBtn" data-i18n="saveBtn">تنزيل الملف</button>
+    <p class="tiny mt-s" data-i18n="saveNote">الملف الجديد نسخة من ملفك مع التعديلات فقط. جرّبه على الرسيفر، واحتفظ بالأصلي كما هو.</p>
+  </section>
+
+</main>
+
+<div class="bar" id="bar" hidden>
+  <div class="bcount" id="bcount"></div>
+  <button class="btn" id="barBtn" data-i18n="barBtn">حفظ وتنزيل</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="m5 13 4 4L19 7"/>
+  </svg>
+  <span id="toastText"></span>
+</div>
+
+<!-- Pi SDK is loaded on demand, on the first sign-in tap, so the editor itself
+     never touches the network. If Pi's integration checklist requires the tag in
+     the served page, uncomment the next line and the lazy loader will reuse it.
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+-->
+<script>
+/* =====================================================================
+   CORE:START
+   db15S channel-file format. This mirrors the reference Python tool:
+   same layout, same offsets, same gates, same validation, same read-back
+   proof. Nothing here is invented.
+     header   0x00 "db15S", 0x05 3 bytes, 0x08 u32 transponders,
+              0x0C u32 TV, 0x10 u32 radio, 0x14 u32 satellites
+     satellite 36 B  name at +5, prefix at +4, position*10 i32 at +24
+     transponder 36 B provider at +0, u16 freq MHz at +16, u16 symbol rate
+              at +18, satellite index at +20, own index at +22, u16 net id at +30
+     service  92 B  0x01 at +0, kind 1=TV 2=radio at +1, name prefix at +2,
+              name at +3 (25 B) or +2 (26 B), u16 transponder at +44,
+              u16 SID at +46, u32 category at +52
+   Length = 24 + sat*36 + tp*36 + svc*92. No checksum, no compression.
+   ===================================================================== */
+var CORE = (function () {
+  'use strict';
+
+  var HDR = 24;
+  var FREQ_MIN = 1000, FREQ_MAX = 16000, FREQ_SANE = 13000;
+  var SR_MIN = 1000, SR_MAX = 45000;
+
+  /* Windows-1256, the character set the receiver writes. Bytes 0x80..0xFF: */
+  var HIGH = "\u20ac\u067e\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0679\u2039\u0152\u0686\u0698\u0688\u06af\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u06a9\u2122\u0691\u203a\u0153\u200c\u200d\u06ba\u00a0\u060c\u00a2\u00a3\u00a4\u00a5\u00a6\u00a7\u00a8\u00a9\u06be\u00ab\u00ac\u00ad\u00ae\u00af\u00b0\u00b1\u00b2\u00b3\u00b4\u00b5\u00b6\u00b7\u00b8\u00b9\u061b\u00bb\u00bc\u00bd\u00be\u061f\u06c1\u0621\u0622\u0623\u0624\u0625\u0626\u0627\u0628\u0629\u062a\u062b\u062c\u062d\u062e\u062f\u0630\u0631\u0632\u0633\u0634\u0635\u0636\u00d7\u0637\u0638\u0639\u063a\u0640\u0641\u0642\u0643\u00e0\u0644\u00e2\u0645\u0646\u0647\u0648\u00e7\u00e8\u00e9\u00ea\u00eb\u0649\u064a\u00ee\u00ef\u064b\u064c\u064d\u064e\u00f4\u064f\u0650\u00f7\u0651\u00f9\u0652\u00fb\u00fc\u200e\u200f\u06d2";
+  var TABLE = (function () {
+    var s = '', i;
+    for (i = 0; i < 128; i++) s += String.fromCharCode(i);
+    return s + HIGH;
+  })();
+  var ENC = (function () {
+    var m = {}, i, c;
+    for (i = 0; i < 256; i++) { c = TABLE.charCodeAt(i); if (m[c] === undefined) m[c] = i; }
+    return m;
+  })();
+
+  /* Python str.strip() whitespace, so names read back the same way */
+  var WS = "\t\n\u000b\u000c\r \u001c\u001d\u001e\u001f\u00a0\u1680" +
+           "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a" +
+           "\u2028\u2029\u202f\u205f\u3000\ufeff";
+  function strip(s) {
+    var a = 0, b = s.length;
+    while (a < b && WS.indexOf(s.charAt(a)) >= 0) a++;
+    while (b > a && WS.indexOf(s.charAt(b - 1)) >= 0) b--;
+    return s.slice(a, b);
+  }
+
+  /* bytes -> string, stopping at the first 0x00 (like the reference) */
+  function decodeBytes(arr) {
+    var s = '', i, c;
+    for (i = 0; i < arr.length; i++) { c = arr[i]; if (c === 0) break; s += TABLE.charAt(c); }
+    return s;
+  }
+  function decodeField(buf, from, to) {
+    var s = '', i, c;
+    for (i = from; i < to; i++) { c = buf[i]; if (c === 0) break; s += TABLE.charAt(c); }
+    return strip(s);
+  }
+
+  /* string -> bytes. Returns {ok, bytes} or {ok:false, bad:character} */
+  function encode(str) {
+    var out = [], i, cp, b;
+    for (i = 0; i < str.length; i++) {
+      cp = str.codePointAt(i);
+      if (cp > 0xffff) i++;
+      b = ENC[cp];
+      if (b === undefined) return { ok: false, bad: String.fromCodePoint(cp) };
+      out.push(b);
+    }
+    return { ok: true, bytes: out };
+  }
+
+  /* name gate: same rules as the reference _set_name */
+  function checkName(name, width) {
+    var e = encode(name), i, solid = false;
+    if (!e.ok) return { ok: false, code: 'NAME_CHARSET', params: { ch: e.bad } };
+    for (i = 0; i < e.bytes.length; i++) {
+      if (e.bytes[i] !== 32 && !(e.bytes[i] >= 9 && e.bytes[i] <= 13)) solid = true;
+    }
+    if (!solid) return { ok: false, code: 'NAME_EMPTY', params: {} };
+    if (e.bytes.length > width) return { ok: false, code: 'NAME_LONG', params: { len: e.bytes.length, max: width } };
+    for (i = 0; i < e.bytes.length; i++) {
+      if (e.bytes[i] < 0x20 || e.bytes[i] === 0x7f) return { ok: false, code: 'NAME_CONTROL', params: {} };
+    }
+    return { ok: true, bytes: e.bytes };
+  }
+
+  /* transponder gate: same numbers as the reference */
+  function checkTp(freq, sr) {
+    var errors = [], warnings = [];
+    if (!isFinite(freq) || Math.floor(freq) !== freq || freq < FREQ_MIN || freq > FREQ_MAX)
+      errors.push({ code: 'FREQ_RANGE', params: { freq: freq, min: FREQ_MIN, max: FREQ_MAX } });
+    else if (freq > FREQ_SANE)
+      warnings.push({ code: 'WARN_FREQ_SANE', params: { freq: freq, sane: FREQ_SANE } });
+    if (!isFinite(sr) || Math.floor(sr) !== sr || sr < SR_MIN || sr > SR_MAX)
+      errors.push({ code: 'SR_RANGE', params: { sr: sr, min: SR_MIN, max: SR_MAX } });
+    return { errors: errors, warnings: warnings };
+  }
+
+  /* ---------------- parse ---------------- */
+  function Db(bytes) {
+    this.buf = bytes;
+    this.dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    this.nTp = this.dv.getUint32(8, true);
+    this.nTv = this.dv.getUint32(12, true);
+    this.nRadio = this.dv.getUint32(16, true);
+    this.nSat = this.dv.getUint32(20, true);
+  }
+  Db.prototype.satOff = function (k) { return HDR + k * this.satRec; };
+  Db.prototype.tpOff = function (i) { return HDR + this.nSat * this.satRec + i * this.tpRec; };
+  Db.prototype.svcOff = function (i) {
+    return HDR + this.nSat * this.satRec + this.nTp * this.tpRec + i * this.svcRec;
+  };
+  Db.prototype.nameOf = function (i) {
+    var o = this.svcOff(i), pre = this.buf[o + 2];
+    return pre < 0x20 ? decodeField(this.buf, o + 3, o + 28) : decodeField(this.buf, o + 2, o + 28);
+  };
+  Db.prototype.sat = function (k) {
+    var o = this.satOff(k), r = this.buf;
+    return {
+      i: k,
+      name: decodeField(r, o + 5, o + 19),
+      prefix: r[o + 4],
+      pos: this.dv.getInt32(o + 24, true) / 10
+    };
+  };
+  Db.prototype.tp = function (i) {
+    var o = this.tpOff(i);
+    return {
+      i: i,
+      provider: decodeField(this.buf, o, o + 16),
+      freq: this.dv.getUint16(o + 16, true),
+      sr: this.dv.getUint16(o + 18, true),
+      sat: this.dv.getUint16(o + 20, true),
+      own: this.dv.getUint16(o + 22, true),
+      nid: this.dv.getUint16(o + 30, true)
+    };
+  };
+  Db.prototype.svc = function (i) {
+    var o = this.svcOff(i), r = this.buf;
+    return {
+      i: i,
+      kind: r[o + 1] === 1 ? 'TV' : (r[o + 1] === 2 ? 'RADIO' : '?'),
+      kindByte: r[o + 1],
+      prefix: r[o + 2],
+      name: this.nameOf(i),
+      tp: this.dv.getUint16(o + 44, true),
+      sid: this.dv.getUint16(o + 46, true),
+      cat: this.dv.getUint32(o + 52, true)
+    };
+  };
+
+  function parse(bytes) {
+    if (!bytes || bytes.length < HDR)
+      return { ok: false, errors: [{ code: 'NOT_DB15', params: { magic: '' } }] };
+    var magic = '';
+    for (var i = 0; i < 5; i++) magic += String.fromCharCode(bytes[i]);
+    if (magic !== 'db15S')
+      return { ok: false, errors: [{ code: 'NOT_DB15', params: { magic: magic } }] };
+
+    var db = new Db(bytes);
+    var srs = [36, 32, 40], trs = [36, 32, 40], vrs = [92, 88, 84];
+    var fit = null, a, b, c, sr, tr, vr, nSvc = db.nTv + db.nRadio;
+    for (a = 0; a < 3; a++) for (b = 0; b < 3; b++) for (c = 0; c < 3; c++) {
+      sr = srs[a]; tr = trs[b]; vr = vrs[c];
+      if (HDR + db.nSat * sr + db.nTp * tr + nSvc * vr === bytes.length)
+        fit = { satRec: sr, tpRec: tr, svcRec: vr };
+    }
+    if (!fit)
+      return { ok: false, errors: [{ code: 'RECORD_FIT', params: { len: bytes.length, tp: db.nTp, svc: nSvc, sat: db.nSat } }] };
+    db.satRec = fit.satRec;
+    db.tpRec = fit.tpRec;
+    db.svcRec = fit.svcRec;
+    db.nSvc = nSvc;
+    return { ok: true, db: db };
+  }
+
+  /* ---------------- validate ---------------- */
+  function validateDb(db, names, tps) {
+    var errors = [], warnings = [], k, o, kind, tp, tv = 0, rad = 0;
+    names = names || {}; tps = tps || {};
+    var b = db.buf, dv = db.dv;
+
+    var hTp = dv.getUint32(8, true), hTv = dv.getUint32(12, true),
+        hRad = dv.getUint32(16, true), hSat = dv.getUint32(20, true);
+    if (hTp !== db.nTp || hTv !== db.nTv || hRad !== db.nRadio || hSat !== db.nSat)
+      errors.push({ code: 'COUNTS', params: { hTp: hTp, hTv: hTv, hRad: hRad, hSat: hSat, tp: db.nTp, tv: db.nTv, rad: db.nRadio, sat: db.nSat } });
+
+    var want = HDR + db.nSat * db.satRec + db.nTp * db.tpRec + db.nSvc * db.svcRec;
+    if (b.length !== want)
+      errors.push({ code: 'LENGTH', params: { len: b.length, want: want, sat: db.nSat, satRec: db.satRec, tp: db.nTp, tpRec: db.tpRec, svc: db.nSvc, svcRec: db.svcRec } });
+
+    for (k = 0; k < db.nSvc; k++) {
+      kind = b[db.svcOff(k) + 1];
+      if (kind === 1) tv++; else if (kind === 2) rad++;
+    }
+    if (tv !== db.nTv) errors.push({ code: 'TVCOUNT', params: { n: tv, h: db.nTv } });
+    if (rad !== db.nRadio) errors.push({ code: 'RADIOCOUNT', params: { n: rad, h: db.nRadio } });
+
+    for (k = 0; k < db.nSvc; k++) {
+      o = db.svcOff(k);
+      tp = dv.getUint16(o + 44, true);
+      if (tp >= db.nTp)
+        errors.push({ code: 'DANGLING', params: { i: k, name: db.nameOf(k), tp: tp, n: db.nTp } });
+    }
+
+    Object.keys(names).forEach(function (kk) {
+      var i = +kk;
+      if (i < 0 || i >= db.nSvc) return;
+      if (!strip(db.nameOf(i))) errors.push({ code: 'NAME_EMPTY', params: { i: i } });
+    });
+
+    Object.keys(tps).forEach(function (kk) {
+      var i = +kk;
+      if (i < 0 || i >= db.nTp) return;
+      var t = db.tp(i), r = checkTp(t.freq, t.sr);
+      r.errors.forEach(function (x) { x.params.i = i; errors.push(x); });
+      r.warnings.forEach(function (x) { x.params.i = i; warnings.push(x); });
+    });
+
+    var zero = 0, emptyProv = 0, t;
+    for (k = 0; k < db.nTp; k++) {
+      t = db.tp(k);
+      if (t.freq === 0) zero++;
+      if (!t.provider) emptyProv++;
+    }
+    if (zero) warnings.push({ code: 'WARN_FREQ_ZERO', params: { n: zero } });
+    if (emptyProv) warnings.push({ code: 'WARN_EMPTY_PROVIDER', params: { n: emptyProv } });
+
+    return { errors: errors, warnings: warnings };
+  }
+
+  /* ---------------- write ---------------- */
+  function diffOutside(orig, out, allowed) {
+    var n = Math.min(orig.length, out.length), i, j, ok;
+    for (i = 0; i < n; i++) {
+      if (orig[i] !== out[i]) {
+        ok = false;
+        for (j = 0; j < allowed.length; j++) {
+          if (i >= allowed[j][0] && i < allowed[j][1]) { ok = true; break; }
+        }
+        if (!ok) return i;
+      }
+    }
+    if (orig.length !== out.length) return n;
+    return -1;
+  }
+
+  function expectedName(db, i, names) {
+    if (names[i] === undefined) return db.nameOf(i);
+    var e = encode(names[i]);
+    return e.ok ? strip(decodeBytes(e.bytes)) : null;
+  }
+
+  function compareReadback(back, orig, names, tps) {
+    var k, want, got;
+    for (k = 0; k < orig.nSvc; k++) {
+      want = expectedName(orig, k, names);
+      got = back.nameOf(k);
+      if (want === null || got !== want)
+        return { code: 'VERIFY_READBACK', params: { table: 'svc', i: k, want: want, got: got } };
+      if (back.svc(k).tp !== orig.svc(k).tp || back.svc(k).sid !== orig.svc(k).sid)
+        return { code: 'VERIFY_READBACK', params: { table: 'svc', i: k, want: 'tp/sid', got: 'changed' } };
+    }
+    for (k = 0; k < orig.nTp; k++) {
+      var t0 = orig.tp(k), t1 = back.tp(k), e = tps[k];
+      var f = e ? +e.freq : t0.freq, s = e ? +e.sr : t0.sr;
+      if (t1.freq !== f || t1.sr !== s || t1.provider !== t0.provider)
+        return { code: 'VERIFY_READBACK', params: { table: 'tp', i: k, want: f + '/' + s, got: t1.freq + '/' + t1.sr } };
+    }
+    return null;
+  }
+
+  /* Build the output file. Never touches db.buf. Returns
+     {ok:true, bytes, warnings} or {ok:false, errors}. */
+  function buildOutput(db, edits) {
+    var out = new Uint8Array(db.buf.length);
+    out.set(db.buf);
+    var dv = new DataView(out.buffer);
+    var allowed = [], errors = [], warnings = [];
+    var names = (edits && edits.names) || {};
+    var tps = (edits && edits.tps) || {};
+
+    Object.keys(names).forEach(function (kk) {
+      var i = +kk, o, pre, f, w, chk, b;
+      if (!(i >= 0 && i < db.nSvc)) { errors.push({ code: 'BAD_INDEX', params: { i: i } }); return; }
+      o = db.svcOff(i);
+      pre = db.buf[o + 2];
+      f = pre < 0x20 ? o + 3 : o + 2;
+      w = pre < 0x20 ? 25 : 26;
+      chk = checkName(names[kk], w);
+      if (!chk.ok) { chk.params.i = i; errors.push(chk); return; }
+      for (b = 0; b < w; b++) out[f + b] = b < chk.bytes.length ? chk.bytes[b] : 0;
+      allowed.push([o, o + db.svcRec]);
+    });
+
+    Object.keys(tps).forEach(function (kk) {
+      var i = +kk, e = tps[kk] || {}, o, chk;
+      if (!(i >= 0 && i < db.nTp)) { errors.push({ code: 'BAD_INDEX', params: { i: i } }); return; }
+      chk = checkTp(+e.freq, +e.sr);
+      if (chk.errors.length) {
+        chk.errors.forEach(function (x) { x.params.i = i; errors.push(x); });
+        return;
+      }
+      chk.warnings.forEach(function (x) { x.params.i = i; warnings.push(x); });
+      o = db.tpOff(i);
+      dv.setUint16(o + 16, (+e.freq) & 0xffff, true);
+      dv.setUint16(o + 18, (+e.sr) & 0xffff, true);
+      allowed.push([o, o + db.tpRec]);
+    });
+
+    if (errors.length) return { ok: false, errors: errors };
+
+    var re = parse(out);
+    if (!re.ok) return { ok: false, errors: re.errors };
+    var v = validateDb(re.db, names, tps);
+    errors = errors.concat(v.errors);
+    warnings = warnings.concat(v.warnings);
+    if (errors.length) return { ok: false, errors: errors };
+
+    var bad = diffOutside(db.buf, out, allowed);
+    if (bad >= 0) return { ok: false, errors: [{ code: 'VERIFY_BYTES', params: { off: bad } }] };
+
+    var rb = compareReadback(re.db, db, names, tps);
+    if (rb) return { ok: false, errors: [rb] };
+
+    return { ok: true, bytes: out, warnings: warnings };
+  }
+
+  return {
+    HDR: HDR, FREQ_MIN: FREQ_MIN, FREQ_MAX: FREQ_MAX, FREQ_SANE: FREQ_SANE,
+    SR_MIN: SR_MIN, SR_MAX: SR_MAX,
+    strip: strip, decodeBytes: decodeBytes, encode: encode,
+    checkName: checkName, checkTp: checkTp,
+    parse: parse, validateDb: validateDb, buildOutput: buildOutput, diffOutside: diffOutside
+  };
+})();
+/* CORE:END */
+</script>
+<script>
+/* =====================================================================
+   UI
+   Adding a language: copy the "en" block, translate the values, set
+   ready:true in LANGS. Nothing else in the code needs to change.
+   ===================================================================== */
+var I18N = {
+  ar: {
+    appTitle: "محرر ملفات القنوات",
+    appSub: "db15S · تعديل وحفظ نسخة جديدة",
+    soon: "قريباً",
+
+    piTitle: "حساب Pi",
+    piHint: "الدخول اختياري. تعديل الملف وحفظه يعملان بدون حساب.",
+    piGuest: "زائر",
+    piGuestState: "لم تسجّل الدخول",
+    piSignIn: "دخول Pi",
+    piSigningIn: "جاري الدخول…",
+    piSignOut: "خروج",
+    piIn: "تم الدخول",
+    piStateIn: "داخل Pi Browser",
+    piStateUnverified: "بانتظار التحقق من السيرفر",
+    piStateNoBrowser: "الدخول يفتح داخل Pi Browser فقط.",
+    piStateNoSdk: "تعذر تحميل Pi SDK. تحقق من الاتصال ثم أعد المحاولة.",
+    piStateFail: "لم يكتمل الدخول. تأكد أنك داخل Pi Browser ثم جرّب مرة أخرى.",
+    piNote: "الدخول لا يمنع أي شيء في هذه النسخة. التحقق على السيرفر لم يُبنَ بعد.",
+
+    fileTitle: "ملف القنوات",
+    fileHint: "اختر ملف db.bin من الفلاشة أو من ذاكرة الهاتف. الملف يُقرأ داخل المتصفح فقط ولا يُرسل إلى أي مكان.",
+    dropText: "اسحب الملف إلى هنا، أو",
+    pickBtn: "اختيار ملف",
+    changeFile: "تغيير الملف",
+
+    chipCh: "قناة",
+    chipTv: "تلفزيون",
+    chipRadio: "راديو",
+    chipTp: "تردد",
+    chipSat: "قمر",
+
+    browseTitle: "تصفح وعدّل",
+    tabChannels: "القنوات",
+    tabTp: "الترددات",
+    tabSat: "الأقمار",
+    searchCh: "ابحث باسم القناة أو SID أو التردد",
+    searchTp: "ابحث بالتردد أو المزود",
+    searchSat: "ابحث باسم القمر",
+    fAll: "الكل",
+    fTv: "تلفزيون",
+    fRadio: "راديو",
+    fUsed: "ترددات مستخدمة",
+    fAllTp: "كل الترددات",
+    edit: "تعديل",
+    save: "حفظ",
+    cancel: "إلغاء",
+    revert: "رجوع للأصل",
+    nameLabel: "اسم القناة",
+    freqLabel: "التردد (ميجاهرتز)",
+    srLabel: "معدل الترميز",
+    bytesOf: "{n} / {max} بايت",
+    chCount: "{n} قناة",
+    tpCount: "{n} تردد",
+    satCount: "{n} قمر",
+    noResults: "لا شيء يطابق البحث.",
+    listNote: "المعروض {shown} من {total}.",
+    satNote: "أسماء الأقمار معروضة كما هي مكتوبة في الملف، ولا تُعدّل هنا.",
+    usedTpNote: "تعرض الترددات التي عليها قنوات فقط.",
+
+    saveTitle: "حفظ نسخة جديدة",
+    saveHint: "الملف الأصلي لا يتغير أبداً. ستحصل على ملف جديد باسم تختاره، ويُفحص قبل التنزيل.",
+    fileName: "اسم الملف الجديد",
+    saveBtn: "تنزيل الملف",
+    saveNote: "الملف الجديد نسخة من ملفك مع التعديلات فقط. جرّبه على الرسيفر، واحتفظ بالأصلي كما هو.",
+    noChanges: "لا تعديلات بعد. عدّل اسماً أو تردداً ثم احفظ.",
+    changeName: "اسم القناة {i}",
+    changeTp: "التردد {i}",
+    barBtn: "حفظ وتنزيل",
+    barEdits: "{n} تعديل",
+    barNone: "لا تعديلات",
+
+    statusOk: "الملف سليم وجاهز للتعديل.",
+    statusErr: "هذا الملف لا يصلح للكتابة منه:",
+    statusWarn: "ملاحظات:",
+    toastSaved: "تم تنزيل {name} ({size} كيلوبايت)",
+    toastReverted: "تم الرجوع للأصل",
+    toastLoaded: "تم فتح الملف",
+    saveOk: "الفحص نجح: {n} بايت، نفس الأعداد، والتعديلات وحدها تغيّرت.",
+    saveBlocked: "لن يُنشأ ملف:",
+
+    err_NOT_DB15: "هذا ليس ملف قنوات db15S. أول خمسة بايتات في الملف يجب أن تكون db15S، والموجود «{magic}».",
+    err_RECORD_FIT: "حجم الملف ({len} بايت) لا يطابق الأعداد المكتوبة في أوله: {tp} تردد، {svc} قناة، {sat} قمر. الملف ناقص أو تالف.",
+    err_COUNTS: "أعداد أول الملف لا تطابق الجداول: الترددات {hTp}/{tp}، التلفزيون {hTv}/{tv}، الراديو {hRad}/{rad}، الأقمار {hSat}/{sat}.",
+    err_LENGTH: "طول الملف {len} بايت والمطلوب {want} بايت (24 + {sat}×{satRec} + {tp}×{tpRec} + {svc}×{svcRec}).",
+    err_TVCOUNT: "قنوات التلفزيون في الجداول {n} والمكتوب في أول الملف {h}.",
+    err_RADIOCOUNT: "قنوات الراديو في الجداول {n} والمكتوب في أول الملف {h}.",
+    err_DANGLING: "القناة «{name}» (رقم {i}) تشير إلى تردد رقم {tp} وهو غير موجود (الموجود {n}).",
+    err_NAME_EMPTY: "اسم القناة فاضي.",
+    err_NAME_LONG: "الاسم أطول من المساحة: {len} بايت والحد {max}.",
+    err_NAME_CONTROL: "الاسم فيه رموز تحكم غير مسموحة.",
+    err_NAME_CHARSET: "الحرف «{ch}» غير موجود في حروف الرسيفر. استخدم حروفاً عربية أو إنجليزية.",
+    err_FREQ_RANGE: "التردد {freq} غير مقبول. المسموح من {min} إلى {max} ميجاهرتز.",
+    err_SR_RANGE: "معدل الترميز {sr} غير مقبول. المسموح من {min} إلى {max}.",
+    err_BAD_INDEX: "رقم السجل خارج الجدول ({i}).",
+    err_VERIFY_BYTES: "فحص السلامة فشل: تغيّر بايت خارج المكان المسموح (عند 0x{off}). لم يُنشأ ملف.",
+    err_VERIFY_READBACK: "فحص السلامة فشل: ما كُتب لا يُقرأ كما يجب (جدول {table}، سجل {i}). لم يُنشأ ملف.",
+    warn_FREQ_SANE: "التردد {freq} أعلى من المعتاد (فوق {sane}). تأكد منه.",
+    warn_FREQ_ZERO: "{n} تردد بتردد صفر في الملف الأصلي، تُرك كما هو.",
+    warn_EMPTY_PROVIDER: "{n} خانة تردد بدون اسم مزوّد، تُركت كما هي."
+    ,err_READ: "تعذر قراءة الملف من الجهاز. جرّب مرة أخرى."
+    ,unknownSat: "قمر غير معروف"
+    ,edited: "معدّل"
+    ,arrow: "\u2190"
+  },
+  en: {
+    appTitle: "Channel file editor",
+    appSub: "db15S · edit and save a new copy",
+    soon: "soon",
+
+    piTitle: "Pi account",
+    piHint: "Signing in is optional. Editing and saving work without an account.",
+    piGuest: "Guest",
+    piGuestState: "Not signed in",
+    piSignIn: "Sign in with Pi",
+    piSigningIn: "Signing in…",
+    piSignOut: "Sign out",
+    piIn: "Signed in",
+    piStateIn: "Inside Pi Browser",
+    piStateUnverified: "Waiting for server check",
+    piStateNoBrowser: "Sign-in opens inside Pi Browser only.",
+    piStateNoSdk: "Could not load the Pi SDK. Check the connection and try again.",
+    piStateFail: "Sign-in did not finish. Make sure you are inside Pi Browser and try again.",
+    piNote: "Sign-in does not gate anything in this version. The server check is not built yet.",
+
+    fileTitle: "Channel file",
+    fileHint: "Pick the db.bin file from the flash drive or from the phone. It is read inside the browser and is never uploaded.",
+    dropText: "Drop the file here, or",
+    pickBtn: "Choose a file",
+    changeFile: "Change file",
+
+    chipCh: "channels",
+    chipTv: "TV",
+    chipRadio: "radio",
+    chipTp: "transponders",
+    chipSat: "satellites",
+
+    browseTitle: "Browse and edit",
+    tabChannels: "Channels",
+    tabTp: "Transponders",
+    tabSat: "Satellites",
+    searchCh: "Search by channel name, SID or frequency",
+    searchTp: "Search by frequency or provider",
+    searchSat: "Search by satellite name",
+    fAll: "All",
+    fTv: "TV",
+    fRadio: "Radio",
+    fUsed: "Used transponders",
+    fAllTp: "All transponders",
+    edit: "Edit",
+    save: "Save",
+    cancel: "Cancel",
+    revert: "Back to original",
+    nameLabel: "Channel name",
+    freqLabel: "Frequency (MHz)",
+    srLabel: "Symbol rate",
+    bytesOf: "{n} / {max} bytes",
+    chCount: "{n} channels",
+    tpCount: "{n} transponders",
+    satCount: "{n} satellites",
+    noResults: "Nothing matches the search.",
+    listNote: "Showing {shown} of {total}.",
+    satNote: "Satellite names are shown exactly as they are stored in the file. They are not edited here.",
+    usedTpNote: "Shows only transponders that carry channels.",
+
+    saveTitle: "Save a new copy",
+    saveHint: "The original file never changes. You get a new file with the name you choose, checked before it downloads.",
+    fileName: "New file name",
+    saveBtn: "Download the file",
+    saveNote: "The new file is your file with the edits only. Try it on the receiver and keep the original as it is.",
+    noChanges: "No edits yet. Change a name or a frequency, then save.",
+    changeName: "Channel name {i}",
+    changeTp: "Transponder {i}",
+    barBtn: "Save and download",
+    barEdits: "{n} edits",
+    barNone: "No edits",
+
+    statusOk: "The file is sound and ready to edit.",
+    statusErr: "This file cannot be written from:",
+    statusWarn: "Notes:",
+    toastSaved: "Downloaded {name} ({size} KB)",
+    toastReverted: "Back to original",
+    toastLoaded: "File opened",
+    saveOk: "Check passed: {n} bytes, same counts, only the edits changed.",
+    saveBlocked: "No file was made:",
+
+    err_NOT_DB15: "This is not a db15S channel file. The first five bytes must be db15S; they are «{magic}».",
+    err_RECORD_FIT: "The file size ({len} bytes) does not match the counts in its header: {tp} transponders, {svc} channels, {sat} satellites. The file is short or damaged.",
+    err_COUNTS: "The header counts do not match the tables: transponders {hTp}/{tp}, TV {hTv}/{tv}, radio {hRad}/{rad}, satellites {hSat}/{sat}.",
+    err_LENGTH: "The file is {len} bytes; the layout needs {want} (24 + {sat}×{satRec} + {tp}×{tpRec} + {svc}×{svcRec}).",
+    err_TVCOUNT: "The tables hold {n} TV channels; the header says {h}.",
+    err_RADIOCOUNT: "The tables hold {n} radio channels; the header says {h}.",
+    err_DANGLING: "Channel «{name}» (record {i}) points at transponder {tp}, which does not exist ({n} exist).",
+    err_NAME_EMPTY: "The channel name is empty.",
+    err_NAME_LONG: "The name is too long: {len} bytes, the limit is {max}.",
+    err_NAME_CONTROL: "The name has control characters, which are not allowed.",
+    err_NAME_CHARSET: "The character «{ch}» is not in the receiver's character set. Use Arabic or English letters.",
+    err_FREQ_RANGE: "Frequency {freq} is not acceptable. Allowed range is {min} to {max} MHz.",
+    err_SR_RANGE: "Symbol rate {sr} is not acceptable. Allowed range is {min} to {max}.",
+    err_BAD_INDEX: "Record number is outside the table ({i}).",
+    err_VERIFY_BYTES: "The safety check failed: a byte outside the edited record changed (at 0x{off}). No file was made.",
+    err_VERIFY_READBACK: "The safety check failed: the written record does not read back as intended ({table} record {i}). No file was made.",
+    warn_FREQ_SANE: "Frequency {freq} is higher than usual (above {sane}). Double-check it.",
+    warn_FREQ_ZERO: "{n} transponder record(s) already had frequency 0 in the original; left untouched.",
+    warn_EMPTY_PROVIDER: "{n} transponder slot(s) have no provider name; left untouched."
+    ,err_READ: "Could not read the file from the device. Try again."
+    ,unknownSat: "Unknown satellite"
+    ,edited: "edited"
+    ,arrow: "\u2192"
+  }
+};
+
+var LANGS = [
+  { code: "ar", label: "ع", title: "العربية", ready: true },
+  { code: "en", label: "EN", title: "English", ready: true },
+  { code: "fr", label: "FR", title: "Français", ready: false },
+  { code: "ru", label: "RU", title: "Русский", ready: false }
+];
+
+var S = {
+  lang: "ar",
+  db: null, fileName: "", fileSize: 0,
+  baseErrors: [], baseWarnings: [],
+  tps: [], svcs: [], sats: [], tpUse: {}, satOf: {},
+  edits: { names: {}, tps: {} },
+  tab: "channels", q: "", kind: "all", tpAll: false,
+  edit: null, draft: null
+};
+
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+                  .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function t(key, p) {
+  var d = I18N[S.lang] || I18N.ar;
+  var s = d[key];
+  if (s === undefined) s = I18N.ar[key];
+  if (s === undefined) return key;
+  if (p) {
+    Object.keys(p).forEach(function (k) { s = s.split("{" + k + "}").join(String(p[k])); });
+  }
+  return s;
+}
+function msg(e) {
+  var code = e.code || "";
+  var key = code.indexOf("WARN_") === 0 ? "warn_" + code.slice(5) : "err_" + code;
+  return t(key, e.params || {});
+}
+function num(n) { return String(n); }
+
+/* ---------------- language ---------------- */
+function applyLang() {
+  var lang = S.lang;
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.title = t("appTitle");
+  $("appTitle").textContent = t("appTitle");
+  $("appSub").textContent = t("appSub");
+  var nodes = document.querySelectorAll("[data-i18n]");
+  for (var i = 0; i < nodes.length; i++) {
+    var k = nodes[i].getAttribute("data-i18n");
+    if (nodes[i].id === "piName" || nodes[i].id === "piState") continue;
+    nodes[i].textContent = t(k);
+  }
+  renderLangs();
+  renderPi();
+  if (S.db) { renderFileInfo(); renderTabs(); renderList(); renderChanges(); renderBar(); }
+  var q = $("q");
+  q.placeholder = S.tab === "channels" ? t("searchCh") : (S.tab === "transponders" ? t("searchTp") : t("searchSat"));
+  try { localStorage.setItem("ce.lang", lang); } catch (e) {}
+}
+
+function renderLangs() {
+  var box = $("langs");
+  box.innerHTML = LANGS.map(function (l) {
+    return '<button type="button" data-lang="' + l.code + '" aria-pressed="' + (l.code === S.lang) + '"' +
+      (l.ready ? "" : ' disabled title="' + esc(l.title + " · " + t("soon")) + '"') +
+      ' aria-label="' + esc(l.title) + '">' + esc(l.label) + "</button>";
+  }).join("");
+}
+
+/* ---------------- file ---------------- */
+function loadFile(file) {
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function () {
+    openBytes(new Uint8Array(reader.result), file.name || "db.bin");
+  };
+  reader.onerror = function () {
+    showLoadError([{ code: "err_READ", params: {} }], file.name || "");
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function showLoadError(errors, name) {
+  S.db = null; S.baseErrors = errors; S.baseWarnings = [];
+  S.fileName = name; S.fileSize = 0;
+  $("fileInfo").hidden = false;
+  setFname(name || "");
+  $("chips").innerHTML = "";
+  renderStatus();
+  $("browseCard").hidden = true;
+  $("saveCard").hidden = true;
+  $("bar").hidden = true;
+}
+
+function openBytes(bytes, name) {
+  var res = CORE.parse(bytes);
+  S.fileName = name;
+  S.fileSize = bytes.length;
+  S.edits = { names: {}, tps: {} };
+  S.edit = null;
+  S.q = ""; S.kind = "all"; S.tpAll = false; S.tab = "channels";
+  $("q").value = "";
+  $("saveMsg").innerHTML = "";
+  $("outName").value = deriveOutName(name);
+
+  if (!res.ok) { showLoadError(res.errors, name); return; }
+
+  var db = res.db, i;
+  S.db = db;
+  S.tps = []; for (i = 0; i < db.nTp; i++) S.tps.push(db.tp(i));
+  S.svcs = []; for (i = 0; i < db.nSvc; i++) S.svcs.push(db.svc(i));
+  S.sats = []; for (i = 0; i < db.nSat; i++) S.sats.push(db.sat(i));
+  S.tpUse = {}; S.satOf = {};
+  for (i = 0; i < S.tps.length; i++) { S.tpUse[S.tps[i].i] = 0; S.satOf[S.tps[i].i] = S.tps[i].sat; }
+  for (i = 0; i < S.svcs.length; i++) {
+    var tp = S.svcs[i].tp;
+    S.tpUse[tp] = (S.tpUse[tp] || 0) + 1;
+  }
+  var v = CORE.validateDb(db);
+  S.baseErrors = v.errors;
+  S.baseWarnings = v.warnings;
+
+  $("fileInfo").hidden = false;
+  $("browseCard").hidden = false;
+  $("saveCard").hidden = false;
+  $("bar").hidden = false;
+  renderAll();
+  toast(t("toastLoaded"));
+}
+
+function deriveOutName(name) {
+  var base = String(name || "db.bin").replace(/\.[^.\\/]*$/, "");
+  if (!base) base = "db";
+  return base + "-new.bin";
+}
+
+function renderAll() {
+  renderFileInfo();
+  renderTabs();
+  renderFilters();
+  renderList();
+  renderChanges();
+  renderBar();
+}
+
+function setFname(text) {
+  $("fname").innerHTML = '<bdi dir="ltr">' + esc(text) + "</bdi>";
+}
+
+function renderFileInfo() {
+  if (!S.fileName) return;
+  setFname(S.fileName + (S.fileSize ? " · " + Math.round(S.fileSize / 1024) + " KB" : ""));
+  var db = S.db;
+  if (!db) { $("chips").innerHTML = ""; renderStatus(); return; }
+  var h = "";
+  h += '<span class="chip"><b>' + db.nSvc + "</b> " + esc(t("chipCh")) + "</span>";
+  h += '<span class="chip tv"><b>' + db.nTv + "</b> " + esc(t("chipTv")) + "</span>";
+  h += '<span class="chip radio"><b>' + db.nRadio + "</b> " + esc(t("chipRadio")) + "</span>";
+  h += '<span class="chip"><b>' + db.nTp + "</b> " + esc(t("chipTp")) + "</span>";
+  h += '<span class="chip"><b>' + db.nSat + "</b> " + esc(t("chipSat")) + "</span>";
+  $("chips").innerHTML = h;
+  renderStatus();
+}
+
+function renderStatus() {
+  var box = $("statusBox"), h = "";
+  if (S.baseErrors && S.baseErrors.length) {
+    h += '<div class="status err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><path d="M12 16.5h.01"/></svg><div><b>' +
+      esc(t("statusErr")) + "</b><ul>";
+    S.baseErrors.slice(0, 6).forEach(function (e) { h += "<li>" + esc(msg(e)) + "</li>"; });
+    h += "</ul></div></div>";
+  } else if (S.db) {
+    h += '<div class="status ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg><div>' +
+      esc(t("statusOk")) + "</div></div>";
+  }
+  if (S.baseWarnings && S.baseWarnings.length) {
+    h += '<div class="status warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4.5 21 19.5H3z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg><div><b>' +
+      esc(t("statusWarn")) + "</b><ul>";
+    S.baseWarnings.forEach(function (e) { h += "<li>" + esc(msg(e)) + "</li>"; });
+    h += "</ul></div></div>";
+  }
+  box.innerHTML = h;
+}
+
+/* ---------------- tabs / filters ---------------- */
+function renderTabs() {
+  var db = S.db;
+  $("cntCh").textContent = db ? db.nSvc : 0;
+  $("cntTp").textContent = db ? db.nTp : 0;
+  $("cntSat").textContent = db ? db.nSat : 0;
+  var tabs = document.querySelectorAll(".tab");
+  for (var i = 0; i < tabs.length; i++) {
+    tabs[i].setAttribute("aria-selected", String(tabs[i].getAttribute("data-tab") === S.tab));
+  }
+  var q = $("q");
+  q.placeholder = S.tab === "channels" ? t("searchCh") : (S.tab === "transponders" ? t("searchTp") : t("searchSat"));
+}
+
+function renderFilters() {
+  var box = $("filters"), h = "";
+  if (S.tab === "channels") {
+    h += fchip("all", t("fAll"), S.kind === "all");
+    h += fchip("tv", t("fTv"), S.kind === "tv");
+    h += fchip("radio", t("fRadio"), S.kind === "radio");
+  } else if (S.tab === "transponders") {
+    h += '<button type="button" class="fchip" data-tpall="0" aria-pressed="' + (!S.tpAll) + '">' + esc(t("fUsed")) + "</button>";
+    h += '<button type="button" class="fchip" data-tpall="1" aria-pressed="' + (S.tpAll) + '">' + esc(t("fAllTp")) + "</button>";
+  }
+  box.innerHTML = h;
+  box.hidden = !h;
+}
+function fchip(v, label, on) {
+  return '<button type="button" class="fchip" data-kind="' + v + '" aria-pressed="' + on + '">' + esc(label) + "</button>";
+}
+
+/* ---------------- search ---------------- */
+function norm(s) {
+  return String(s).toLowerCase()
+    .replace(/[\u0640\u064b-\u0652\u0670\u06d6-\u06ed]/g, "")
+    .replace(/[\u0622\u0623\u0625]/g, "\u0627")
+    .replace(/\u0649/g, "\u064a")
+    .replace(/\u0629/g, "\u0647");
+}
+
+/* ---------------- list ---------------- */
+function renderList() {
+  if (!S.db) { $("list").innerHTML = ""; $("listNote").textContent = ""; return; }
+  if (S.tab === "channels") renderChannels();
+  else if (S.tab === "transponders") renderTps();
+  else renderSats();
+  bindEditor();
+}
+
+function renderChannels() {
+  var q = norm(S.q), i, s, groups = {}, order = [], shown = 0;
+  for (i = 0; i < S.svcs.length; i++) {
+    s = S.svcs[i];
+    if (S.kind === "tv" && s.kind !== "TV") continue;
+    if (S.kind === "radio" && s.kind !== "RADIO") continue;
+    if (q && !matchSvc(s, q)) continue;
+    var key = S.satOf[s.tp] === undefined ? -1 : S.satOf[s.tp];
+    if (!groups[key]) { groups[key] = []; order.push(key); }
+    groups[key].push(s);
+    shown++;
+  }
+  order.sort(function (a, b) { return (a < 0 ? 1e9 : a) - (b < 0 ? 1e9 : b); });
+
+  var h = "";
+  order.forEach(function (key) {
+    var gname = key >= 0 && S.sats[key] ? S.sats[key].name : t("unknownSat");
+    h += '<div class="group"><span class="gname" dir="auto">' + esc(gname || t("unknownSat")) + '</span><span class="gcount">' + groups[key].length + "</span></div>";
+    for (var j = 0; j < groups[key].length; j++) h += svcRow(groups[key][j]);
+  });
+  if (!shown) h = '<div class="emptyChanges">' + esc(t("noResults")) + "</div>";
+  $("list").innerHTML = h;
+  $("listNote").textContent = t("listNote", { shown: shown, total: S.svcs.length });
+}
+
+function matchSvc(s, q) {
+  var tp = S.tps[s.tp];
+  var hay = norm(s.name) + " " + s.sid + " " + (tp ? tp.freq + " " + tp.sr + " " + norm(tp.provider) : "");
+  return hay.indexOf(q) >= 0;
+}
+
+function svcRow(s) {
+  var tp = S.tps[s.tp];
+  var edited = S.edits.names[s.i] !== undefined;
+  var editing = S.edit && S.edit.type === "svc" && S.edit.i === s.i;
+  var h = '<div class="row" data-row="svc:' + s.i + '">';
+  if (editing) {
+    h += '<div class="body">' + nameEditor(s) + "</div>";
+  } else {
+    var disp = S.edits.names[s.i] !== undefined ? S.edits.names[s.i] : s.name;
+    h += '<div class="body"><div class="rname" dir="auto">' + esc(disp) + '</div><div class="meta">';
+    h += '<span class="pill ' + (s.kind === "TV" ? "tv" : "radio") + '">' + esc(s.kind === "TV" ? t("fTv") : t("fRadio")) + "</span>";
+    h += '<span>SID <span class="num">' + s.sid + "</span></span>";
+    if (tp) h += '<span class="num">' + tp.freq + "/" + tp.sr + "</span>";
+    if (tp && tp.provider) h += '<span dir="auto">' + esc(tp.provider) + "</span>";
+    if (edited) h += '<span class="pill chg">' + esc(t("edited")) + "</span>";
+    h += "</div></div>";
+    h += '<button type="button" class="editBtn" data-act="edit-svc" data-i="' + s.i + '">' + esc(t("edit")) + "</button>";
+  }
+  return h + "</div>";
+}
+
+function nameWidth(i) {
+  return S.db.buf[S.db.svcOff(i) + 2] < 0x20 ? 25 : 26;
+}
+
+function nameEditor(s) {
+  var w = nameWidth(s.i);
+  var val = S.edits.names[s.i] !== undefined ? S.edits.names[s.i] : s.name;
+  var h = '<div class="editor">';
+  h += '<div class="edHead"><span dir="auto">' + esc(s.name) + '</span><span class="num">SID ' + s.sid + "</span></div>";
+  h += '<label class="field"><span>' + esc(t("nameLabel")) + "</span>";
+  h += '<input id="ed-name" type="text" dir="auto" autocomplete="off" spellcheck="false" value="' + esc(val) + '"></label>';
+  h += '<div class="editFoot"><span class="counter" id="ed-count"></span><span class="spacer"></span>';
+  h += '<button type="button" class="btn small" id="ed-save" data-act="save-svc">' + esc(t("save")) + "</button>";
+  h += '<button type="button" class="btn ghost small" data-act="cancel">' + esc(t("cancel")) + "</button>";
+  if (S.edits.names[s.i] !== undefined)
+    h += '<button type="button" class="btn ghost small" data-act="revert-svc">' + esc(t("revert")) + "</button>";
+  h += '</div><div class="errLine" id="ed-msg" hidden></div></div>';
+  return h;
+}
+
+function renderTps() {
+  var q = norm(S.q), i, tp, shown = 0, usedOnly = !S.tpAll;
+  var h = "";
+  for (i = 0; i < S.tps.length; i++) {
+    tp = S.tps[i];
+    var used = S.tpUse[tp.i] || 0;
+    if (usedOnly && !used && S.edits.tps[tp.i] === undefined) continue;
+    if (q) {
+      var hay = norm(tp.provider) + " " + tp.freq + " " + tp.sr + " " + tp.nid;
+      if (hay.indexOf(q) < 0) continue;
+    }
+    h += tpRow(tp, used);
+    shown++;
+  }
+  if (!shown) h = '<div class="emptyChanges">' + esc(t("noResults")) + "</div>";
+  $("list").innerHTML = h;
+  $("listNote").textContent = t("listNote", { shown: shown, total: S.tps.length }) +
+    (usedOnly ? " · " + t("usedTpNote") : "");
+}
+
+function tpRow(tp, used) {
+  var edited = S.edits.tps[tp.i] !== undefined;
+  var editing = S.edit && S.edit.type === "tp" && S.edit.i === tp.i;
+  var sat = S.sats[tp.sat];
+  var h = '<div class="row" data-row="tp:' + tp.i + '">';
+  if (editing) {
+    h += '<div class="body">' + tpEditor(tp) + "</div>";
+  } else {
+    var ev = S.edits.tps[tp.i];
+    var fq = ev ? ev.freq : tp.freq, sr = ev ? ev.sr : tp.sr;
+    h += '<div class="body"><div class="rname"><span class="num">' + fq + " / " + sr + "</span></div>";
+    h += '<div class="meta">';
+    h += "<span>#" + tp.i + "</span>";
+    if (tp.provider) h += '<span dir="auto">' + esc(tp.provider) + "</span>";
+    h += "<span>" + esc(t("chCount", { n: used })) + "</span>";
+    if (sat && sat.name) h += '<span dir="auto">' + esc(sat.name) + "</span>";
+    if (edited) h += '<span class="pill chg">' + esc(t("edited")) + "</span>";
+    h += "</div></div>";
+    h += '<button type="button" class="editBtn" data-act="edit-tp" data-i="' + tp.i + '">' + esc(t("edit")) + "</button>";
+  }
+  return h + "</div>";
+}
+
+function tpEditor(tp) {
+  var e = S.edits.tps[tp.i];
+  var f = e ? e.freq : tp.freq, s = e ? e.sr : tp.sr;
+  var h = '<div class="editor">';
+  h += '<div class="edHead"><span>#' + tp.i + '</span><span dir="auto">' + esc(tp.provider || "") + "</span></div>";
+  h += '<div class="two">';
+  h += '<label class="field"><span>' + esc(t("freqLabel")) + "</span>";
+  h += '<input id="ed-freq" class="num-input" type="text" inputmode="numeric" autocomplete="off" value="' + f + '"></label>';
+  h += '<label class="field"><span>' + esc(t("srLabel")) + "</span>";
+  h += '<input id="ed-sr" class="num-input" type="text" inputmode="numeric" autocomplete="off" value="' + s + '"></label>';
+  h += "</div>";
+  h += '<div class="editFoot"><span class="counter">' + esc(t("chCount", { n: S.tpUse[tp.i] || 0 })) + '</span><span class="spacer"></span>';
+  h += '<button type="button" class="btn small" id="ed-save" data-act="save-tp">' + esc(t("save")) + "</button>";
+  h += '<button type="button" class="btn ghost small" data-act="cancel">' + esc(t("cancel")) + "</button>";
+  if (e) h += '<button type="button" class="btn ghost small" data-act="revert-tp">' + esc(t("revert")) + "</button>";
+  h += '</div><div class="errLine" id="ed-msg" hidden></div></div>';
+  return h;
+}
+
+function renderSats() {
+  var q = norm(S.q), i, h = "", shown = 0;
+  for (i = 0; i < S.sats.length; i++) {
+    var sat = S.sats[i];
+    if (q && norm(sat.name).indexOf(q) < 0 && String(i).indexOf(q) < 0) continue;
+    var tpCount = 0, chCount = 0, k;
+    for (k = 0; k < S.tps.length; k++) if (S.tps[k].sat === i) tpCount++;
+    for (k = 0; k < S.svcs.length; k++) if (S.satOf[S.svcs[k].tp] === i) chCount++;
+    h += '<div class="row"><div class="body"><div class="rname" dir="auto">' + esc(sat.name || "—") + "</div>";
+    h += '<div class="meta"><span>#' + i + '</span><span class="dot">·</span><span class="num">' + sat.pos + "</span>";
+    h += '<span class="dot">·</span><span>' + esc(t("tpCount", { n: tpCount })) + "</span>";
+    h += '<span class="dot">·</span><span>' + esc(t("chCount", { n: chCount })) + "</span></div></div></div>";
+    shown++;
+  }
+  if (!shown) h = '<div class="emptyChanges">' + esc(t("noResults")) + "</div>";
+  $("list").innerHTML = h;
+  $("listNote").textContent = t("satNote");
+}
+
+/* ---------------- inline editors ---------------- */
+function bindEditor() {
+  var nameInp = $("ed-name");
+  if (nameInp) {
+    nameInp.addEventListener("input", validateNameUI);
+    nameInp.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") { ev.preventDefault(); commitSvc(); }
+      if (ev.key === "Escape") { S.edit = null; renderList(); }
+    });
+    validateNameUI();
+    if (S.focusEdit) { try { nameInp.focus(); nameInp.setSelectionRange(nameInp.value.length, nameInp.value.length); } catch (e) {} }
+    S.focusEdit = false;
+    return;
+  }
+  var f = $("ed-freq"), s = $("ed-sr");
+  if (f && s) {
+    f.addEventListener("input", validateTpUI);
+    s.addEventListener("input", validateTpUI);
+    var keys = function (ev) {
+      if (ev.key === "Enter") { ev.preventDefault(); commitTp(); }
+      if (ev.key === "Escape") { S.edit = null; renderList(); }
+    };
+    f.addEventListener("keydown", keys); s.addEventListener("keydown", keys);
+    validateTpUI();
+    if (S.focusEdit) { try { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } catch (e) {} }
+    S.focusEdit = false;
+  }
+}
+
+function validateNameUI() {
+  var inp = $("ed-name"), cnt = $("ed-count"), m = $("ed-msg"), btn = $("ed-save");
+  if (!inp || !S.edit) return true;
+  var w = nameWidth(S.edit.i), val = inp.value;
+  var e = CORE.encode(val);
+  var used = e.ok ? e.bytes.length : Array.from(val).length;
+  cnt.textContent = t("bytesOf", { n: used, max: w });
+  cnt.className = "counter" + (used > w ? " full" : "");
+  var chk = CORE.checkName(val, w);
+  if (!chk.ok) {
+    inp.classList.add("bad"); m.hidden = false; m.textContent = msg(chk); btn.disabled = true;
+    return false;
+  }
+  inp.classList.remove("bad"); m.hidden = true; btn.disabled = false;
+  return true;
+}
+
+function validateTpUI() {
+  var f = $("ed-freq"), s = $("ed-sr"), m = $("ed-msg"), btn = $("ed-save");
+  if (!f || !s) return true;
+  var fv = f.value.trim(), sv = s.value.trim();
+  var fn = /^\d+$/.test(fv) ? parseInt(fv, 10) : NaN;
+  var sn = /^\d+$/.test(sv) ? parseInt(sv, 10) : NaN;
+  var chk = CORE.checkTp(fn, sn);
+  f.classList.toggle("bad", !(isFinite(fn) && fn >= CORE.FREQ_MIN && fn <= CORE.FREQ_MAX));
+  s.classList.toggle("bad", !(isFinite(sn) && sn >= CORE.SR_MIN && sn <= CORE.SR_MAX));
+  if (chk.errors.length) {
+    m.hidden = false; m.textContent = msg(chk.errors[0]); btn.disabled = true;
+    return false;
+  }
+  if (chk.warnings.length) { m.hidden = false; m.textContent = msg(chk.warnings[0]); }
+  else { m.hidden = true; }
+  btn.disabled = false;
+  return true;
+}
+
+function openEditor(type, i) {
+  S.edit = { type: type, i: i };
+  S.focusEdit = true;
+  renderList();
+}
+
+function commitSvc() {
+  if (!S.edit || S.edit.type !== "svc") return;
+  if (!validateNameUI()) return;
+  var i = S.edit.i, val = $("ed-name").value;
+  var orig = S.db.nameOf(i);
+  if (val === orig) delete S.edits.names[i];
+  else S.edits.names[i] = val;
+  S.edit = null;
+  afterEdit();
+}
+
+function commitTp() {
+  if (!S.edit || S.edit.type !== "tp") return;
+  if (!validateTpUI()) return;
+  var i = S.edit.i;
+  var fn = parseInt($("ed-freq").value.trim(), 10);
+  var sn = parseInt($("ed-sr").value.trim(), 10);
+  var tp = S.tps[i];
+  if (fn === tp.freq && sn === tp.sr) delete S.edits.tps[i];
+  else S.edits.tps[i] = { freq: fn, sr: sn };
+  S.edit = null;
+  afterEdit();
+}
+
+function afterEdit() {
+  renderList();
+  renderChanges();
+  renderBar();
+  $("saveMsg").innerHTML = "";
+}
+
+/* ---------------- changes + bar ---------------- */
+function editCount() {
+  return Object.keys(S.edits.names).length + Object.keys(S.edits.tps).length;
+}
+
+function renderChanges() {
+  var box = $("changes"), h = "";
+  var names = Object.keys(S.edits.names), tps = Object.keys(S.edits.tps);
+  if (!names.length && !tps.length) {
+    box.innerHTML = '<div class="emptyChanges">' + esc(t("noChanges")) + "</div>";
+    return;
+  }
+  names.forEach(function (k) {
+    var i = +k, orig = S.db.nameOf(i), cur = S.edits.names[k];
+    h += '<div class="change"><div class="ctext"><span class="lbl">' + esc(t("changeName", { i: i })) + "</span>" +
+      '<span class="old" dir="auto">' + esc(orig) + '</span> <span class="arrow">' + esc(t("arrow")) + "</span> " +
+      '<span class="new" dir="auto">' + esc(cur) + "</span></div>" +
+      '<button type="button" class="xbtn" data-act="undo-name" data-i="' + i + '" aria-label="' + esc(t("revert")) + '">✕</button></div>';
+  });
+  tps.forEach(function (k) {
+    var i = +k, tp = S.tps[i], e = S.edits.tps[k];
+    h += '<div class="change"><div class="ctext"><span class="lbl">' + esc(t("changeTp", { i: i })) + "</span>" +
+      '<span class="old num">' + tp.freq + "/" + tp.sr + '</span> <span class="arrow">' + esc(t("arrow")) + "</span> " +
+      '<span class="new num">' + e.freq + "/" + e.sr + "</span></div>" +
+      '<button type="button" class="xbtn" data-act="undo-tp" data-i="' + i + '" aria-label="' + esc(t("revert")) + '">✕</button></div>';
+  });
+  box.innerHTML = h;
+}
+
+function renderBar() {
+  var n = editCount();
+  $("bcount").textContent = n ? t("barEdits", { n: n }) : t("barNone");
+  $("barBtn").disabled = !S.db || (S.baseErrors && S.baseErrors.length > 0);
+}
+
+function showSaveMsg(kind, title, list) {
+  var h = '<div class="status ' + kind + '">';
+  h += '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+    (kind === "err" ? '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><path d="M12 16.5h.01"/>' : '<path d="m5 13 4 4L19 7"/>') +
+    "</svg><div><b>" + esc(title) + "</b>";
+  if (list && list.length) {
+    h += "<ul>";
+    list.slice(0, 8).forEach(function (e) { h += "<li>" + esc(msg(e)) + "</li>"; });
+    h += "</ul>";
+  }
+  h += "</div></div>";
+  $("saveMsg").innerHTML = h;
+}
+
+function cleanName(v) {
+  var s = String(v || "").trim().replace(/[\\/:*?"<>|\u0000-\u001f]/g, "");
+  if (!s) s = deriveOutName(S.fileName);
+  if (!/\.[A-Za-z0-9]{1,5}$/.test(s)) s += ".bin";
+  return s;
+}
+
+/* ---------------- export ---------------- */
+function doExport() {
+  if (!S.db) return;
+  if (S.baseErrors && S.baseErrors.length) {
+    showSaveMsg("err", t("saveBlocked"), S.baseErrors);
+    return;
+  }
+  var res = CORE.buildOutput(S.db, S.edits);
+  if (!res.ok) {
+    showSaveMsg("err", t("saveBlocked"), res.errors);
+    return;
+  }
+  var name = cleanName($("outName").value);
+  $("outName").value = name;
+  var blob = new Blob([res.bytes], { type: "application/octet-stream" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.rel = "noopener";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+  showSaveMsg("ok", t("saveOk", { n: res.bytes.length }), res.warnings);
+  toast(t("toastSaved", { name: name, size: Math.round(res.bytes.length / 1024) }));
+}
+
+/* ---------------- toast ---------------- */
+var toastTimer = null;
+function toast(text) {
+  var el = $("toast");
+  $("toastText").textContent = text;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2600);
+}
+
+/* =====================================================================
+   PI SIGN-IN  (front end only)
+   The editor itself never needs this: no file, no edit and no download
+   depends on it. The SDK script is fetched from Pi's host on the first
+   tap, so the page loads and works with no network at all.
+   ===================================================================== */
+var PI = {
+  sdkUrl: "https://sdk.minepi.com/pi-sdk.js",
+  sandbox: true,        /* true = Pi sandbox (testnet). Set false for the live app. */
+  scopes: ["username"], /* add "payments" when the subscription exists */
+  state: "idle",        /* idle | loading | in | error */
+  user: null,
+  token: null,
+  verified: false,
+  errKey: null,
+  inited: false,
+  sdkPromise: null
+};
+
+/* ---------------------------------------------------------------------
+   WHERE SERVER VERIFICATION GOES.
+
+   Pi is explicit that the browser's user object is for display only and
+   that the access token must be checked on a server: POST the token to
+   your backend, and there call GET https://api.minepi.com/v2/me with
+   "Authorization: Bearer <accessToken>" (401 means the token is bad).
+   That endpoint is not built yet, so this returns verified:false and the
+   page says the account is signed in but not checked. When the server
+   exists, replace the body with:
+
+     return fetch("/api/pi/verify", {
+       method: "POST",
+       headers: { "Content-Type": "application/json" },
+       body: JSON.stringify({ accessToken: accessToken })
+     }).then(function (r) { return r.json(); });
+
+   and keep returning {verified:true|false}. Nothing else has to change.
+   --------------------------------------------------------------------- */
+function verifyOnServer(accessToken) {
+  return Promise.resolve({ verified: false, reason: "not-implemented" });
+}
+
+function piSetState(state, errKey) {
+  PI.state = state;
+  PI.errKey = errKey || null;
+  renderPi();
+}
+
+function renderPi() {
+  var signed = PI.state === "in" && !!PI.user;
+  var username = signed && PI.user.username ? PI.user.username : "";
+  $("piAvatar").textContent = signed ? (username ? username.charAt(0).toUpperCase() : "π") : "π";
+  $("piName").textContent = signed ? (username || t("piIn")) : t("piGuest");
+
+  var st;
+  if (PI.state === "loading") st = t("piSigningIn");
+  else if (signed) st = PI.verified ? t("piStateIn") : t("piStateUnverified");
+  else if (PI.state === "error") st = t(PI.errKey || "piStateFail");
+  else st = t("piGuestState");
+  $("piState").textContent = st;
+
+  var btn = $("piBtn");
+  btn.disabled = PI.state === "loading";
+  btn.textContent = signed ? t("piSignOut") : (PI.state === "loading" ? t("piSigningIn") : t("piSignIn"));
+}
+
+function loadPiSdk() {
+  if (window.Pi) return Promise.resolve();
+  if (PI.sdkPromise) return PI.sdkPromise;
+  PI.sdkPromise = new Promise(function (resolve, reject) {
+    var s = document.createElement("script");
+    var done = false;
+    s.src = PI.sdkUrl;
+    s.async = true;
+    s.onload = function () {
+      if (done) return;
+      done = true;
+      if (window.Pi) resolve();
+      else { PI.sdkPromise = null; reject({ key: "piStateNoSdk" }); }
+    };
+    s.onerror = function () {
+      if (done) return;
+      done = true;
+      PI.sdkPromise = null;
+      reject({ key: "piStateNoSdk" });
+    };
+    document.head.appendChild(s);
+    setTimeout(function () {
+      if (done) return;
+      done = true;
+      if (window.Pi) { resolve(); return; }
+      PI.sdkPromise = null;
+      reject({ key: "piStateNoSdk" });
+    }, 12000);
+  });
+  return PI.sdkPromise;
+}
+
+function piSignInChain() {
+  return loadPiSdk().then(function () {
+    if (!window.Pi) throw { key: "piStateNoSdk" };
+    var step = PI.inited ? Promise.resolve() : Promise.resolve(window.Pi.init({ version: "2.0", sandbox: PI.sandbox }));
+    return step.then(function () {
+      PI.inited = true;
+      return window.Pi.authenticate(PI.scopes);
+    });
+  }).then(function (res) {
+    if (!res || !res.user) throw { key: "piStateFail" };
+    PI.user = res.user;
+    PI.token = res.accessToken || null;
+    PI.verified = false;
+    piSetState("in");
+    return verifyOnServer(PI.token).then(function (v) {
+      PI.verified = !!(v && v.verified);
+      renderPi();
+    });
+  });
+}
+
+/* A sign-in that never settles must not leave the button dead, so the whole
+   chain gets 25 seconds and then reports a plain failure. */
+function piSignIn() {
+  piSetState("loading");
+  var guard = new Promise(function (_, reject) {
+    setTimeout(function () { reject({ key: "piStateFail" }); }, 25000);
+  });
+  Promise.race([piSignInChain(), guard]).catch(function (err) {
+    PI.user = null;
+    PI.token = null;
+    PI.verified = false;
+    piSetState("error", (err && err.key) || "piStateFail");
+  });
+}
+
+function piSignOut() {
+  PI.user = null;
+  PI.token = null;
+  PI.verified = false;
+  piSetState("idle");
+}
+
+/* ---------------- events ---------------- */
+function bindGlobal() {
+  $("pickBtn").addEventListener("click", function () { $("fileInput").click(); });
+  $("changeBtn").addEventListener("click", function () { $("fileInput").click(); });
+  $("fileInput").addEventListener("change", function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (f) loadFile(f);
+    e.target.value = "";
+  });
+
+  var drop = $("drop");
+  ["dragenter", "dragover"].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("over"); });
+  });
+  ["dragleave", "dragend", "drop"].forEach(function (ev) {
+    drop.addEventListener(ev, function () { drop.classList.remove("over"); });
+  });
+  drop.addEventListener("drop", function (e) {
+    e.preventDefault();
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) loadFile(f);
+  });
+
+  $("langs").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-lang]");
+    if (!b || b.disabled) return;
+    var code = b.getAttribute("data-lang");
+    if (!I18N[code]) return;
+    S.lang = code;
+    applyLang();
+  });
+
+  $("tabs").addEventListener("click", function (e) {
+    var b = e.target.closest(".tab");
+    if (!b) return;
+    S.tab = b.getAttribute("data-tab");
+    S.edit = null;
+    S.q = ""; $("q").value = "";
+    renderTabs(); renderFilters(); renderList();
+  });
+
+  var qTimer = null;
+  $("q").addEventListener("input", function (e) {
+    var v = e.target.value;
+    clearTimeout(qTimer);
+    qTimer = setTimeout(function () { S.q = v; renderList(); }, 110);
+  });
+
+  $("filters").addEventListener("click", function (e) {
+    var b = e.target.closest(".fchip");
+    if (!b) return;
+    if (b.hasAttribute("data-kind")) S.kind = b.getAttribute("data-kind");
+    if (b.hasAttribute("data-tpall")) S.tpAll = b.getAttribute("data-tpall") === "1";
+    renderFilters(); renderList();
+  });
+
+  $("list").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-act]");
+    if (!b) return;
+    var act = b.getAttribute("data-act"), i = parseInt(b.getAttribute("data-i"), 10);
+    if (act === "edit-svc") openEditor("svc", i);
+    else if (act === "edit-tp") openEditor("tp", i);
+    else if (act === "save-svc") commitSvc();
+    else if (act === "save-tp") commitTp();
+    else if (act === "cancel") { S.edit = null; renderList(); }
+    else if (act === "revert-svc") { delete S.edits.names[i]; S.edit = null; afterEdit(); toast(t("toastReverted")); }
+    else if (act === "revert-tp") { delete S.edits.tps[i]; S.edit = null; afterEdit(); toast(t("toastReverted")); }
+  });
+
+  $("changes").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-act]");
+    if (!b) return;
+    var act = b.getAttribute("data-act"), i = parseInt(b.getAttribute("data-i"), 10);
+    if (act === "undo-name") delete S.edits.names[i];
+    else if (act === "undo-tp") delete S.edits.tps[i];
+    else return;
+    afterEdit();
+    toast(t("toastReverted"));
+  });
+
+  $("saveBtn").addEventListener("click", doExport);
+  $("barBtn").addEventListener("click", function () {
+    $("saveCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  $("piBtn").addEventListener("click", function () {
+    if (PI.state === "in") piSignOut();
+    else piSignIn();
+  });
+}
+
+/* ---------------- start ---------------- */
+(function start() {
+  var saved = null;
+  try { saved = localStorage.getItem("ce.lang"); } catch (e) {}
+  if (saved && I18N[saved]) {
+    for (var i = 0; i < LANGS.length; i++) {
+      if (LANGS[i].code === saved && LANGS[i].ready) S.lang = saved;
+    }
+  }
+  applyLang();
+  bindGlobal();
+  renderPi();
+  /* kept for the automated format tests and for debugging in the console */
+  window.__ce = { S: S, CORE: CORE, openBytes: openBytes, buildOutput: CORE.buildOutput, doExport: doExport };
+})();
+</script>
+</body>
+</html>
