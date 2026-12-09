@@ -53,6 +53,15 @@ button{font:inherit}
 }
 .langs button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(14,21,25,.16)}
 .langs button:disabled{opacity:.42;cursor:default}
+@media (max-width:460px){
+  .topbar{gap:8px;padding:8px 10px}
+  .titles h1{white-space:normal;overflow:visible;text-overflow:clip;font-size:14.5px;line-height:1.3}
+  .titles p{white-space:normal;font-size:11px}
+  .logo{width:32px;height:32px;border-radius:10px}
+  .logo svg{width:19px;height:19px}
+  .langs{gap:1px;padding:2px}
+  .langs button{padding:6px 5px;min-width:24px;font-size:11px}
+}
 
 /* ---------- layout ---------- */
 main{max-width:760px;margin:0 auto;padding:12px 12px 108px}
@@ -261,6 +270,115 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 108px}
   .tab{padding:8px 8px;font-size:12.5px}
   .tab .cnt{display:none}
 }
+
+/* ---------- row actions (v2: move, edit, delete) ---------- */
+.grip{
+  flex:0 0 auto;width:26px;height:34px;display:flex;align-items:center;justify-content:center;
+  border:0;background:transparent;color:#9fb1bd;cursor:grab;touch-action:none;
+  border-radius:8px;padding:0;margin-inline-start:-4px;
+}
+.grip:active{cursor:grabbing;color:var(--accent-ink);background:var(--accent-soft)}
+.grip svg{width:16px;height:16px;pointer-events:none}
+.acts{display:flex;gap:4px;flex:0 0 auto;align-items:center}
+.iconBtn{
+  width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid #d7e3ea;background:#fff;color:#42525e;border-radius:9px;cursor:pointer;padding:0;
+}
+.iconBtn svg{width:15px;height:15px;pointer-events:none}
+.iconBtn:active{transform:translateY(1px)}
+.iconBtn:hover{background:#f4f8fa}
+.iconBtn:disabled{opacity:.35;cursor:not-allowed}
+.iconBtn.edit{border-color:#cfe6e2;background:var(--accent-soft);color:var(--accent-ink)}
+.iconBtn.del{border-color:#f0cfcd;background:#fdf0ef;color:#a3221c}
+.row.dragging{opacity:.35}
+.dropLine{height:3px;border-radius:2px;background:var(--accent);margin:2px 0;box-shadow:0 0 0 3px rgba(12,122,110,.13)}
+.dragGhost{
+  position:fixed;z-index:70;pointer-events:none;background:#fff;border:1px solid #b8ded8;
+  border-radius:12px;box-shadow:0 10px 28px rgba(14,21,25,.22);padding:8px 12px;
+  font-size:13.5px;font-weight:600;color:var(--ink);max-width:74vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.dragGhost .gpos{display:block;font-size:11px;font-weight:800;color:var(--accent-ink);margin-top:2px}
+.dragHint{color:var(--muted);font-size:11.5px;margin-top:6px}
+
+/* ---------- three-dot menu ---------- */
+.headRow{display:flex;align-items:center;gap:8px}
+.headRow > h2{flex:1;min-width:0}
+.menuWrap{position:relative;flex:0 0 auto}
+.menuBtn{
+  width:34px;height:34px;border:1px solid #d7e3ea;background:#fff;border-radius:10px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;color:#42525e;padding:0;
+}
+.menuBtn[aria-expanded="true"]{background:var(--accent-soft);border-color:#b8ded8;color:var(--accent-ink)}
+.menuBtn svg{width:17px;height:17px;pointer-events:none}
+.menu{
+  position:absolute;top:calc(100% + 6px);inset-inline-end:0;z-index:60;min-width:190px;
+  background:#fff;border:1px solid #dbe8ee;border-radius:12px;box-shadow:0 12px 30px rgba(14,21,25,.16);
+  padding:5px;display:none;
+}
+.menu.open{display:block}
+.menu button{
+  display:flex;width:100%;align-items:center;gap:9px;border:0;background:transparent;cursor:pointer;
+  padding:9px 10px;border-radius:8px;font:inherit;font-size:13.5px;color:var(--ink);text-align:start;
+}
+.menu button:hover{background:#f4f8fa}
+.menu button.danger{color:#a3221c}
+.menu button.danger:hover{background:#fdf0ef}
+.menu button svg{width:15px;height:15px;flex:0 0 auto;pointer-events:none}
+
+/* ---------- dialog ---------- */
+.modal{position:fixed;inset:0;z-index:90;display:none;align-items:flex-end;justify-content:center;background:rgba(14,21,25,.42);padding:0}
+.modal.open{display:flex}
+.modalCard{
+  background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:16px;
+  max-height:88vh;overflow:auto;box-shadow:0 -8px 30px rgba(14,21,25,.24);
+}
+.modalHead{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+.modalHead h3{font-size:16px;font-weight:800;flex:1;min-width:0}
+.modalBody{font-size:13.5px;color:#33434f;line-height:1.5}
+.modalFoot{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.modalFoot .btn{flex:1 1 auto;justify-content:center}
+.xClose{border:0;background:#f1f5f8;border-radius:9px;width:30px;height:30px;cursor:pointer;color:#42525e;font-size:15px;line-height:1;flex:0 0 auto}
+.checkRow{display:flex;align-items:flex-start;gap:9px;margin-top:12px;background:#fff7e0;border:1px solid var(--warn-line);border-radius:10px;padding:10px}
+.checkRow input{margin-top:2px;width:18px;height:18px;flex:0 0 auto}
+.checkRow label{font-size:13px;color:var(--warn-ink);font-weight:700}
+.picker{border:1px solid #dbe8ee;border-radius:10px;margin-top:8px;max-height:190px;overflow:auto;background:#fbfdfe}
+.pickRow{
+  display:flex;width:100%;gap:8px;align-items:center;border:0;background:transparent;cursor:pointer;
+  padding:8px 10px;font:inherit;font-size:13px;text-align:start;border-bottom:1px solid #eef3f6;color:var(--ink);
+}
+.pickRow:last-child{border-bottom:0}
+.pickRow:hover{background:#f2f8fa}
+.pickRow[aria-selected="true"]{background:var(--accent-soft)}
+.pickRow .pnum{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent-ink);flex:0 0 auto}
+.pickRow .pmeta{color:var(--muted);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pickRow .pcount{margin-inline-start:auto;font-size:11px;font-weight:700;color:var(--muted);background:#eef3f6;border-radius:999px;padding:1px 7px;flex:0 0 auto}
+.picked{background:#f7fbfc;border:1px solid #dbe8ee;border-radius:10px;padding:10px;margin-top:10px;font-size:13px}
+.picked b{font-variant-numeric:tabular-nums}
+
+/* ---------- undo bar ---------- */
+.undoBar{
+  position:fixed;inset-inline:0;bottom:72px;z-index:80;display:none;justify-content:center;padding:0 10px;
+}
+.undoBar.show{display:flex}
+.undoCard{
+  background:#0e1519;color:#fff;border-radius:12px;padding:9px 10px 9px 14px;display:flex;align-items:center;gap:12px;
+  max-width:520px;width:100%;box-shadow:0 10px 24px rgba(14,21,25,.3);font-size:13px;
+}
+.undoCard .utext{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.undoCard button{
+  border:0;background:var(--accent);color:#fff;border-radius:8px;padding:7px 12px;font:inherit;
+  font-size:13px;font-weight:800;cursor:pointer;flex:0 0 auto;
+}
+@media (max-width:420px){
+  .acts{gap:3px}
+  .iconBtn{width:30px;height:30px}
+  .grip{width:22px}
+  .row{gap:6px}
+}
+@media (max-width:340px){
+  .iconBtn{width:28px;height:28px}
+}
+
 </style>
 </head>
 <body>
@@ -325,7 +443,28 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 108px}
 
   <!-- ================= browse ================= -->
   <section class="card" id="browseCard" hidden>
-    <h2><span class="step" aria-hidden="true">3</span><span data-i18n="browseTitle">تصفح وعدّل</span></h2>
+    <div class="headRow">
+      <h2><span class="step" aria-hidden="true">3</span><span data-i18n="browseTitle">تصفح وعدّل</span></h2>
+      <div class="menuWrap">
+        <button type="button" class="menuBtn" id="tpMenuBtn" aria-haspopup="true" aria-expanded="false" aria-label="خيارات الترددات">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>
+        </button>
+        <div class="menu" id="tpMenu" role="menu">
+          <button type="button" role="menuitem" data-tpact="add">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            <span data-i18n="tpAdd">إضافة تردد</span>
+          </button>
+          <button type="button" role="menuitem" data-tpact="edit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10-4-4L4 16z"/></svg>
+            <span data-i18n="tpEdit">تعديل تردد</span>
+          </button>
+          <button type="button" role="menuitem" class="danger" data-tpact="del">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg>
+            <span data-i18n="tpDelete">حذف تردد</span>
+          </button>
+        </div>
+      </div>
+    </div>
     <div class="tabs" role="tablist" id="tabs">
       <button class="tab" role="tab" data-tab="channels" aria-selected="true">
         <span data-i18n="tabChannels">القنوات</span><span class="cnt" id="cntCh">0</span>
@@ -365,6 +504,24 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 108px}
   </section>
 
 </main>
+
+<div class="undoBar" id="undoBar">
+  <div class="undoCard">
+    <span class="utext" id="undoText"></span>
+    <button type="button" id="undoBtn" data-i18n="undo">تراجع</button>
+  </div>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modalCard">
+    <div class="modalHead">
+      <h3 id="modalTitle"></h3>
+      <button type="button" class="xClose" id="modalClose" aria-label="إغلاق">✕</button>
+    </div>
+    <div class="modalBody" id="modalBody"></div>
+    <div class="modalFoot" id="modalFoot"></div>
+  </div>
+</div>
 
 <div class="bar" id="bar" hidden>
   <div class="bcount" id="bcount"></div>
@@ -615,11 +772,20 @@ var CORE = (function () {
     return { errors: errors, warnings: warnings };
   }
 
-  /* ---------------- write ---------------- */
-  function diffOutside(orig, out, allowed) {
+  /* ---------------- write ----------------
+     Every operation runs on a model of the file: the header bytes, then the
+     satellite, transponder and service records kept as byte slices. Records
+     move as whole bytes, and only the fields an operation owns are rewritten.
+     Each result is serialised, re-parsed, validated, compared record by record
+     with what the operation was supposed to do, and diffed against its input
+     so that no byte outside the records that operation owns can change.
+     This is the reference tool's write path, one command at a time. */
+
+  function diffOutside(orig, out, allowed, tailFrom) {
     var n = Math.min(orig.length, out.length), i, j, ok;
     for (i = 0; i < n; i++) {
       if (orig[i] !== out[i]) {
+        if (tailFrom !== null && tailFrom !== undefined && i >= tailFrom) continue;
         ok = false;
         for (j = 0; j < allowed.length; j++) {
           if (i >= allowed[j][0] && i < allowed[j][1]) { ok = true; break; }
@@ -627,89 +793,486 @@ var CORE = (function () {
         if (!ok) return i;
       }
     }
-    if (orig.length !== out.length) return n;
+    if (orig.length !== out.length && (tailFrom === null || tailFrom === undefined)) return n;
     return -1;
   }
 
-  function expectedName(db, i, names) {
-    if (names[i] === undefined) return db.nameOf(i);
-    var e = encode(names[i]);
-    return e.ok ? strip(decodeBytes(e.bytes)) : null;
+  /* ---- the file as a model ---- */
+  function toModel(db) {
+    var m = {
+      head: db.buf.slice(0, HDR), satRec: db.satRec, tpRec: db.tpRec, svcRec: db.svcRec,
+      sats: [], tps: [], svcs: [], nTv: db.nTv, nRadio: db.nRadio
+    }, i;
+    for (i = 0; i < db.nSat; i++) m.sats.push(db.buf.slice(db.satOff(i), db.satOff(i) + db.satRec));
+    for (i = 0; i < db.nTp; i++) m.tps.push(db.buf.slice(db.tpOff(i), db.tpOff(i) + db.tpRec));
+    for (i = 0; i < db.nSvc; i++) m.svcs.push(db.buf.slice(db.svcOff(i), db.svcOff(i) + db.svcRec));
+    return m;
   }
 
-  function compareReadback(back, orig, names, tps) {
-    var k, want, got;
-    for (k = 0; k < orig.nSvc; k++) {
-      want = expectedName(orig, k, names);
-      got = back.nameOf(k);
-      if (want === null || got !== want)
-        return { code: 'VERIFY_READBACK', params: { table: 'svc', i: k, want: want, got: got } };
-      if (back.svc(k).tp !== orig.svc(k).tp || back.svc(k).sid !== orig.svc(k).sid)
-        return { code: 'VERIFY_READBACK', params: { table: 'svc', i: k, want: 'tp/sid', got: 'changed' } };
-    }
-    for (k = 0; k < orig.nTp; k++) {
-      var t0 = orig.tp(k), t1 = back.tp(k), e = tps[k];
-      var f = e ? +e.freq : t0.freq, s = e ? +e.sr : t0.sr;
-      if (t1.freq !== f || t1.sr !== s || t1.provider !== t0.provider)
-        return { code: 'VERIFY_READBACK', params: { table: 'tp', i: k, want: f + '/' + s, got: t1.freq + '/' + t1.sr } };
-    }
-    return null;
+  function fromModel(m) {
+    var n = HDR + m.sats.length * m.satRec + m.tps.length * m.tpRec + m.svcs.length * m.svcRec;
+    var out = new Uint8Array(n), dv = new DataView(out.buffer), p = HDR, i;
+    out.set(m.head, 0);
+    dv.setUint32(8, m.tps.length, true);
+    dv.setUint32(12, m.nTv, true);
+    dv.setUint32(16, m.nRadio, true);
+    dv.setUint32(20, m.sats.length, true);
+    for (i = 0; i < m.sats.length; i++) { out.set(m.sats[i], p); p += m.satRec; }
+    for (i = 0; i < m.tps.length; i++) { out.set(m.tps[i], p); p += m.tpRec; }
+    for (i = 0; i < m.svcs.length; i++) { out.set(m.svcs[i], p); p += m.svcRec; }
+    return out;
   }
 
-  /* Build the output file. Never touches db.buf. Returns
-     {ok:true, bytes, warnings} or {ok:false, errors}. */
-  function buildOutput(db, edits) {
-    var out = new Uint8Array(db.buf.length);
-    out.set(db.buf);
-    var dv = new DataView(out.buffer);
-    var allowed = [], errors = [], warnings = [];
-    var names = (edits && edits.names) || {};
-    var tps = (edits && edits.tps) || {};
+  function recName(rec) {
+    return rec[2] < 0x20 ? strip(decodeBytes(rec.subarray(3, 28))) : strip(decodeBytes(rec.subarray(2, 28)));
+  }
+  function recTp(rec) { return rec[44] | (rec[45] << 8); }
+  function recSid(rec) { return rec[46] | (rec[47] << 8); }
+  function tpFreq(rec) { return rec[16] | (rec[17] << 8); }
+  function tpSr(rec) { return rec[18] | (rec[19] << 8); }
+  function tpSat(rec) { return rec[20] | (rec[21] << 8); }
+  function tpOwn(rec) { return rec[22] | (rec[23] << 8); }
+  function tpNid(rec) { return rec[30] | (rec[31] << 8); }
+  function tpProv(rec) { return strip(decodeBytes(rec.subarray(0, 16))); }
 
-    Object.keys(names).forEach(function (kk) {
-      var i = +kk, o, pre, f, w, chk, b;
-      if (!(i >= 0 && i < db.nSvc)) { errors.push({ code: 'BAD_INDEX', params: { i: i } }); return; }
-      o = db.svcOff(i);
-      pre = db.buf[o + 2];
-      f = pre < 0x20 ? o + 3 : o + 2;
-      w = pre < 0x20 ? 25 : 26;
-      chk = checkName(names[kk], w);
-      if (!chk.ok) { chk.params.i = i; errors.push(chk); return; }
-      for (b = 0; b < w; b++) out[f + b] = b < chk.bytes.length ? chk.bytes[b] : 0;
-      allowed.push([o, o + db.svcRec]);
-    });
+  function svcList(db) {
+    var out = [], i, s;
+    for (i = 0; i < db.nSvc; i++) { s = db.svc(i); out.push([s.name, s.tp, s.sid]); }
+    return out;
+  }
+  function tpList(db) {
+    var out = [], i, t;
+    for (i = 0; i < db.nTp; i++) {
+      t = db.tp(i);
+      out.push([t.provider, t.freq, t.sr, t.nid, t.sat, t.own]);
+    }
+    return out;
+  }
 
-    Object.keys(tps).forEach(function (kk) {
-      var i = +kk, e = tps[kk] || {}, o, chk;
-      if (!(i >= 0 && i < db.nTp)) { errors.push({ code: 'BAD_INDEX', params: { i: i } }); return; }
-      chk = checkTp(+e.freq, +e.sr);
-      if (chk.errors.length) {
-        chk.errors.forEach(function (x) { x.params.i = i; errors.push(x); });
-        return;
+  function maxSidOn(db, tp) {
+    var max = 0, any = false, i, s;
+    for (i = 0; i < db.nSvc; i++) {
+      s = db.svc(i);
+      if (s.tp === tp) { any = true; if (s.sid > max) max = s.sid; }
+    }
+    return any ? max + 1 : 1;
+  }
+
+  /* What the service table must look like after the operation. Written out
+     separately from the model so the two can be compared. */
+  function expectSvcs(db, op) {
+    var out = svcList(db), t = op && op.type, i, k, e, d, sid;
+    if (t === 'delSvc') {
+      i = +op.i;
+      if (i >= 0 && i < out.length) out.splice(i, 1);
+    } else if (t === 'move') {
+      i = +op.i;
+      if (i >= 0 && i < out.length && +op.j >= 0 && +op.j < out.length) {
+        var rec = out.splice(i, 1)[0];
+        out.splice(+op.j, 0, rec);
       }
-      chk.warnings.forEach(function (x) { x.params.i = i; warnings.push(x); });
-      o = db.tpOff(i);
-      dv.setUint16(o + 16, (+e.freq) & 0xffff, true);
-      dv.setUint16(o + 18, (+e.sr) & 0xffff, true);
-      allowed.push([o, o + db.tpRec]);
+    } else if (t === 'rename') {
+      i = +op.i;
+      if (i >= 0 && i < out.length) {
+        e = encode(String(op.name));
+        if (e.ok) out[i][0] = strip(decodeBytes(e.bytes));
+      }
+    } else if (t === 'addSvc') {
+      d = db.svc(+op.donor);
+      if (d) {
+        sid = (op.sid === undefined || op.sid === null || op.sid === '') ? maxSidOn(db, d.tp) : ((+op.sid) & 0xffff);
+        e = encode(String(op.name));
+        out.push([e.ok ? strip(decodeBytes(e.bytes)) : '', d.tp, sid]);
+      }
+    } else if (t === 'delTp') {
+      var gone = [];
+      for (k = 0; k < out.length; k++) if (out[k][1] === +op.i) gone.push(k);
+      for (k = gone.length - 1; k >= 0; k--) out.splice(gone[k], 1);
+      for (k = 0; k < out.length; k++) if (out[k][1] > +op.i) out[k][1] = out[k][1] - 1;
+    }
+    return out;
+  }
+
+  function expectTps(db, op) {
+    var out = tpList(db), t = op && op.type, e;
+    if (t === 'retune') {
+      if (+op.i >= 0 && +op.i < out.length) { out[+op.i][1] = +op.freq; out[+op.i][2] = +op.sr; }
+    } else if (t === 'addTp') {
+      e = encode(String(op.provider === undefined ? "New TP\n" : op.provider));
+      out.push([
+        e.ok ? strip(decodeBytes(e.bytes.slice(0, 16))) : '',
+        +op.freq, +op.sr, (op.nid ? +op.nid : 0) & 0xffff, +op.sat, out.length
+      ]);
+    } else if (t === 'delTp') {
+      if (+op.i >= 0 && +op.i < out.length) out.splice(+op.i, 1);
+    }
+    return out;
+  }
+
+  /* Validation of a whole file, plus the extra gates the reference applies to
+     records created in this session (new channel, new transponder). */
+  function validateState(db, newSvcs, newTps) {
+    var errors = [], warnings = [], k, o, tp, kind, tv = 0, rad = 0, t, s;
+    var b = db.buf, dv = db.dv;
+
+    var hTp = dv.getUint32(8, true), hTv = dv.getUint32(12, true),
+        hRad = dv.getUint32(16, true), hSat = dv.getUint32(20, true);
+    if (hTp !== db.nTp || hTv !== db.nTv || hRad !== db.nRadio || hSat !== db.nSat)
+      errors.push({ code: 'COUNTS', params: { hTp: hTp, hTv: hTv, hRad: hRad, hSat: hSat, tp: db.nTp, tv: db.nTv, rad: db.nRadio, sat: db.nSat } });
+
+    var want = HDR + db.nSat * db.satRec + db.nTp * db.tpRec + db.nSvc * db.svcRec;
+    if (b.length !== want)
+      errors.push({ code: 'LENGTH', params: { len: b.length, want: want, sat: db.nSat, satRec: db.satRec, tp: db.nTp, tpRec: db.tpRec, svc: db.nSvc, svcRec: db.svcRec } });
+
+    for (k = 0; k < db.nSvc; k++) {
+      kind = b[db.svcOff(k) + 1];
+      if (kind === 1) tv++; else if (kind === 2) rad++;
+    }
+    if (tv !== db.nTv) errors.push({ code: 'TVCOUNT', params: { n: tv, h: db.nTv } });
+    if (rad !== db.nRadio) errors.push({ code: 'RADIOCOUNT', params: { n: rad, h: db.nRadio } });
+
+    for (k = 0; k < db.nSvc; k++) {
+      o = db.svcOff(k);
+      tp = dv.getUint16(o + 44, true);
+      if (tp >= db.nTp)
+        errors.push({ code: 'DANGLING', params: { i: k, name: db.nameOf(k), tp: tp, n: db.nTp } });
+    }
+
+    Object.keys(newSvcs || {}).forEach(function (kk) {
+      var i = +kk;
+      if (i < 0 || i >= db.nSvc) return;
+      s = db.svc(i);
+      if (!s.name) errors.push({ code: 'NAME_EMPTY', params: { i: i } });
+      if (s.tp >= db.nTp) return;
+      t = db.tp(s.tp);
+      if (!(t.freq >= FREQ_MIN && t.freq <= FREQ_MAX)) errors.push({ code: 'NEW_SVC_FREQ', params: { name: s.name, tp: s.tp, freq: t.freq } });
+      if (t.sr === 0) errors.push({ code: 'NEW_SVC_SR', params: { name: s.name, tp: s.tp } });
     });
+
+    Object.keys(newTps || {}).forEach(function (kk) {
+      var i = +kk;
+      if (i < 0 || i >= db.nTp) return;
+      t = db.tp(i);
+      if (!(t.freq >= FREQ_MIN && t.freq <= FREQ_MAX))
+        errors.push({ code: 'FREQ_RANGE', params: { i: i, freq: t.freq, min: FREQ_MIN, max: FREQ_MAX } });
+      else if (t.freq > FREQ_SANE)
+        warnings.push({ code: 'WARN_FREQ_SANE', params: { i: i, freq: t.freq, sane: FREQ_SANE } });
+      if (!(t.sr >= SR_MIN && t.sr <= SR_MAX))
+        errors.push({ code: 'SR_RANGE', params: { i: i, sr: t.sr, min: SR_MIN, max: SR_MAX } });
+      if (!t.provider) errors.push({ code: 'PROVIDER_EMPTY', params: { i: i } });
+    });
+
+    var zero = 0, emptyProv = 0;
+    for (k = 0; k < db.nTp; k++) {
+      t = db.tp(k);
+      if (t.freq === 0) zero++;
+      if (!t.provider) emptyProv++;
+    }
+    if (zero) warnings.push({ code: 'WARN_FREQ_ZERO', params: { n: zero } });
+    if (emptyProv) warnings.push({ code: 'WARN_EMPTY_PROVIDER', params: { n: emptyProv } });
+
+    return { errors: errors, warnings: warnings };
+  }
+
+  /* One operation. Returns the new file, the new parsed state, and the maps
+     that say where each old record ended up (used to follow the "edited"
+     marks and the new-record flags across deletions). */
+  function applyOp(db, op, state) {
+    var st = state || { newSvcs: {}, newTps: {} };
+    var newSvcs = {}, newTps = {}, kk;
+    Object.keys(st.newSvcs || {}).forEach(function (k) { newSvcs[k] = 1; });
+    Object.keys(st.newTps || {}).forEach(function (k) { newTps[k] = 1; });
+
+    var m = toModel(db), errors = [], warnings = [], allowed = [], tailFrom = null;
+    var svcMap = [], tpMap = [], i, k, j;
+    for (i = 0; i < m.svcs.length; i++) svcMap.push(i);
+    for (i = 0; i < m.tps.length; i++) tpMap.push(i);
+    var addedSvc = -1, addedTp = -1, type = op && op.type;
+
+    function bad(code, params) { errors.push({ code: code, params: params || {} }); }
+    function inRange(v, n) {
+      v = +v;
+      return isFinite(v) && Math.floor(v) === v && v >= 0 && v < n;
+    }
+
+    if (type === 'rename') {
+      i = +op.i;
+      if (!inRange(i, m.svcs.length)) bad('BAD_INDEX', { i: i });
+      else {
+        var o = db.svcOff(i), rec = m.svcs[i].slice(), pre = rec[2];
+        var f = pre < 0x20 ? 3 : 2, w = pre < 0x20 ? 25 : 26;
+        var chk = checkName(String(op.name), w);
+        if (!chk.ok) { chk.params.i = i; errors.push(chk); }
+        else {
+          for (k = 0; k < w; k++) rec[f + k] = k < chk.bytes.length ? chk.bytes[k] : 0;
+          m.svcs[i] = rec;
+          allowed.push([o, o + db.svcRec]);
+        }
+      }
+    } else if (type === 'retune') {
+      i = +op.i;
+      if (!inRange(i, m.tps.length)) bad('BAD_INDEX', { i: i });
+      else {
+        var chk2 = checkTp(+op.freq, +op.sr);
+        if (chk2.errors.length) {
+          chk2.errors.forEach(function (x) { x.params.i = i; errors.push(x); });
+        } else {
+          chk2.warnings.forEach(function (x) { x.params.i = i; warnings.push(x); });
+          var ot = db.tpOff(i), trec = m.tps[i].slice();
+          trec[16] = (+op.freq) & 0xff; trec[17] = ((+op.freq) >> 8) & 0xff;
+          trec[18] = (+op.sr) & 0xff; trec[19] = ((+op.sr) >> 8) & 0xff;
+          m.tps[i] = trec;
+          allowed.push([ot, ot + db.tpRec]);
+        }
+      }
+    } else if (type === 'delSvc') {
+      i = +op.i;
+      if (!inRange(i, m.svcs.length)) bad('BAD_INDEX', { i: i });
+      else {
+        var od = db.svcOff(i), kind = m.svcs[i][1];
+        m.svcs.splice(i, 1);
+        if (kind === 1) m.nTv--; else m.nRadio--;
+        svcMap[i] = -1;
+        for (k = i + 1; k < svcMap.length; k++) svcMap[k] = k - 1;
+        newSvcs = shiftSet(newSvcs, i);
+        allowed.push([0x0C, 0x14]);
+        tailFrom = od;
+      }
+    } else if (type === 'move') {
+      i = +op.i; j = +op.j;
+      if (!inRange(i, m.svcs.length) || !inRange(j, m.svcs.length)) bad('MOVE_RANGE', { i: i, j: j, n: m.svcs.length });
+      else {
+        var oa = db.svcOff(i), ob = db.svcOff(j);
+        var mrec = m.svcs.splice(i, 1)[0];
+        m.svcs.splice(j, 0, mrec);
+        if (i < j) {
+          svcMap[i] = j;
+          for (k = i + 1; k <= j; k++) svcMap[k] = k - 1;
+        } else if (i > j) {
+          for (k = j; k < i; k++) svcMap[k] = k + 1;
+          svcMap[i] = j;
+        }
+        newSvcs = remapSet(newSvcs, svcMap);
+        allowed.push([Math.min(oa, ob), Math.max(oa, ob) + db.svcRec]);
+      }
+    } else if (type === 'addSvc') {
+      var donor = +op.donor;
+      if (!inRange(donor, m.svcs.length)) bad('BAD_INDEX', { i: donor });
+      else {
+        var arec = m.svcs[donor].slice();
+        var dtp = recTp(arec);
+        if (dtp >= m.tps.length) bad('DONOR_TP', { tp: dtp, n: m.tps.length });
+        else {
+          var drec = m.tps[dtp], df = tpFreq(drec), ds = tpSr(drec);
+          if (!(df >= FREQ_MIN && df <= FREQ_MAX) || ds === 0) bad('DONOR_TP_BAD', { tp: dtp, freq: df, sr: ds });
+          else {
+            var sid = (op.sid === undefined || op.sid === null || op.sid === '') ? maxSidOn(db, dtp) : ((+op.sid) & 0xffff);
+            var dup = false;
+            for (k = 0; k < m.svcs.length; k++) {
+              if (recTp(m.svcs[k]) === dtp && recSid(m.svcs[k]) === sid) { dup = true; break; }
+            }
+            var chk3 = checkName(String(op.name), 25);
+            if (dup) bad('SID_DUP', { sid: sid, tp: dtp });
+            else if (!chk3.ok) { chk3.params.i = m.svcs.length; errors.push(chk3); }
+            else {
+              arec[2] = 0x02;
+              for (k = 0; k < 25; k++) arec[3 + k] = k < chk3.bytes.length ? chk3.bytes[k] : 0;
+              arec[46] = sid & 0xff; arec[47] = (sid >> 8) & 0xff;
+              addedSvc = m.svcs.length;
+              m.svcs.push(arec);
+              if (arec[1] === 1) m.nTv++; else m.nRadio++;
+              newSvcs[addedSvc] = 1;
+              allowed.push([0x0C, 0x14]);
+              tailFrom = db.buf.length;
+            }
+          }
+        }
+      }
+    } else if (type === 'addTp') {
+      var sat = +op.sat, fq = +op.freq, sr = +op.sr;
+      var nid = (op.nid === undefined || op.nid === null || op.nid === '') ? 0 : (+op.nid & 0xffff);
+      var prov = op.provider === undefined ? "New TP\n" : String(op.provider);
+      var pen = encode(prov);
+      if (!inRange(sat, m.sats.length)) bad('SAT_RANGE', { sat: sat, n: m.sats.length });
+      var chk4 = checkTp(fq, sr);
+      chk4.errors.forEach(function (x) { errors.push(x); });
+      chk4.warnings.forEach(function (x) { warnings.push(x); });
+      if (!pen.ok) bad('NAME_CHARSET', { ch: pen.bad });
+      else if (!strip(prov)) bad('PROVIDER_EMPTY', {});
+      if (!errors.length) {
+        var nrec = new Uint8Array(db.tpRec);
+        for (k = 0; k < 16; k++) nrec[k] = k < pen.bytes.length ? pen.bytes[k] : 0;
+        nrec[16] = fq & 0xff; nrec[17] = (fq >> 8) & 0xff;
+        nrec[18] = sr & 0xff; nrec[19] = (sr >> 8) & 0xff;
+        nrec[20] = sat & 0xff; nrec[21] = (sat >> 8) & 0xff;
+        nrec[22] = m.tps.length & 0xff; nrec[23] = (m.tps.length >> 8) & 0xff;
+        nrec[24] = 1; nrec[25] = 0; nrec[26] = 0; nrec[27] = 1;
+        nrec[30] = nid & 0xff; nrec[31] = (nid >> 8) & 0xff;
+        tailFrom = db.tpOff(m.tps.length);
+        addedTp = m.tps.length;
+        m.tps.push(nrec);
+        newTps[addedTp] = 1;
+        allowed.push([0x08, 0x0C]);
+      }
+    } else if (type === 'delTp') {
+      i = +op.i;
+      if (!inRange(i, m.tps.length)) bad('BAD_INDEX', { i: i });
+      else {
+        var users = [], names = [];
+        for (k = 0; k < m.svcs.length; k++) if (recTp(m.svcs[k]) === i) { users.push(k); names.push(recName(m.svcs[k])); }
+        if (users.length && !op.cascade) {
+          bad('DELTP_IN_USE', { i: i, freq: tpFreq(m.tps[i]), sr: tpSr(m.tps[i]), n: users.length, first: names.slice(0, 3).join(" · ") });
+        } else {
+          var otp = db.tpOff(i);
+          var del = 0;
+          for (k = users.length - 1; k >= 0; k--) {
+            var ui = users[k];
+            if (m.svcs[ui][1] === 1) m.nTv--; else m.nRadio--;
+            m.svcs.splice(ui, 1);
+            del++;
+          }
+          m.tps.splice(i, 1);
+          tpMap[i] = -1;
+          for (k = i + 1; k < tpMap.length; k++) tpMap[k] = k - 1;
+          var removed = 0;
+          for (k = 0; k < m.svcs.length; k++) {
+            var ct = recTp(m.svcs[k]);
+            if (ct > i) { m.svcs[k] = m.svcs[k].slice(); m.svcs[k][44] = (ct - 1) & 0xff; m.svcs[k][45] = ((ct - 1) >> 8) & 0xff; }
+          }
+          /* service records: the deleted ones go, the rest keep their order */
+          var sm = [], n = 0;
+          for (k = 0; k < svcMap.length; k++) {
+            if (users.indexOf(k) >= 0) sm[k] = -1;
+            else { sm[k] = n; n++; }
+          }
+          svcMap = sm;
+          newSvcs = pruneSet(newSvcs, sm);
+          newTps = shiftSet(newTps, i);
+          allowed.push([0x08, 0x14]);
+          tailFrom = otp;
+        }
+      }
+    } else {
+      bad('BAD_OP', { type: String(type) });
+    }
 
     if (errors.length) return { ok: false, errors: errors };
 
+    var out = fromModel(m);
     var re = parse(out);
     if (!re.ok) return { ok: false, errors: re.errors };
-    var v = validateDb(re.db, names, tps);
-    errors = errors.concat(v.errors);
+
+    var v = validateState(re.db, newSvcs, newTps);
+    if (v.errors.length) return { ok: false, errors: v.errors };
     warnings = warnings.concat(v.warnings);
-    if (errors.length) return { ok: false, errors: errors };
 
-    var bad = diffOutside(db.buf, out, allowed);
-    if (bad >= 0) return { ok: false, errors: [{ code: 'VERIFY_BYTES', params: { off: bad } }] };
+    var badAt = diffOutside(db.buf, out, allowed, tailFrom);
+    if (badAt >= 0) return { ok: false, errors: [{ code: 'VERIFY_BYTES', params: { off: badAt } }] };
 
-    var rb = compareReadback(re.db, db, names, tps);
-    if (rb) return { ok: false, errors: [rb] };
+    var wantS = expectSvcs(db, op), gotS = svcList(re.db);
+    if (wantS.length !== gotS.length)
+      return { ok: false, errors: [{ code: 'VERIFY_COUNT', params: { table: 'svc', want: wantS.length, got: gotS.length } }] };
+    for (i = 0; i < wantS.length; i++) {
+      if (wantS[i][0] !== gotS[i][0] || wantS[i][1] !== gotS[i][1] || wantS[i][2] !== gotS[i][2])
+        return { ok: false, errors: [{ code: 'VERIFY_READBACK', params: { table: 'svc', i: i, want: wantS[i].join(' / '), got: gotS[i].join(' / ') } }] };
+    }
+    var wantT = expectTps(db, op), gotT = tpList(re.db);
+    if (wantT.length !== gotT.length)
+      return { ok: false, errors: [{ code: 'VERIFY_COUNT', params: { table: 'tp', want: wantT.length, got: gotT.length } }] };
+    for (i = 0; i < wantT.length; i++) {
+      if (wantT[i].join('|') !== gotT[i].join('|'))
+        return { ok: false, errors: [{ code: 'VERIFY_READBACK', params: { table: 'tp', i: i, want: wantT[i].join(' / '), got: gotT[i].join(' / ') } }] };
+    }
 
-    return { ok: true, bytes: out, warnings: warnings };
+    return {
+      ok: true, bytes: out, db: re.db, warnings: warnings,
+      svcMap: svcMap, tpMap: tpMap, newSvcs: newSvcs, newTps: newTps,
+      addedSvc: addedSvc, addedTp: addedTp
+    };
+  }
+
+  function shiftSet(set, at) {
+    var out = {};
+    Object.keys(set || {}).forEach(function (k) {
+      var i = +k;
+      if (i === at) return;
+      out[i > at ? i - 1 : i] = 1;
+    });
+    return out;
+  }
+  function remapSet(set, map) {
+    var out = {};
+    Object.keys(set || {}).forEach(function (k) {
+      var n = map[+k];
+      if (n !== undefined && n >= 0) out[n] = 1;
+    });
+    return out;
+  }
+  function pruneSet(set, map) {
+    var out = {};
+    Object.keys(set || {}).forEach(function (k) {
+      var n = map[+k];
+      if (n !== undefined && n >= 0) out[n] = 1;
+    });
+    return out;
+  }
+
+  /* Replay a list of operations on a copy of the original file. This is what
+     the page exports, and what the changes list shows. */
+  function replay(baseBytes, ops) {
+    var cur = parse(baseBytes);
+    if (!cur.ok) return cur;
+    var db = cur.db, i, r, warnings = [], newSvcs = {}, newTps = {};
+    var touched = { svcs: {}, tps: {} }, seenWarn = {};
+    ops = ops || [];
+    for (i = 0; i < ops.length; i++) {
+      r = applyOp(db, ops[i], { newSvcs: newSvcs, newTps: newTps });
+      if (!r.ok) { r.atOp = i; return r; }
+      db = r.db;
+      newSvcs = r.newSvcs; newTps = r.newTps;
+      r.warnings.forEach(function (x) {
+        var key = x.code + "|" + JSON.stringify(x.params || {});
+        if (!seenWarn[key]) { seenWarn[key] = 1; warnings.push(x); }
+      });
+      touched = remapTouched(touched, r.svcMap, r.tpMap);
+      markTouched(touched, ops[i], r);
+    }
+    return {
+      ok: true, db: db, bytes: db.buf, warnings: warnings,
+      touched: touched, newSvcs: newSvcs, newTps: newTps
+    };
+  }
+
+  function remapTouched(t, svcMap, tpMap) {
+    var out = { svcs: {}, tps: {} }, n;
+    Object.keys(t.svcs).forEach(function (k) {
+      n = svcMap[+k];
+      if (n !== undefined && n >= 0) out.svcs[n] = 1;
+    });
+    Object.keys(t.tps).forEach(function (k) {
+      n = tpMap[+k];
+      if (n !== undefined && n >= 0) out.tps[n] = 1;
+    });
+    return out;
+  }
+
+  function markTouched(t, op, r) {
+    if (!op) return;
+    if (op.type === 'rename' && r.svcMap[+op.i] >= 0) t.svcs[r.svcMap[+op.i]] = 1;
+    else if (op.type === 'retune' && r.tpMap[+op.i] >= 0) t.tps[r.tpMap[+op.i]] = 1;
+    else if (op.type === 'addSvc' && r.addedSvc >= 0) t.svcs[r.addedSvc] = 1;
+    else if (op.type === 'addTp' && r.addedTp >= 0) t.tps[r.addedTp] = 1;
+  }
+
+  /* The version-1 entry point, kept so the old tests and any saved call keep
+     working: a name map and a transponder map become rename and retune ops. */
+  function buildOutput(db, edits) {
+    var ops = [], names = (edits && edits.names) || {}, tps = (edits && edits.tps) || {};
+    Object.keys(names).forEach(function (k) { ops.push({ type: 'rename', i: +k, name: names[k] }); });
+    Object.keys(tps).forEach(function (k) { ops.push({ type: 'retune', i: +k, freq: +(tps[k] || {}).freq, sr: +(tps[k] || {}).sr }); });
+    var r = replay(db.buf, ops);
+    if (!r.ok) return { ok: false, errors: r.errors };
+    return { ok: true, bytes: r.bytes, warnings: r.warnings };
   }
 
   return {
@@ -717,7 +1280,10 @@ var CORE = (function () {
     SR_MIN: SR_MIN, SR_MAX: SR_MAX,
     strip: strip, decodeBytes: decodeBytes, encode: encode,
     checkName: checkName, checkTp: checkTp,
-    parse: parse, validateDb: validateDb, buildOutput: buildOutput, diffOutside: diffOutside
+    parse: parse, validateDb: validateDb, validateState: validateState,
+    buildOutput: buildOutput, diffOutside: diffOutside,
+    applyOp: applyOp, replay: replay, toModel: toModel, fromModel: fromModel,
+    svcList: svcList, tpList: tpList, recName: recName
   };
 })();
 /* CORE:END */
@@ -832,6 +1398,61 @@ var I18N = {
     ,err_READ: "تعذر قراءة الملف من الجهاز. جرّب مرة أخرى."
     ,unknownSat: "قمر غير معروف"
     ,edited: "معدّل"
+    ,actUp: "تحريك لأعلى"
+    ,actDown: "تحريك لأسفل"
+    ,actEdit: "تعديل"
+    ,actDelete: "حذف"
+    ,dragHandle: "مقبض الترتيب"
+    ,dragHint: "اسحب الصف من المقبض، أو اضغط عليه مطولاً ثم اسحب."
+    ,dropTo: "الموضع {n}"
+    ,tpMenu: "خيارات الترددات"
+    ,tpAdd: "إضافة تردد"
+    ,tpEdit: "تعديل تردد"
+    ,tpDelete: "حذف تردد"
+    ,close: "إغلاق"
+    ,delTitle: "حذف القناة؟"
+    ,delBody: "سيُحذف «{name}» من الملف الجديد. الملف الأصلي لا يتغير، ويمكنك التراجع قبل التنزيل."
+    ,delYes: "نعم، احذف"
+    ,undo: "تراجع"
+    ,undoSvc: "تم حذف «{name}»"
+    ,undoTp: "تم حذف التردد {freq}/{sr}"
+    ,undoTpCh: "تم حذف التردد {freq}/{sr} ومعه {n} قناة"
+    ,addTpTitle: "إضافة تردد"
+    ,editTpTitle: "تعديل تردد"
+    ,delTpTitle: "حذف تردد"
+    ,satLabel: "القمر"
+    ,providerLabel: "اسم المزوّد"
+    ,nidLabel: "Network ID (اختياري)"
+    ,pickTp: "اختر التردد"
+    ,pickTpSearch: "ابحث برقم التردد أو بالتردد نفسه"
+    ,pickNone: "لم تختر تردداً بعد."
+    ,onSat: "على {sat}"
+    ,delTpBody: "التردد #{i} ({freq}/{sr}) وعليه {n} قناة."
+    ,delTpNoCh: "لا توجد قنوات على هذا التردد."
+    ,delTpCascade: "أوافق على حذف {n} قناة معه"
+    ,addTpNote: "التردد الجديد يُضاف في آخر جدول الترددات، ولا يتغير ترتيب أي تردد آخر."
+    ,opRename: "اسم «{name}» ← «{to}»"
+    ,opMove: "نقل «{name}» إلى الموضع {to}"
+    ,opDel: "حذف «{name}»"
+    ,opRetune: "التردد {from} ← {to}"
+    ,opAddTp: "إضافة تردد {freq}/{sr}"
+    ,opDelTp: "حذف التردد #{i} ({freq}/{sr})"
+    ,opDelTpCh: "حذف التردد #{i} ({freq}/{sr}) ومعه {n} قناة"
+    ,toastMoved: "تم النقل إلى الموضع {n}"
+    ,toastDeleted: "تم الحذف"
+    ,toastAdded: "تمت الإضافة"
+    ,err_MOVE_RANGE: "لا يمكن النقل إلى هذا الموضع (المدى من 1 إلى {n})."
+    ,err_DELTP_IN_USE: "التردد {freq}/{sr} عليه {n} قناة ({first}). أكّد الحذف مع القنوات أولاً."
+    ,err_SID_DUP: "رقم SID {sid} مستخدم بالفعل على التردد {tp}."
+    ,err_DONOR_TP: "القناة المأخوذة منها النسخة تشير إلى تردد غير موجود ({tp})."
+    ,err_DONOR_TP_BAD: "التردد {tp} غير صالح للنسخ (تردد {freq}، معدل {sr})."
+    ,err_SAT_RANGE: "القمر رقم {sat} غير موجود (الموجود {n})."
+    ,err_PROVIDER_EMPTY: "اسم المزوّد مطلوب."
+    ,err_NEW_SVC_FREQ: "القناة الجديدة «{name}» على تردد {tp} بتردد غير صالح ({freq})."
+    ,err_NEW_SVC_SR: "القناة الجديدة «{name}» على تردد {tp} بمعدل ترميز صفر."
+    ,err_BAD_OP: "عملية غير معروفة ({type})."
+    ,err_VERIFY_COUNT: "فحص السلامة فشل: عدد سجلات جدول {table} غير متوقع. لم يُنشأ ملف."
+    ,toastSavedShort: "تم الحفظ"
     ,arrow: "\u2190"
   },
   en: {
@@ -937,6 +1558,61 @@ var I18N = {
     ,err_READ: "Could not read the file from the device. Try again."
     ,unknownSat: "Unknown satellite"
     ,edited: "edited"
+    ,actUp: "Move up"
+    ,actDown: "Move down"
+    ,actEdit: "Edit"
+    ,actDelete: "Delete"
+    ,dragHandle: "Reorder handle"
+    ,dragHint: "Drag a row by its handle, or press and hold a row, then drag."
+    ,dropTo: "Position {n}"
+    ,tpMenu: "Transponder actions"
+    ,tpAdd: "Add transponder"
+    ,tpEdit: "Edit transponder"
+    ,tpDelete: "Delete transponder"
+    ,close: "Close"
+    ,delTitle: "Delete this channel?"
+    ,delBody: "«{name}» will be removed from the new file. Your original file does not change, and you can undo this until you download."
+    ,delYes: "Yes, delete"
+    ,undo: "Undo"
+    ,undoSvc: "Deleted «{name}»"
+    ,undoTp: "Deleted transponder {freq}/{sr}"
+    ,undoTpCh: "Deleted transponder {freq}/{sr} and {n} channels with it"
+    ,addTpTitle: "Add a transponder"
+    ,editTpTitle: "Edit a transponder"
+    ,delTpTitle: "Delete a transponder"
+    ,satLabel: "Satellite"
+    ,providerLabel: "Provider name"
+    ,nidLabel: "Network ID (optional)"
+    ,pickTp: "Choose the transponder"
+    ,pickTpSearch: "Search by number or by frequency"
+    ,pickNone: "No transponder chosen yet."
+    ,onSat: "on {sat}"
+    ,delTpBody: "Transponder #{i} ({freq}/{sr}) carries {n} channel(s)."
+    ,delTpNoCh: "No channels sit on this transponder."
+    ,delTpCascade: "I agree to delete its {n} channel(s) too"
+    ,addTpNote: "The new transponder is added at the end of the transponder table; no other transponder is renumbered."
+    ,opRename: "Name «{name}» → «{to}»"
+    ,opMove: "Move «{name}» to position {to}"
+    ,opDel: "Delete «{name}»"
+    ,opRetune: "Transponder {from} → {to}"
+    ,opAddTp: "Add transponder {freq}/{sr}"
+    ,opDelTp: "Delete transponder #{i} ({freq}/{sr})"
+    ,opDelTpCh: "Delete transponder #{i} ({freq}/{sr}) and its {n} channel(s)"
+    ,toastMoved: "Moved to position {n}"
+    ,toastDeleted: "Deleted"
+    ,toastAdded: "Added"
+    ,err_MOVE_RANGE: "That position is out of range (1 to {n})."
+    ,err_DELTP_IN_USE: "Transponder {freq}/{sr} carries {n} channel(s) ({first}). Confirm deleting them with it first."
+    ,err_SID_DUP: "SID {sid} is already used on transponder {tp}."
+    ,err_DONOR_TP: "The channel being copied points at transponder {tp}, which does not exist."
+    ,err_DONOR_TP_BAD: "Transponder {tp} cannot carry a new channel (frequency {freq}, symbol rate {sr})."
+    ,err_SAT_RANGE: "Satellite {sat} does not exist ({n} exist)."
+    ,err_PROVIDER_EMPTY: "A provider name is required."
+    ,err_NEW_SVC_FREQ: "New channel «{name}» sits on transponder {tp}, whose frequency is not usable ({freq})."
+    ,err_NEW_SVC_SR: "New channel «{name}» sits on transponder {tp}, whose symbol rate is zero."
+    ,err_BAD_OP: "Unknown operation ({type})."
+    ,err_VERIFY_COUNT: "The safety check failed: the {table} table came back with an unexpected record count. No file was made."
+    ,toastSavedShort: "Saved"
     ,arrow: "\u2192"
   }
 };
@@ -948,15 +1624,96 @@ var LANGS = [
   { code: "ru", label: "RU", title: "Русский", ready: false }
 ];
 
+/* ---------------- state ---------------- */
 var S = {
   lang: "ar",
-  db: null, fileName: "", fileSize: 0,
+  base: null,            /* the file as loaded; never changed */
+  db: null,              /* the file after every operation in S.ops */
+  fileName: "", fileSize: 0,
   baseErrors: [], baseWarnings: [],
   tps: [], svcs: [], sats: [], tpUse: {}, satOf: {},
-  edits: { names: {}, tps: {} },
+  ops: [],               /* the operations, in the order they were made */
+  touched: { svcs: {}, tps: {} },
+  lastWarnings: [],
+  undo: null,            /* { index, text } last delete, until the file is downloaded */
   tab: "channels", q: "", kind: "all", tpAll: false,
-  edit: null, draft: null
+  edit: null, focusEdit: false, dialog: null, drag: null
 };
+
+/* the live tables, rebuilt from S.db after every operation */
+function rebuildIndexes() {
+  var db = S.db, i, s;
+  S.tps = []; S.svcs = []; S.sats = []; S.tpUse = {}; S.satOf = {};
+  if (!db) return;
+  for (i = 0; i < db.nTp; i++) {
+    S.tps.push(db.tp(i));
+    S.tpUse[i] = 0;
+    S.satOf[i] = db.tp(i).sat;
+  }
+  for (i = 0; i < db.nSat; i++) S.sats.push(db.sat(i));
+  for (i = 0; i < db.nSvc; i++) {
+    s = db.svc(i);
+    S.svcs.push(s);
+    S.tpUse[s.tp] = (S.tpUse[s.tp] || 0) + 1;
+  }
+}
+
+function adopt(res) {
+  S.db = res.db;
+  S.touched = res.touched || { svcs: {}, tps: {} };
+  S.lastWarnings = res.warnings || [];
+  rebuildIndexes();
+  renderAll();
+}
+
+/* One user action. The whole file is rebuilt from the original with the new
+   operation on the end, and nothing is accepted unless that rebuild passes
+   the same checks the reference tool applies. */
+function runOp(op) {
+  if (!S.base) return { ok: false, errors: [{ code: "BAD_OP", params: { type: op && op.type } }] };
+  var trial = CORE.replay(S.base.buf, S.ops.concat([op]));
+  if (!trial.ok) return trial;
+  S.ops.push(op);
+  adopt(trial);
+  return trial;
+}
+
+/* Remove one operation from the list and rebuild everything from the original. */
+function dropOp(index) {
+  if (!(index >= 0 && index < S.ops.length)) return false;
+  var ops = S.ops.slice(0, index).concat(S.ops.slice(index + 1));
+  if (!ops.length) {
+    S.ops = [];
+    S.db = S.base;
+    S.touched = { svcs: {}, tps: {} };
+    rebuildIndexes();
+    renderAll();
+    return true;
+  }
+  var res = CORE.replay(S.base.buf, ops);
+  if (!res.ok) { showSaveMsg("err", t("saveBlocked"), res.errors); return false; }
+  S.ops = ops;
+  adopt(res);
+  return true;
+}
+
+/* ---------------- undo bar ---------------- */
+function showUndo(index, text) {
+  S.undo = { index: index, text: text };
+  $("undoText").textContent = text;
+  $("undoBar").classList.add("show");
+}
+function hideUndo() {
+  S.undo = null;
+  $("undoBar").classList.remove("show");
+}
+function undoLast() {
+  if (!S.undo) return;
+  var i = S.undo.index;
+  hideUndo();
+  if (dropOp(i)) toast(t("toastReverted"));
+}
+
 
 function $(id) { return document.getElementById(id); }
 function esc(s) {
@@ -1040,27 +1797,23 @@ function openBytes(bytes, name) {
   var res = CORE.parse(bytes);
   S.fileName = name;
   S.fileSize = bytes.length;
-  S.edits = { names: {}, tps: {} };
+  S.base = res.ok ? res.db : null;
+  S.db = S.base;
+  S.ops = [];
+  S.touched = { svcs: {}, tps: {} };
+  S.lastWarnings = [];
   S.edit = null;
   S.q = ""; S.kind = "all"; S.tpAll = false; S.tab = "channels";
   $("q").value = "";
   $("saveMsg").innerHTML = "";
   $("outName").value = deriveOutName(name);
+  hideUndo();
+  closeModal();
 
   if (!res.ok) { showLoadError(res.errors, name); return; }
 
-  var db = res.db, i;
-  S.db = db;
-  S.tps = []; for (i = 0; i < db.nTp; i++) S.tps.push(db.tp(i));
-  S.svcs = []; for (i = 0; i < db.nSvc; i++) S.svcs.push(db.svc(i));
-  S.sats = []; for (i = 0; i < db.nSat; i++) S.sats.push(db.sat(i));
-  S.tpUse = {}; S.satOf = {};
-  for (i = 0; i < S.tps.length; i++) { S.tpUse[S.tps[i].i] = 0; S.satOf[S.tps[i].i] = S.tps[i].sat; }
-  for (i = 0; i < S.svcs.length; i++) {
-    var tp = S.svcs[i].tp;
-    S.tpUse[tp] = (S.tpUse[tp] || 0) + 1;
-  }
-  var v = CORE.validateDb(db);
+  rebuildIndexes();
+  var v = CORE.validateDb(S.db);
   S.baseErrors = v.errors;
   S.baseWarnings = v.warnings;
 
@@ -1206,23 +1959,36 @@ function matchSvc(s, q) {
   return hay.indexOf(q) >= 0;
 }
 
+var ICON = {
+  grip: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>',
+  up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></svg>',
+  down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16z"/></svg>',
+  del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg>'
+};
+
 function svcRow(s) {
   var tp = S.tps[s.tp];
-  var edited = S.edits.names[s.i] !== undefined;
+  var edited = !!S.touched.svcs[s.i];
   var editing = S.edit && S.edit.type === "svc" && S.edit.i === s.i;
-  var h = '<div class="row" data-row="svc:' + s.i + '">';
+  var h = '<div class="row" data-row="svc:' + s.i + '" data-i="' + s.i + '">';
   if (editing) {
     h += '<div class="body">' + nameEditor(s) + "</div>";
   } else {
-    var disp = S.edits.names[s.i] !== undefined ? S.edits.names[s.i] : s.name;
-    h += '<div class="body"><div class="rname" dir="auto">' + esc(disp) + '</div><div class="meta">';
+    h += '<button type="button" class="grip" data-act="drag" data-i="' + s.i + '" aria-label="' + esc(t("dragHandle")) + '" title="' + esc(t("dragHint")) + '">' + ICON.grip + "</button>";
+    h += '<div class="body"><div class="rname" dir="auto">' + esc(s.name) + '</div><div class="meta">';
     h += '<span class="pill ' + (s.kind === "TV" ? "tv" : "radio") + '">' + esc(s.kind === "TV" ? t("fTv") : t("fRadio")) + "</span>";
     h += '<span>SID <span class="num">' + s.sid + "</span></span>";
     if (tp) h += '<span class="num">' + tp.freq + "/" + tp.sr + "</span>";
     if (tp && tp.provider) h += '<span dir="auto">' + esc(tp.provider) + "</span>";
     if (edited) h += '<span class="pill chg">' + esc(t("edited")) + "</span>";
     h += "</div></div>";
-    h += '<button type="button" class="editBtn" data-act="edit-svc" data-i="' + s.i + '">' + esc(t("edit")) + "</button>";
+    h += '<div class="acts">';
+    h += '<button type="button" class="iconBtn" data-act="up" data-i="' + s.i + '" aria-label="' + esc(t("actUp")) + '" title="' + esc(t("actUp")) + '"' + (s.i === 0 ? " disabled" : "") + ">" + ICON.up + "</button>";
+    h += '<button type="button" class="iconBtn" data-act="down" data-i="' + s.i + '" aria-label="' + esc(t("actDown")) + '" title="' + esc(t("actDown")) + '"' + (s.i === S.svcs.length - 1 ? " disabled" : "") + ">" + ICON.down + "</button>";
+    h += '<button type="button" class="iconBtn edit" data-act="edit-svc" data-i="' + s.i + '" aria-label="' + esc(t("actEdit")) + '" title="' + esc(t("actEdit")) + '">' + ICON.edit + "</button>";
+    h += '<button type="button" class="iconBtn del" data-act="del-svc" data-i="' + s.i + '" aria-label="' + esc(t("actDelete")) + '" title="' + esc(t("actDelete")) + '">' + ICON.del + "</button>";
+    h += "</div>";
   }
   return h + "</div>";
 }
@@ -1233,16 +1999,13 @@ function nameWidth(i) {
 
 function nameEditor(s) {
   var w = nameWidth(s.i);
-  var val = S.edits.names[s.i] !== undefined ? S.edits.names[s.i] : s.name;
   var h = '<div class="editor">';
   h += '<div class="edHead"><span dir="auto">' + esc(s.name) + '</span><span class="num">SID ' + s.sid + "</span></div>";
   h += '<label class="field"><span>' + esc(t("nameLabel")) + "</span>";
-  h += '<input id="ed-name" type="text" dir="auto" autocomplete="off" spellcheck="false" value="' + esc(val) + '"></label>';
+  h += '<input id="ed-name" type="text" dir="auto" autocomplete="off" spellcheck="false" value="' + esc(s.name) + '"></label>';
   h += '<div class="editFoot"><span class="counter" id="ed-count"></span><span class="spacer"></span>';
   h += '<button type="button" class="btn small" id="ed-save" data-act="save-svc">' + esc(t("save")) + "</button>";
   h += '<button type="button" class="btn ghost small" data-act="cancel">' + esc(t("cancel")) + "</button>";
-  if (S.edits.names[s.i] !== undefined)
-    h += '<button type="button" class="btn ghost small" data-act="revert-svc">' + esc(t("revert")) + "</button>";
   h += '</div><div class="errLine" id="ed-msg" hidden></div></div>';
   return h;
 }
@@ -1253,7 +2016,7 @@ function renderTps() {
   for (i = 0; i < S.tps.length; i++) {
     tp = S.tps[i];
     var used = S.tpUse[tp.i] || 0;
-    if (usedOnly && !used && S.edits.tps[tp.i] === undefined) continue;
+    if (usedOnly && !used && !S.touched.tps[tp.i]) continue;
     if (q) {
       var hay = norm(tp.provider) + " " + tp.freq + " " + tp.sr + " " + tp.nid;
       if (hay.indexOf(q) < 0) continue;
@@ -1268,16 +2031,14 @@ function renderTps() {
 }
 
 function tpRow(tp, used) {
-  var edited = S.edits.tps[tp.i] !== undefined;
+  var edited = !!S.touched.tps[tp.i];
   var editing = S.edit && S.edit.type === "tp" && S.edit.i === tp.i;
   var sat = S.sats[tp.sat];
-  var h = '<div class="row" data-row="tp:' + tp.i + '">';
+  var h = '<div class="row" data-row="tp:' + tp.i + '" data-i="' + tp.i + '">';
   if (editing) {
     h += '<div class="body">' + tpEditor(tp) + "</div>";
   } else {
-    var ev = S.edits.tps[tp.i];
-    var fq = ev ? ev.freq : tp.freq, sr = ev ? ev.sr : tp.sr;
-    h += '<div class="body"><div class="rname"><span class="num">' + fq + " / " + sr + "</span></div>";
+    h += '<div class="body"><div class="rname"><span class="num">' + tp.freq + " / " + tp.sr + "</span></div>";
     h += '<div class="meta">';
     h += "<span>#" + tp.i + "</span>";
     if (tp.provider) h += '<span dir="auto">' + esc(tp.provider) + "</span>";
@@ -1285,26 +2046,23 @@ function tpRow(tp, used) {
     if (sat && sat.name) h += '<span dir="auto">' + esc(sat.name) + "</span>";
     if (edited) h += '<span class="pill chg">' + esc(t("edited")) + "</span>";
     h += "</div></div>";
-    h += '<button type="button" class="editBtn" data-act="edit-tp" data-i="' + tp.i + '">' + esc(t("edit")) + "</button>";
+    h += '<div class="acts"><button type="button" class="iconBtn edit" data-act="edit-tp" data-i="' + tp.i + '" aria-label="' + esc(t("actEdit")) + '" title="' + esc(t("actEdit")) + '">' + ICON.edit + "</button></div>";
   }
   return h + "</div>";
 }
 
 function tpEditor(tp) {
-  var e = S.edits.tps[tp.i];
-  var f = e ? e.freq : tp.freq, s = e ? e.sr : tp.sr;
   var h = '<div class="editor">';
   h += '<div class="edHead"><span>#' + tp.i + '</span><span dir="auto">' + esc(tp.provider || "") + "</span></div>";
   h += '<div class="two">';
   h += '<label class="field"><span>' + esc(t("freqLabel")) + "</span>";
-  h += '<input id="ed-freq" class="num-input" type="text" inputmode="numeric" autocomplete="off" value="' + f + '"></label>';
+  h += '<input id="ed-freq" class="num-input" type="text" inputmode="numeric" autocomplete="off" value="' + tp.freq + '"></label>';
   h += '<label class="field"><span>' + esc(t("srLabel")) + "</span>";
-  h += '<input id="ed-sr" class="num-input" type="text" inputmode="numeric" autocomplete="off" value="' + s + '"></label>';
+  h += '<input id="ed-sr" class="num-input" type="text" inputmode="numeric" autocomplete="off" value="' + tp.sr + '"></label>';
   h += "</div>";
   h += '<div class="editFoot"><span class="counter">' + esc(t("chCount", { n: S.tpUse[tp.i] || 0 })) + '</span><span class="spacer"></span>';
   h += '<button type="button" class="btn small" id="ed-save" data-act="save-tp">' + esc(t("save")) + "</button>";
   h += '<button type="button" class="btn ghost small" data-act="cancel">' + esc(t("cancel")) + "</button>";
-  if (e) h += '<button type="button" class="btn ghost small" data-act="revert-tp">' + esc(t("revert")) + "</button>";
   h += '</div><div class="errLine" id="ed-msg" hidden></div></div>';
   return h;
 }
@@ -1402,11 +2160,11 @@ function openEditor(type, i) {
 function commitSvc() {
   if (!S.edit || S.edit.type !== "svc") return;
   if (!validateNameUI()) return;
-  var i = S.edit.i, val = $("ed-name").value;
-  var orig = S.db.nameOf(i);
-  if (val === orig) delete S.edits.names[i];
-  else S.edits.names[i] = val;
+  var i = S.edit.i, val = $("ed-name").value, orig = S.db.nameOf(i);
   S.edit = null;
+  if (val === orig) { renderList(); return; }
+  var r = runOp({ type: "rename", i: i, name: val, desc: t("opRename", { name: orig, to: val }) });
+  if (!r.ok) { showSaveMsg("err", t("saveBlocked"), r.errors); renderList(); return; }
   afterEdit();
 }
 
@@ -1417,9 +2175,13 @@ function commitTp() {
   var fn = parseInt($("ed-freq").value.trim(), 10);
   var sn = parseInt($("ed-sr").value.trim(), 10);
   var tp = S.tps[i];
-  if (fn === tp.freq && sn === tp.sr) delete S.edits.tps[i];
-  else S.edits.tps[i] = { freq: fn, sr: sn };
   S.edit = null;
+  if (fn === tp.freq && sn === tp.sr) { renderList(); return; }
+  var r = runOp({
+    type: "retune", i: i, freq: fn, sr: sn,
+    desc: t("opRetune", { from: tp.freq + "/" + tp.sr, to: fn + "/" + sn })
+  });
+  if (!r.ok) { showSaveMsg("err", t("saveBlocked"), r.errors); renderList(); return; }
   afterEdit();
 }
 
@@ -1432,29 +2194,19 @@ function afterEdit() {
 
 /* ---------------- changes + bar ---------------- */
 function editCount() {
-  return Object.keys(S.edits.names).length + Object.keys(S.edits.tps).length;
+  return S.ops.length;
 }
 
 function renderChanges() {
   var box = $("changes"), h = "";
-  var names = Object.keys(S.edits.names), tps = Object.keys(S.edits.tps);
-  if (!names.length && !tps.length) {
+  if (!S.ops.length) {
     box.innerHTML = '<div class="emptyChanges">' + esc(t("noChanges")) + "</div>";
     return;
   }
-  names.forEach(function (k) {
-    var i = +k, orig = S.db.nameOf(i), cur = S.edits.names[k];
-    h += '<div class="change"><div class="ctext"><span class="lbl">' + esc(t("changeName", { i: i })) + "</span>" +
-      '<span class="old" dir="auto">' + esc(orig) + '</span> <span class="arrow">' + esc(t("arrow")) + "</span> " +
-      '<span class="new" dir="auto">' + esc(cur) + "</span></div>" +
-      '<button type="button" class="xbtn" data-act="undo-name" data-i="' + i + '" aria-label="' + esc(t("revert")) + '">✕</button></div>';
-  });
-  tps.forEach(function (k) {
-    var i = +k, tp = S.tps[i], e = S.edits.tps[k];
-    h += '<div class="change"><div class="ctext"><span class="lbl">' + esc(t("changeTp", { i: i })) + "</span>" +
-      '<span class="old num">' + tp.freq + "/" + tp.sr + '</span> <span class="arrow">' + esc(t("arrow")) + "</span> " +
-      '<span class="new num">' + e.freq + "/" + e.sr + "</span></div>" +
-      '<button type="button" class="xbtn" data-act="undo-tp" data-i="' + i + '" aria-label="' + esc(t("revert")) + '">✕</button></div>';
+  S.ops.forEach(function (op, k) {
+    h += '<div class="change"><div class="ctext"><span class="lbl">' + (k + 1) + "</span>" +
+      '<span class="new">' + esc(op.desc || op.type) + "</span></div>" +
+      '<button type="button" class="xbtn" data-act="undo-op" data-i="' + k + '" aria-label="' + esc(t("undo")) + '">✕</button></div>';
   });
   box.innerHTML = h;
 }
@@ -1486,14 +2238,335 @@ function cleanName(v) {
   return s;
 }
 
+/* ---------------- dialogs ---------------- */
+function openModal(title, bodyHtml, footHtml) {
+  $("modalTitle").textContent = title;
+  $("modalBody").innerHTML = bodyHtml;
+  $("modalFoot").innerHTML = footHtml;
+  $("modal").classList.add("open");
+}
+function closeModal() {
+  $("modal").classList.remove("open");
+  S.pick = null;
+  S.dlgMode = null;
+}
+
+/* delete one channel: names it, and the undo stays until the file is downloaded */
+function dlgDeleteSvc(i) {
+  var s = S.db.svc(i);
+  openModal(t("delTitle"),
+    "<p>" + esc(t("delBody", { name: s.name })) + "</p>",
+    '<button type="button" class="btn ghost" data-mact="close">' + esc(t("cancel")) + "</button>" +
+    '<button type="button" class="btn" data-mact="del-svc" data-i="' + i + '">' + esc(t("delYes")) + "</button>");
+}
+
+function doDeleteSvc(i) {
+  var name = S.db.nameOf(i);
+  closeModal();
+  var r = runOp({ type: "delSvc", i: i, desc: t("opDel", { name: name }) });
+  if (!r.ok) { showSaveMsg("err", t("saveBlocked"), r.errors); return; }
+  showUndo(S.ops.length - 1, t("undoSvc", { name: name }));
+  toast(t("toastDeleted"));
+}
+
+/* one step up or down, the precise way to move a row */
+function moveSvc(i, j) {
+  if (!S.db) return;
+  if (j < 0 || j >= S.db.nSvc || j === i) return;
+  var name = S.db.nameOf(i);
+  var r = runOp({ type: "move", i: i, j: j, desc: t("opMove", { name: name, to: j + 1 }) });
+  if (!r.ok) { showSaveMsg("err", t("saveBlocked"), r.errors); return; }
+  toast(t("toastMoved", { n: j + 1 }));
+}
+
+/* ---------------- transponder menu ---------------- */
+function toggleMenu(force) {
+  var m = $("tpMenu"), b = $("tpMenuBtn");
+  var open = force === undefined ? !m.classList.contains("open") : !!force;
+  m.classList.toggle("open", open);
+  b.setAttribute("aria-expanded", String(open));
+}
+
+function dlgAddTp() {
+  toggleMenu(false);
+  var satOpts = S.sats.map(function (s) {
+    return '<option value="' + s.i + '">#' + s.i + " · " + esc(s.name || "—") + " · " + s.pos + "</option>";
+  }).join("");
+  var body = '<label class="field"><span>' + esc(t("satLabel")) + "</span>" +
+    '<select id="dlg-sat" class="num-input">' + satOpts + "</select></label>" +
+    '<div class="two mt-s">' +
+    '<label class="field"><span>' + esc(t("freqLabel")) + '</span><input id="dlg-freq" class="num-input" type="text" inputmode="numeric" autocomplete="off" value=""></label>' +
+    '<label class="field"><span>' + esc(t("srLabel")) + '</span><input id="dlg-sr" class="num-input" type="text" inputmode="numeric" autocomplete="off" value="27500"></label>' +
+    "</div>" +
+    '<label class="field mt-s"><span>' + esc(t("providerLabel")) + '</span><input id="dlg-prov" type="text" dir="auto" autocomplete="off" value="New TP"></label>' +
+    '<label class="field mt-s"><span>' + esc(t("nidLabel")) + '</span><input id="dlg-nid" class="num-input" type="text" inputmode="numeric" autocomplete="off" value="0"></label>' +
+    '<div class="errLine" id="dlg-msg" hidden></div>' +
+    '<p class="tiny mt-s">' + esc(t("addTpNote")) + "</p>";
+  openModal(t("addTpTitle"), body,
+    '<button type="button" class="btn ghost" data-mact="close">' + esc(t("cancel")) + "</button>" +
+    '<button type="button" class="btn" data-mact="add-tp">' + esc(t("save")) + "</button>");
+  var f = $("dlg-freq");
+  if (f) f.focus();
+}
+
+function doAddTp() {
+  var sat = parseInt($("dlg-sat").value, 10);
+  var fq = parseInt($("dlg-freq").value.trim(), 10);
+  var sr = parseInt($("dlg-sr").value.trim(), 10);
+  var prov = $("dlg-prov").value;
+  var nid = parseInt($("dlg-nid").value.trim() || "0", 10);
+  var m = $("dlg-msg");
+  var chk = CORE.checkTp(fq, sr);
+  if (chk.errors.length) { m.hidden = false; m.textContent = msg(chk.errors[0]); return; }
+  if (!String(prov).trim()) { m.hidden = false; m.textContent = t("err_PROVIDER_EMPTY"); return; }
+  var enc = CORE.encode(prov);
+  if (!enc.ok) { m.hidden = false; m.textContent = t("err_NAME_CHARSET", { ch: enc.bad }); return; }
+  var newIndex = S.db.nTp;
+  closeModal();
+  var r = runOp({
+    type: "addTp", sat: sat, freq: fq, sr: sr, provider: prov, nid: isFinite(nid) ? nid : 0,
+    desc: t("opAddTp", { freq: fq, sr: sr })
+  });
+  if (!r.ok) { showSaveMsg("err", t("saveBlocked"), r.errors); return; }
+  S.tab = "transponders"; S.tpAll = true; S.q = ""; $("q").value = "";
+  S.edit = null;
+  renderTabs(); renderFilters(); renderList();
+  var row = document.querySelector('[data-row="tp:' + newIndex + '"]');
+  if (row && row.scrollIntoView) row.scrollIntoView({ block: "center" });
+  toast(t("toastAdded"));
+}
+
+/* pick a transponder, then edit its numbers or delete it */
+function dlgTp(mode) {
+  toggleMenu(false);
+  S.pick = null;
+  S.dlgMode = mode;
+  var body = '<label class="field"><span>' + esc(t("pickTp")) + "</span>" +
+    '<input id="dlg-search" type="text" dir="auto" autocomplete="off" placeholder="' + esc(t("pickTpSearch")) + '"></label>' +
+    '<div class="picker" id="dlg-picker"></div>' +
+    '<div id="dlg-chosen"></div>' +
+    '<div id="dlg-fields"></div>' +
+    '<div id="dlg-msg" class="errLine" hidden></div>';
+  var foot = '<button type="button" class="btn ghost" data-mact="close">' + esc(t("cancel")) + "</button>" +
+    '<button type="button" class="btn" id="dlg-save" data-mact="' + (mode === "del" ? "del-tp" : "save-tp") + '" disabled>' +
+    esc(mode === "del" ? t("actDelete") : t("save")) + "</button>";
+  openModal(mode === "del" ? t("delTpTitle") : t("editTpTitle"), body, foot);
+  renderPicker("");
+  var s = $("dlg-search");
+  if (s) s.focus();
+}
+
+function renderPicker(q) {
+  var box = $("dlg-picker");
+  if (!box) return;
+  var nq = norm(q), out = [], i, tp;
+  for (i = 0; i < S.tps.length && out.length < 40; i++) {
+    tp = S.tps[i];
+    var hay = "#" + tp.i + " " + tp.freq + " " + tp.sr + " " + norm(tp.provider);
+    if (nq && hay.indexOf(nq) < 0) continue;
+    out.push(tp);
+  }
+  box.innerHTML = out.length ? out.map(function (tp) {
+    var sat = S.sats[tp.sat];
+    return '<button type="button" class="pickRow" data-pick="' + tp.i + '" aria-selected="' + (S.pick === tp.i) + '">' +
+      '<span class="pnum">#' + tp.i + "</span>" +
+      '<span class="pmeta">' + tp.freq + "/" + tp.sr +
+      (tp.provider ? " · " + esc(tp.provider) : "") +
+      (sat && sat.name ? " · " + esc(sat.name) : "") + "</span>" +
+      '<span class="pcount">' + (S.tpUse[tp.i] || 0) + "</span></button>";
+  }).join("") : '<div class="emptyChanges">' + esc(t("noResults")) + "</div>";
+}
+
+function pickTp(i) {
+  S.pick = i;
+  var tp = S.tps[i], sat = S.sats[tp.sat], used = S.tpUse[i] || 0;
+  var head = '<div class="picked"><b>#' + i + "</b> · <b>" + tp.freq + "/" + tp.sr + "</b>" +
+    (sat && sat.name ? " · " + esc(sat.name) : "") + " · " + esc(t("chCount", { n: used })) + "</div>";
+  if (S.dlgMode === "del") {
+    var extra = used
+      ? '<p class="mt-s">' + esc(t("delTpBody", { i: i, freq: tp.freq, sr: tp.sr, n: used })) + "</p>" +
+        '<div class="checkRow"><input type="checkbox" id="dlg-yes"><label for="dlg-yes">' +
+        esc(t("delTpCascade", { n: used })) + "</label></div>"
+      : '<p class="mt-s">' + esc(t("delTpNoCh")) + "</p>";
+    $("dlg-chosen").innerHTML = head + extra;
+    $("dlg-fields").innerHTML = "";
+    var cb = $("dlg-yes");
+    $("dlg-save").disabled = used > 0;
+    if (cb) cb.addEventListener("change", function () { $("dlg-save").disabled = !cb.checked; });
+  } else {
+    $("dlg-chosen").innerHTML = head;
+    $("dlg-fields").innerHTML = '<div class="two mt-s">' +
+      '<label class="field"><span>' + esc(t("freqLabel")) + '</span><input id="dlg-freq" class="num-input" type="text" inputmode="numeric" autocomplete="off" value="' + tp.freq + '"></label>' +
+      '<label class="field"><span>' + esc(t("srLabel")) + '</span><input id="dlg-sr" class="num-input" type="text" inputmode="numeric" autocomplete="off" value="' + tp.sr + '"></label>' +
+      "</div>";
+    $("dlg-save").disabled = false;
+  }
+  renderPicker($("dlg-search") ? $("dlg-search").value : "");
+}
+
+function doSaveTp() {
+  var i = S.pick;
+  if (i === null || i === undefined) return;
+  var tp = S.tps[i];
+  var fq = parseInt($("dlg-freq").value.trim(), 10);
+  var sr = parseInt($("dlg-sr").value.trim(), 10);
+  var chk = CORE.checkTp(fq, sr);
+  if (chk.errors.length) { $("dlg-msg").hidden = false; $("dlg-msg").textContent = msg(chk.errors[0]); return; }
+  if (fq === tp.freq && sr === tp.sr) { closeModal(); return; }
+  closeModal();
+  var r = runOp({
+    type: "retune", i: i, freq: fq, sr: sr,
+    desc: t("opRetune", { from: tp.freq + "/" + tp.sr, to: fq + "/" + sr })
+  });
+  if (!r.ok) { showSaveMsg("err", t("saveBlocked"), r.errors); return; }
+  toast(t("toastSavedShort"));
+}
+
+function doDelTp() {
+  var i = S.pick;
+  if (i === null || i === undefined) return;
+  var tp = S.tps[i], used = S.tpUse[i] || 0;
+  var cb = $("dlg-yes");
+  if (used > 0 && (!cb || !cb.checked)) return;
+  closeModal();
+  var desc = used
+    ? t("opDelTpCh", { i: i, freq: tp.freq, sr: tp.sr, n: used })
+    : t("opDelTp", { i: i, freq: tp.freq, sr: tp.sr });
+  var r = runOp({ type: "delTp", i: i, cascade: true, desc: desc });
+  if (!r.ok) { showSaveMsg("err", t("saveBlocked"), r.errors); return; }
+  showUndo(S.ops.length - 1, used
+    ? t("undoTpCh", { freq: tp.freq, sr: tp.sr, n: used })
+    : t("undoTp", { freq: tp.freq, sr: tp.sr }));
+  toast(t("toastDeleted"));
+}
+
+/* ---------------- drag to reorder ----------------
+   Long-press a row (or grab its handle) and drag. The row follows the finger,
+   the list scrolls by itself near the top and bottom edge, and a line shows
+   where it will land with the position number on the floating row. */
+
+function positionGhost(x, y) {
+  var g = S.drag && S.drag.ghost;
+  if (!g) return;
+  var w = Math.min(240, Math.max(120, g.offsetWidth || 150));
+  var left = Math.max(6, Math.min(window.innerWidth - w - 6, x - w / 2));
+  g.style.left = left + "px";
+  g.style.top = (y - 52) + "px";
+}
+
+function placeLine(row, where) {
+  var line = document.getElementById("dropLine");
+  if (!line) {
+    line = document.createElement("div");
+    line.className = "dropLine";
+    line.id = "dropLine";
+  }
+  if (where === "after") row.parentNode.insertBefore(line, row.nextSibling);
+  else row.parentNode.insertBefore(line, row);
+}
+
+function startDrag(i, x, y) {
+  if (!S.db || S.drag) return;   /* one drag at a time */
+  if (S.press) { clearTimeout(S.press.t); S.press = null; }
+  var row = document.querySelector('[data-row="svc:' + i + '"]');
+  if (!row) return;
+  var g = document.createElement("div");
+  g.className = "dragGhost";
+  g.innerHTML = '<span dir="auto">' + esc(S.db.nameOf(i)) + '</span><span class="gpos" id="ghostPos"></span>';
+  document.body.appendChild(g);
+  S.drag = { i: i, x: x, y: y, target: i, ghost: g, row: row, raf: 0 };
+  row.classList.add("dragging");
+  positionGhost(x, y);
+  updateDrop(x, y);
+  document.addEventListener("pointermove", dragMove, { passive: false });
+  document.addEventListener("pointerup", dragEnd);
+  document.addEventListener("pointercancel", dragEnd);
+  S.drag.raf = requestAnimationFrame(dragTick);
+}
+
+function dragMove(e) {
+  if (!S.drag) return;
+  e.preventDefault();
+  S.drag.x = e.clientX;
+  S.drag.y = e.clientY;
+  positionGhost(e.clientX, e.clientY);
+  updateDrop(e.clientX, e.clientY);
+}
+
+function dragTick() {
+  if (!S.drag) return;
+  var y = S.drag.y, h = window.innerHeight, v = 0;
+  if (y < 90) v = -Math.min(22, (90 - y) / 3);
+  else if (y > h - 90) v = Math.min(22, (y - (h - 90)) / 3);
+  if (v) {
+    window.scrollBy(0, v);
+    updateDrop(S.drag.x, S.drag.y);
+  }
+  S.drag.raf = requestAnimationFrame(dragTick);
+}
+
+function updateDrop(x, y) {
+  var d = S.drag;
+  if (!d || !S.db) return;
+  var n = S.db.nSvc;
+  var el = document.elementFromPoint(x, y);
+  var row = el && el.closest ? el.closest('.row[data-row^="svc:"]') : null;
+  var rows = document.querySelectorAll('#list .row[data-row^="svc:"]');
+  var target = d.i;
+  if (row) {
+    var k = parseInt(row.getAttribute("data-i"), 10);
+    var r = row.getBoundingClientRect();
+    var after = (y - r.top) > r.height / 2;
+    target = after ? ((k + 1) > d.i ? k : k + 1) : (k > d.i ? k - 1 : k);
+    placeLine(row, after ? "after" : "before");
+  } else if (rows.length) {
+    var listBox = document.getElementById("list").getBoundingClientRect();
+    var first = parseInt(rows[0].getAttribute("data-i"), 10);
+    var last = parseInt(rows[rows.length - 1].getAttribute("data-i"), 10);
+    if (y < listBox.top) {
+      target = first > d.i ? first - 1 : first;
+      placeLine(rows[0], "before");
+    } else if (y > listBox.bottom) {
+      target = (last + 1) > d.i ? last : last + 1;
+      placeLine(rows[rows.length - 1], "after");
+    } else {
+      target = d.target;
+    }
+  }
+  if (target < 0) target = 0;
+  if (target > n - 1) target = n - 1;
+  d.target = target;
+  var pos = document.getElementById("ghostPos");
+  if (pos) pos.textContent = t("dropTo", { n: target + 1 });
+}
+
+function dragEnd() {
+  var d = S.drag;
+  if (!d) return;
+  document.removeEventListener("pointermove", dragMove);
+  document.removeEventListener("pointerup", dragEnd);
+  document.removeEventListener("pointercancel", dragEnd);
+  if (d.raf) cancelAnimationFrame(d.raf);
+  var i, els;
+  els = document.querySelectorAll(".dragGhost");
+  for (i = 0; i < els.length; i++) if (els[i].parentNode) els[i].parentNode.removeChild(els[i]);
+  els = document.querySelectorAll(".dropLine");
+  for (i = 0; i < els.length; i++) if (els[i].parentNode) els[i].parentNode.removeChild(els[i]);
+  els = document.querySelectorAll(".row.dragging");
+  for (i = 0; i < els.length; i++) els[i].classList.remove("dragging");
+  var i = d.i, target = d.target;
+  S.drag = null;
+  if (target !== i) moveSvc(i, target);
+}
+
 /* ---------------- export ---------------- */
 function doExport() {
-  if (!S.db) return;
+  if (!S.db || !S.base) return;
   if (S.baseErrors && S.baseErrors.length) {
     showSaveMsg("err", t("saveBlocked"), S.baseErrors);
     return;
   }
-  var res = CORE.buildOutput(S.db, S.edits);
+  var res = S.ops.length ? CORE.replay(S.base.buf, S.ops) : { ok: true, bytes: S.base.buf, warnings: [] };
   if (!res.ok) {
     showSaveMsg("err", t("saveBlocked"), res.errors);
     return;
@@ -1510,8 +2583,9 @@ function doExport() {
   a.click();
   a.remove();
   setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
-  showSaveMsg("ok", t("saveOk", { n: res.bytes.length }), res.warnings);
+  showSaveMsg("ok", t("saveOk", { n: res.bytes.length }), res.warnings || []);
   toast(t("toastSaved", { name: name, size: Math.round(res.bytes.length / 1024) }));
+  hideUndo();   /* the undo lasts until the file is downloaded */
 }
 
 /* ---------------- toast ---------------- */
@@ -1666,6 +2740,12 @@ function piSignOut() {
 }
 
 /* ---------------- events ---------------- */
+function cancelPress() {
+  if (!S.press) return;
+  clearTimeout(S.press.t);
+  S.press = null;
+}
+
 function bindGlobal() {
   $("pickBtn").addEventListener("click", function () { $("fileInput").click(); });
   $("changeBtn").addEventListener("click", function () { $("fileInput").click(); });
@@ -1721,28 +2801,98 @@ function bindGlobal() {
     renderFilters(); renderList();
   });
 
-  $("list").addEventListener("click", function (e) {
+  /* transponder actions live in the three-dot menu at the top */
+  $("tpMenuBtn").addEventListener("click", function (e) {
+    e.stopPropagation();
+    toggleMenu();
+  });
+  $("tpMenu").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-tpact]");
+    if (!b) return;
+    var act = b.getAttribute("data-tpact");
+    if (act === "add") dlgAddTp();
+    else dlgTp(act);
+  });
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest || !e.target.closest(".menuWrap")) toggleMenu(false);
+  });
+
+  /* dialog */
+  $("modalClose").addEventListener("click", closeModal);
+  $("modal").addEventListener("click", function (e) {
+    if (e.target === $("modal")) { closeModal(); return; }
+    var b = e.target.closest("button[data-mact]");
+    if (!b) return;
+    var act = b.getAttribute("data-mact");
+    if (act === "close") closeModal();
+    else if (act === "del-svc") doDeleteSvc(parseInt(b.getAttribute("data-i"), 10));
+    else if (act === "add-tp") doAddTp();
+    else if (act === "save-tp") doSaveTp();
+    else if (act === "del-tp") doDelTp();
+  });
+  $("modalBody").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-pick]");
+    if (!b) return;
+    pickTp(parseInt(b.getAttribute("data-pick"), 10));
+  });
+  $("modalBody").addEventListener("input", function (e) {
+    if (e.target.id === "dlg-search") renderPicker(e.target.value);
+  });
+  $("undoBtn").addEventListener("click", undoLast);
+
+  /* list: row actions */
+  var list = $("list");
+  list.addEventListener("click", function (e) {
     var b = e.target.closest("button[data-act]");
     if (!b) return;
-    var act = b.getAttribute("data-act"), i = parseInt(b.getAttribute("data-i"), 10);
+    var act = b.getAttribute("data-act");
+    var i = parseInt(b.getAttribute("data-i"), 10);
     if (act === "edit-svc") openEditor("svc", i);
     else if (act === "edit-tp") openEditor("tp", i);
     else if (act === "save-svc") commitSvc();
     else if (act === "save-tp") commitTp();
     else if (act === "cancel") { S.edit = null; renderList(); }
-    else if (act === "revert-svc") { delete S.edits.names[i]; S.edit = null; afterEdit(); toast(t("toastReverted")); }
-    else if (act === "revert-tp") { delete S.edits.tps[i]; S.edit = null; afterEdit(); toast(t("toastReverted")); }
+    else if (act === "up") moveSvc(i, i - 1);
+    else if (act === "down") moveSvc(i, i + 1);
+    else if (act === "del-svc") dlgDeleteSvc(i);
+  });
+
+  /* list: drag (grab the handle, or press and hold the row) */
+  list.addEventListener("pointerdown", function (e) {
+    if (S.drag) return;
+    if (e.button !== undefined && e.button !== 0) return;
+    var row = e.target.closest ? e.target.closest('.row[data-row^="svc:"]') : null;
+    if (!row) return;
+    if (e.target.closest(".editor")) return;
+    var i = parseInt(row.getAttribute("data-i"), 10);
+    if (e.target.closest('[data-act="drag"]')) {
+      e.preventDefault();
+      startDrag(i, e.clientX, e.clientY);
+      return;
+    }
+    if (e.target.closest("button")) return;
+    var x = e.clientX, y = e.clientY;
+    S.press = { i: i, x: x, y: y, t: setTimeout(function () { S.press = null; startDrag(i, x, y); }, 350) };
+  });
+  document.addEventListener("pointermove", function (e) {
+    if (!S.press) return;
+    if (Math.abs(e.clientX - S.press.x) > 8 || Math.abs(e.clientY - S.press.y) > 8) cancelPress();
+  });
+  document.addEventListener("pointerup", cancelPress);
+  document.addEventListener("pointercancel", cancelPress);
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (S.drag) { dragEnd(); return; }
+    if ($("modal").classList.contains("open")) { closeModal(); return; }
+    toggleMenu(false);
   });
 
   $("changes").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-act]");
     if (!b) return;
-    var act = b.getAttribute("data-act"), i = parseInt(b.getAttribute("data-i"), 10);
-    if (act === "undo-name") delete S.edits.names[i];
-    else if (act === "undo-tp") delete S.edits.tps[i];
-    else return;
-    afterEdit();
-    toast(t("toastReverted"));
+    if (b.getAttribute("data-act") !== "undo-op") return;
+    var i = parseInt(b.getAttribute("data-i"), 10);
+    if (dropOp(i)) { hideUndo(); toast(t("toastReverted")); }
   });
 
   $("saveBtn").addEventListener("click", doExport);
@@ -1768,7 +2918,8 @@ function bindGlobal() {
   bindGlobal();
   renderPi();
   /* kept for the automated format tests and for debugging in the console */
-  window.__ce = { S: S, CORE: CORE, openBytes: openBytes, buildOutput: CORE.buildOutput, doExport: doExport };
+  window.__ce = { S: S, CORE: CORE, openBytes: openBytes, buildOutput: CORE.buildOutput, doExport: doExport,
+    runOp: runOp, dropOp: dropOp, moveSvc: moveSvc, startDrag: startDrag, dragEnd: dragEnd, renderAll: renderAll };
 })();
 </script>
 </body>
