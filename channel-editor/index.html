@@ -209,7 +209,7 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 108px}
 .fabWrap{position:fixed;inset-inline:12px;z-index:55;display:flex;gap:8px;align-items:center;pointer-events:none}
 .fabWrap > *{pointer-events:auto}
 .fabCard{
-  flex:1;display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.96);
+  flex:1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:rgba(255,255,255,.96);
   border:1px solid #e2ebf0;border-radius:16px;padding:7px;box-shadow:0 10px 26px rgba(14,21,25,.16);
 }
 .fab{
@@ -219,7 +219,8 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 108px}
 }
 .fab.del{background:#b3261e;border-color:#9e211a;color:#fff;box-shadow:0 2px 6px rgba(179,38,30,.28)}
 .fab.move{background:var(--accent);border-color:#0a675d;color:#fff;box-shadow:0 2px 6px rgba(12,122,110,.28)}
-.fab.cancel{flex:0 0 auto;width:70px;background:#fff;border:1.5px solid #d7e3ea;color:#42525e;gap:5px;font-size:12.5px}
+.fab.cancel{flex:1 0 100%;width:auto;order:9;background:#fff;border:1.5px solid #d7e3ea;color:#42525e;gap:5px;font-size:12.5px}
+.fab.ar{background:#fff;border:1.5px solid var(--accent);color:var(--accent-ink)}
 .fab.cancel svg{width:14px;height:14px}
 .fab:disabled{opacity:.45;cursor:not-allowed}
 .pill.pol{background:#e7f0f7;color:#1d4a76}
@@ -427,6 +428,10 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 108px}
   max-width:520px;width:100%;box-shadow:0 10px 24px rgba(14,21,25,.3);font-size:13px;
 }
 .undoCard .utext{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.undoCard{touch-action:pan-y;will-change:transform}
+.undoCard.swipe{transition:transform .18s ease,opacity .18s ease}
+.undoCard button.x{background:transparent;color:#fff;opacity:.7;padding:4px 6px;font-size:15px;line-height:1;border-radius:8px}
+.undoCard button.x:hover{opacity:1}
 .undoCard button{
   border:0;background:var(--accent);color:#fff;border-radius:8px;padding:7px 12px;font:inherit;
   font-size:13px;font-weight:800;cursor:pointer;flex:0 0 auto;
@@ -441,57 +446,21 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 108px}
   .iconBtn{width:28px;height:28px}
 }
 
-</style>
 
-<style id="trialStyle">
-/* ---- 24h trial wrapper ---- */
-#trialBar{
-  display:flex;align-items:center;justify-content:center;gap:8px;
-  padding:7px 12px;padding-top:calc(7px + env(safe-area-inset-top));
-  background:#fff6e5;border-bottom:1px solid #f0dcae;color:#6b4a00;
-  font-family:inherit;font-size:13px;font-weight:600;line-height:1.4;text-align:center;
+/* ---------- developer / contact ---------- */
+.devcard .devrow{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.devlink{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fbfdfd;
+  text-decoration:none;color:var(--ink);font-size:13.5px;
 }
-#trialBar.warn{background:#fdecea;border-bottom-color:#f3c9c2;color:#8a2b1f}
-#trialBar .tbDot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.65;flex:0 0 auto}
-#trialBar .tbNum{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;letter-spacing:.3px}
-#trialLock{
-  position:fixed;inset:0;z-index:200;display:none;
-  background:#eef2f5;padding:24px 16px;padding-top:calc(24px + env(safe-area-inset-top));
-  overflow:auto;-webkit-overflow-scrolling:touch;
-  align-items:center;justify-content:center;
-}
-#trialLock.on{display:flex}
-#trialLock .tlCard{
-  width:100%;max-width:420px;background:#fff;border:1px solid #e1e8ee;border-radius:18px;
-  padding:26px 20px;text-align:center;font-family:inherit;color:#0e1519;
-  box-shadow:0 10px 30px rgba(14,21,25,.08);
-}
-#trialLock .tlIcon{
-  width:56px;height:56px;margin:0 auto 14px;border-radius:16px;background:#e2f2ef;color:#0a5f56;
-  display:flex;align-items:center;justify-content:center;
-}
-#trialLock .tlIcon svg{width:28px;height:28px}
-#trialLock h2{margin:0 0 8px;font-size:20px;font-weight:800;letter-spacing:0}
-#trialLock p{margin:0 0 6px;font-size:14px;line-height:1.7;color:#3c4d59}
-#trialLock .tlBtn{
-  display:block;width:100%;margin:18px 0 0;padding:14px 16px;border:0;border-radius:13px;
-  background:#c9d4db;color:#5b6b76;font-family:inherit;font-size:15.5px;font-weight:700;
-  cursor:default;text-align:center;text-decoration:none;
-}
-#trialLock .tlBtn.live{background:#0c7a6e;color:#fff;cursor:pointer}
-#trialLock .tlBtn .b1{display:block;font-size:15.5px;line-height:1.35}
-#trialLock .tlBtn .b2{display:block;font-size:12.5px;line-height:1.4;margin-top:2px;opacity:.9}
-#trialLock .tlNote{margin:10px 0 0;font-size:12.5px;color:#5c6e7b}
-#trialLock .tlFoot{margin:16px 0 0;font-size:12px;color:#8a9aa5}
+.devlink:hover,.devlink:focus-visible{border-color:var(--accent);background:var(--accent-soft)}
+.devlink .lbl{color:var(--muted);font-size:12.5px}
+.devlink .val{direction:ltr;font-weight:700;color:var(--accent-ink);word-break:break-all}
+.devnote{color:var(--muted);font-size:12px;margin-top:10px;line-height:1.55}
 </style>
 </head>
 <body>
-<div id="trialBar" role="status" aria-live="polite">
-  <span class="tbDot" aria-hidden="true"></span>
-  <span id="trialTxt">التجربة المجانية</span>
-  <span class="tbNum" id="trialNum">--:--:--</span>
-</div>
-
 <header class="topbar">
   <div class="brand">
     <span class="logo" aria-hidden="true">
@@ -614,12 +583,30 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 108px}
     <p class="tiny mt-s" data-i18n="saveNote">الملف الجديد نسخة من ملفك مع التعديلات فقط. جرّبه على الرسيفر، واحتفظ بالأصلي كما هو.</p>
   </section>
 
+  <!-- ================= developer / contact ================= -->
+  <section class="card devcard" id="contact" dir="rtl">
+    <h2>تواصل مع المطور</h2>
+    <p class="hint">Chann-ed &middot; محرر ملفات القنوات</p>
+    <div class="devrow">
+      <a class="devlink" href="https://wa.me/201507657641" target="_blank" rel="noopener">
+        <span class="lbl">واتساب الأعمال</span>
+        <span class="val">+20 150 765 7641</span>
+      </a>
+      <a class="devlink" href="mailto:yousif14061981@gmail.com">
+        <span class="lbl">البريد الإلكتروني</span>
+        <span class="val">yousif14061981@gmail.com</span>
+      </a>
+    </div>
+    <p class="devnote">التطبيق لا يطلب أي صلاحيات على الهاتف، ولا يحتاج إنترنت. الملف يُقرأ ويُعدّل داخل جهازك، ولا يُرسل إلى أي مكان.</p>
+  </section>
+
 </main>
 
 <div class="undoBar" id="undoBar">
   <div class="undoCard">
     <span class="utext" id="undoText"></span>
     <button type="button" id="undoBtn" data-i18n="undo">تراجع</button>
+    <button type="button" class="x" id="undoClose" data-i18n-aria="dismiss" aria-label="إغلاق">✕</button>
   </div>
 </div>
 
@@ -676,7 +663,8 @@ var CORE = (function () {
   var FREQ_MIN = 1000, FREQ_MAX = 16000, FREQ_SANE = 13000;
   var SR_MIN = 1000, SR_MAX = 45000;
 
-  /* ISO-8859-6 for 0xA0..0xFF, the character set these receivers write; the
+  /* Windows-1256, the character set the receiver writes. Bytes 0x80..0xFF: */
+/* ISO-8859-6 for 0xA0..0xFF, the character set these receivers write; the
      bytes ISO-8859-6 leaves undefined keep the Windows-1256 character, so
      files that use those bytes still round-trip. 0x80..0x9F is untouched. */
   var HIGH = "\u20ac\u067e\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0679\u2039\u0152\u0686\u0698\u0688\u06af\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u06a9\u2122\u0691\u203a\u0153\u200c\u200d\u06ba\u00a0\u060c\u00a2\u00a3\u00a4\u00a5\u00a6\u00a7\u00a8\u00a9\u06be\u00ab\u060c\u00ad\u00ae\u00af\u00b0\u00b1\u00b2\u00b3\u00b4\u00b5\u00b6\u00b7\u00b8\u00b9\u061b\u061b\u00bc\u00bd\u00be\u061f\u06c1\u0621\u0622\u0623\u0624\u0625\u0626\u0627\u0628\u0629\u062a\u062b\u062c\u062d\u062e\u062f\u0630\u0631\u0632\u0633\u0634\u0635\u0636\u0637\u0638\u0639\u063a\u063a\u0640\u0641\u0642\u0643\u0640\u0641\u0642\u0643\u0644\u0645\u0646\u0647\u0648\u0649\u064a\u064b\u064c\u064d\u064e\u064f\u0650\u0651\u0652\u064e\u00f4\u064f\u0650\u00f7\u0651\u00f9\u0652\u00fb\u00fc\u200e\u200f\u06d2";
@@ -1035,6 +1023,11 @@ var CORE = (function () {
         e = encode(String(op.name));
         if (e.ok) out[i][0] = strip(decodeBytes(e.bytes));
       }
+    } else if (t === 'renameMany') {
+      (op.list || []).forEach(function (p) {
+        var ix = +p[0], en = encode(String(p[1]));
+        if (ix >= 0 && ix < out.length && en.ok) out[ix][0] = strip(decodeBytes(en.bytes));
+      });
     } else if (t === 'addSvc') {
       d = db.svc(+op.donor);
       if (d) {
@@ -1169,6 +1162,20 @@ var CORE = (function () {
           m.svcs[i] = rec;
           allowed.push([o, o + db.svcRec]);
         }
+      }
+    } else if (type === 'renameMany') {
+      var rml = op.list || [], rmk;
+      if (!rml.length) bad('BULK_EMPTY', {});
+      for (k = 0; k < rml.length && !errors.length; k++) {
+        i = +rml[k][0];
+        if (!inRange(i, m.svcs.length)) { bad('BAD_INDEX', { i: i }); break; }
+        var omm = db.svcOff(i), rmrec = m.svcs[i].slice(), rmpre = rmrec[2];
+        var rmf = rmpre < 0x20 ? 3 : 2, rmw = rmpre < 0x20 ? 25 : 26;
+        var rmchk = checkName(String(rml[k][1]), rmw);
+        if (!rmchk.ok) { rmchk.params.i = i; errors.push(rmchk); break; }
+        for (rmk = 0; rmk < rmw; rmk++) rmrec[rmf + rmk] = rmk < rmchk.bytes.length ? rmchk.bytes[rmk] : 0;
+        m.svcs[i] = rmrec;
+        allowed.push([omm, omm + db.svcRec]);
       }
     } else if (type === 'retune') {
       i = +op.i;
@@ -1469,6 +1476,11 @@ var CORE = (function () {
   function markTouched(t, op, r) {
     if (!op) return;
     if (op.type === 'rename' && r.svcMap[+op.i] >= 0) t.svcs[r.svcMap[+op.i]] = 1;
+    else if (op.type === 'renameMany') {
+      (op.list || []).forEach(function (p) {
+        if (r.svcMap[+p[0]] >= 0) t.svcs[r.svcMap[+p[0]]] = 1;
+      });
+    }
     else if (op.type === 'retune' && r.tpMap[+op.i] >= 0) t.tps[r.tpMap[+op.i]] = 1;
     else if (op.type === 'addSvc' && r.addedSvc >= 0) t.svcs[r.addedSvc] = 1;
     else if (op.type === 'addTp' && r.addedTp >= 0) t.tps[r.addedTp] = 1;
@@ -1561,6 +1573,16 @@ var I18N = {
     polH: "أفقي",
     polHint: "اختر الاستقطاب أولاً: رأسي أو أفقي.",
     selStart: "تحديد",
+    arBtn: "تعريب",
+    arTitle: "تعريب كل القنوات؟",
+    arBody: "لا يوجد تحديد، لذا ستُعرَّب كل القنوات ({n} قناة). تتغير الأسماء الموجودة في القاموس فقط، والباقي يبقى كما هو. الملف الأصلي لا يتغير ويمكنك التراجع قبل التنزيل.",
+    dismiss: "إغلاق",
+    arGo: "عرّب الكل",
+    arDone: "عُرِّبت {n} قناة",
+    arNone: "لا يوجد اسم في القاموس",
+    arReport: "عُرِّبت {n} · تُركت {unknown} خارج القاموس · {already} عربية أصلاً · {long} أطول من الخانة",
+    opArabize: "تعريب {n} اسم",
+    undoArabize: "تعريب {n} اسم",
     selAll: "تحديد الكل",
     selNone: "إلغاء التحديد",
     selDone: "تم",
@@ -1745,6 +1767,16 @@ var I18N = {
     polH: "Horizontal",
     polHint: "Choose a polarity first: vertical or horizontal.",
     selStart: "Select",
+    arBtn: "Arabize",
+    arTitle: "Arabize every channel?",
+    arBody: "Nothing is selected, so all {n} channels will be arabized. Only names found in the dictionary change; the rest stay as they are. The original file is untouched and you can undo before downloading.",
+    dismiss: "Dismiss",
+    arGo: "Arabize all",
+    arDone: "Arabized {n} channels",
+    arNone: "No name matched the dictionary",
+    arReport: "Arabized {n} · {unknown} left outside the dictionary · {already} already Arabic · {long} too long for the field",
+    opArabize: "Arabize {n} names",
+    undoArabize: "Arabize {n} names",
     selAll: "Select all",
     selNone: "Clear selection",
     selDone: "Done",
@@ -2188,6 +2220,596 @@ function renderList() {
   renderSelBar();
 }
 
+
+/* ---------------- تعريب (Arabize): known channel names ----------------
+   One table, one column per language. To add a language later: append a column
+   to head and to every row, add it to langs, and the button can offer it.
+   Matching is exact after normalisation; a name that is not here stays as it is. */
+var DICT = {
+  langs: ["ar"],            /* target languages the button can write */
+  head: ["en", "ar"],       /* one column per language, matched against every column but the target */
+  /* With one language the button keeps the verb ("تعريب"). With more than one it shows the
+     target language's own name, so adding a language needs no redesign: add the column, add it
+     to langs, and give it a label here. */
+  labels: { ar: "تعريب", fr: "Français", ru: "Русский" },
+  langNames: { ar: "العربية", fr: "الفرنسية", ru: "الروسية" },
+  rows: [
+    ["MBC 1", "إم بي سي 1"],
+    ["MBC 2", "إم بي سي 2"],
+    ["MBC 3", "إم بي سي 3"],
+    ["MBC 4", "إم بي سي 4"],
+    ["MBC 5", "إم بي سي 5"],
+    ["MBC MASR", "إم بي سي مصر"],
+    ["MBC MASR DRAMA", "إم بي سي مصر دراما"],
+    ["MBC DRAMA", "إم بي سي دراما"],
+    ["MBC ACTION", "إم بي سي أكشن"],
+    ["MBC BOLLYWOOD", "إم بي سي بوليوود"],
+    ["MBC MAX", "إم بي سي ماكس"],
+    ["MBC IRAQ", "إم بي سي العراق"],
+    ["AL JAZEERA", "الجزيرة"],
+    ["AL JAZEERA ENGLISH", "الجزيرة الإنجليزية"],
+    ["AL JAZEERA DOCUMENTARY", "الجزيرة الوثائقية"],
+    ["AL JAZEERA LIVE", "الجزيرة مباشر"],
+    ["AL ARABIYA", "العربية"],
+    ["AL ARABIYA ALHADATH", "العربية الحدث"],
+    ["AL HADATH", "الحدث"],
+    ["ALHADATH ALYOUM", "الحدث اليوم"],
+    ["SKY NEWS ARABIA", "سكاي نيوز عربية"],
+    ["AL MAYADEEN", "الميادين"],
+    ["ALMAYADEEN PLUS", "الميادين بلس"],
+    ["AL EKHBARIA", "الإخبارية"],
+    ["AL GHAD", "الغد"],
+    ["AL QAHERA NEWS", "القاهرة الإخبارية"],
+    ["AL SHARQIYA NEWS", "الشرقية نيوز"],
+    ["AL SHARQIYA", "الشرقية"],
+    ["AL SUMARIA", "السومرية"],
+    ["IRAQIA NEWS", "العراقية الإخبارية"],
+    ["IRAQIA SPORT", "العراقية الرياضية"],
+    ["AL MASHHAD", "المشهد"],
+    ["ASHARQ NEWS CHANNEL", "الشرق الإخبارية"],
+    ["ECHOROUK NEWS", "الشروق نيوز"],
+    ["ECHOROUK TV", "الشروق"],
+    ["EXTRA NEWS", "إكسترا نيوز"],
+    ["AL YAWM", "اليوم"],
+    ["ALALAM", "العالم"],
+    ["AL QUDS AL YAWM", "القدس اليوم"],
+    ["AL MUSTAKILA", "المستقلة"],
+    ["AL HIWAR TV", "الحوار"],
+    ["AL NAHAR ONE", "النهار ون"],
+    ["AL NAHAR DRAMA", "النهار دراما"],
+    ["AL NAHAR LIFE", "النهار لايف"],
+    ["ENNAHAR TV ALGERIE", "النهار الجزائرية"],
+    ["AL KOFIYA", "الكوفية"],
+    ["AL MASIRAH", "المسيرة"],
+    ["AL KAWTHAR", "الكوثر"],
+    ["AL SAHRAA", "الصحراء"],
+    ["AL RAHMA", "الرحمة"],
+    ["AL RESALA", "الرسالة"],
+    ["AL QURAN AL KAREM", "القرآن الكريم"],
+    ["MISR QURAN KAREEM", "مصر القرآن الكريم"],
+    ["QATAR TV QURAN", "قطر القرآن الكريم"],
+    ["SHARJAH QURAN TV", "الشارقة القرآن الكريم"],
+    ["SAUDI CH FOR QURAN", "السعودية القرآن الكريم"],
+    ["SAUDI CH FOR SUNNAH", "السعودية السنة النبوية"],
+    ["AFRICA TV 1 QURAN", "أفريقيا القرآن"],
+    ["BAHRAIN QURAN", "البحرين القرآن الكريم"],
+    ["ALMAJD GENERAL", "المجد العام"],
+    ["ALMAJD 02", "المجد 2"],
+    ["MAJD KIDS TV", "ماجد للأطفال"],
+    ["RIYAD AL SALIHIN", "رياض الصالحين"],
+    ["BEIN SPORTS 1", "بي إن سبورت 1"],
+    ["BEIN SPORTS 2", "بي إن سبورت 2"],
+    ["BEIN SPORTS 3", "بي إن سبورت 3"],
+    ["BEIN SPORTS 4", "بي إن سبورت 4"],
+    ["BEIN SPORTS 5", "بي إن سبورت 5"],
+    ["BEIN SPORTS 6", "بي إن سبورت 6"],
+    ["BEIN SPORTS 7", "بي إن سبورت 7"],
+    ["BEIN SPORTS 8", "بي إن سبورت 8"],
+    ["BEIN SPORTS 9", "بي إن سبورت 9"],
+    ["BEIN SPORTS NEWS", "بي إن سبورت الإخبارية"],
+    ["BEIN SPORTS MAX 1", "بي إن سبورت ماكس 1"],
+    ["BEIN SPORTS MAX 2", "بي إن سبورت ماكس 2"],
+    ["BEIN SPORTS MAX 3", "بي إن سبورت ماكس 3"],
+    ["BEIN SPORTS MAX 4", "بي إن سبورت ماكس 4"],
+    ["BEIN SPORTS MAX 5", "بي إن سبورت ماكس 5"],
+    ["BEIN SPORTS XTRA 1", "بي إن سبورت إكسترا 1"],
+    ["BEIN SPORTS XTRA 2", "بي إن سبورت إكسترا 2"],
+    ["BEIN SPORTS XTRA 3", "بي إن سبورت إكسترا 3"],
+    ["BEIN SPORTS XTRA 4", "بي إن سبورت إكسترا 4"],
+    ["BEIN SPORTS XTRA 5", "بي إن سبورت إكسترا 5"],
+    ["BEIN SPORTS XTRA 6", "بي إن سبورت إكسترا 6"],
+    ["BEIN SPORTS XTRA 7", "بي إن سبورت إكسترا 7"],
+    ["BEIN SPORTS XTRA 8", "بي إن سبورت إكسترا 8"],
+    ["BEIN SPORTS XTRA 9", "بي إن سبورت إكسترا 9"],
+    ["BEIN MOVIES 1", "بي إن موفيز 1"],
+    ["BEIN MOVIES 2", "بي إن موفيز 2"],
+    ["BEIN MOVIES 3", "بي إن موفيز 3"],
+    ["BEIN MOVIES 4", "بي إن موفيز 4"],
+    ["BEIN SERIES 1", "بي إن سيريز 1"],
+    ["BEIN SERIES 2", "بي إن سيريز 2"],
+    ["BEIN DRAMA", "بي إن دراما"],
+    ["ALKASS 1", "الكأس 1"],
+    ["ALKASS 2", "الكأس 2"],
+    ["ALKASS 3", "الكأس 3"],
+    ["ALKASS 4", "الكأس 4"],
+    ["ALKASS ONE", "الكأس 1"],
+    ["ALKASS TWO", "الكأس 2"],
+    ["ALKASS THREE", "الكأس 3"],
+    ["ALKASS FOUR", "الكأس 4"],
+    ["AD SPORT 1", "أبوظبي الرياضية 1"],
+    ["AD SPORT 2", "أبوظبي الرياضية 2"],
+    ["DUBAI SPORTS 1", "دبي الرياضية 1"],
+    ["DUBAI SPORTS 2", "دبي الرياضية 2"],
+    ["DUBAI RACING 1", "دبي ريسينغ 1"],
+    ["DUBAI RACING 2", "دبي ريسينغ 2"],
+    ["SHARJAH SPORT", "الشارقة الرياضية"],
+    ["SHARJAH SPORT 2", "الشارقة الرياضية 2"],
+    ["KUWAIT SPORTS", "الكويت الرياضية"],
+    ["KUWAIT SPORT PLUS", "الكويت الرياضية بلس"],
+    ["OMAN TV SPORT", "عمان الرياضية"],
+    ["BAHRAIN SPORT 1", "البحرين الرياضية 1"],
+    ["BAHRAIN SPORT 2", "البحرين الرياضية 2"],
+    ["JORDAN SPORT", "الأردن الرياضية"],
+    ["KSA SPORT1", "السعودية الرياضية 1"],
+    ["KSA SPORT2", "السعودية الرياضية 2"],
+    ["KSA SPORTS 3", "السعودية الرياضية 3"],
+    ["KSA SPORTS 4", "السعودية الرياضية 4"],
+    ["ON SPORT", "أون سبورت"],
+    ["ON SPORT PLUS", "أون سبورت بلس"],
+    ["YAS SPORTS", "ياس الرياضية"],
+    ["AL AHLY", "الأهلي"],
+    ["ZAMALEK SPORTS", "الزمالك"],
+    ["EL HEDDAF TV", "الهداف"],
+    ["DUBAI TV", "دبي"],
+    ["DUBAI ONE", "دبي ون"],
+    ["SAMA DUBAI", "سما دبي"],
+    ["ABU DHABI TV", "أبوظبي"],
+    ["AL EMARAT TV", "الإمارات"],
+    ["AL DAFRA", "الظفرة"],
+    ["SHARJAH", "الشارقة"],
+    ["QATAR TV", "قطر"],
+    ["QATAR 2", "قطر 2"],
+    ["SAUDI TV", "السعودية"],
+    ["KUWAIT TV 1", "تلفزيون الكويت 1"],
+    ["KUWAIT TV 2", "تلفزيون الكويت 2"],
+    ["OMAN TV GENERAL", "عمان"],
+    ["OMAN TV CULTURE", "عمان الثقافية"],
+    ["NILE CULTURE", "النيل للثقافة"],
+    ["RIVER NILE TV", "النيل"],
+    ["SUDAN TV", "السودان"],
+    ["SUDAN", "السودان"],
+    ["LIBYA ALWATANIYA", "ليبيا الوطنية"],
+    ["LIBYA AL AHRAR", "ليبيا الأحرار"],
+    ["LIBYA AL YOUM", "ليبيا اليوم"],
+    ["TUNISIA NAT1", "تونس 1"],
+    ["TUNISIA NAT2", "تونس 2"],
+    ["2M MAROC", "دوزيم"],
+    ["YEMEN", "اليمن"],
+    ["YEMEN DOCUMENTARY", "اليمن الوثائقية"],
+    ["PALESTINE", "فلسطين"],
+    ["PALESTINE TODAY", "فلسطين اليوم"],
+    ["PALESTINE NEWS", "فلسطين الإخبارية"],
+    ["SYRIA NEWS", "سوريا الإخبارية"],
+    ["SYRIA 2", "سوريا 2"],
+    ["ALSOURIYA TV", "السورية"],
+    ["ROTANA CINEMA", "روتانا سينما"],
+    ["ROTANA CINEMA EGY", "روتانا سينما مصر"],
+    ["ROTANA CINEMA KSA", "روتانا سينما السعودية"],
+    ["ROTANA KHALIJIA", "روتانا خليجية"],
+    ["ROTANA CLIP", "روتانا كليب"],
+    ["ROTANA MUSIC", "روتانا موسيقى"],
+    ["ROTANA CLASSIC", "روتانا كلاسيك"],
+    ["ROTANA DRAMA", "روتانا دراما"],
+    ["ZEE AFLAM", "زي أفلام"],
+    ["ZEE ALWAN", "زي ألوان"],
+    ["ZEE ALWAN EGYPT", "زي ألوان مصر"],
+    ["SADA EL BALAD", "صدى البلد"],
+    ["SADA EL BALAD 2", "صدى البلد 2"],
+    ["SADA ELBALAD 3", "صدى البلد 3"],
+    ["ELMEHWAR", "المحور"],
+    ["AL KAHERA", "القاهرة"],
+    ["AL KAHERA WAL NAS", "القاهرة والناس"],
+    ["AL KAHERA AL KOBRA", "القاهرة الكبرى"],
+    ["EL BILAD TV", "البلاد"],
+    ["AL SHARQ TV", "الشرق"],
+    ["EL SHARQ TV", "الشرق"],
+    ["CARTOON NETWORK", "كرتون نتورك"],
+    ["NICKELODEON", "نيكلوديون"],
+    ["NICK JUNIOR", "نيك جونيور"],
+    ["NICK TOONS", "نيك تونز"],
+    ["SPACETOON ARABIC", "سبيستون"],
+    ["KARAMEESH TV", "كراميش"],
+    ["TOYOR ALJANAH", "طيور الجنة"],
+    ["COOKIES KIDS TV", "كوكيز"],
+    ["WANASAT BABY", "وناسة بيبي"],
+    ["YAMAN KIDS", "يمان للأطفال"],
+    ["MOONBUG KIDS", "مونبغ كيدز"],
+    ["CARTOONITO", "كرتونيتو"],
+    ["FATAFEAT", "فتافيت"],
+    ["DISCOVERY CHANNEL", "ديسكفري"],
+    ["ANIMAL PLANET", "أنيمال بلانيت"],
+    ["FOOD NETWORK", "فود نيتورك"],
+    ["MOTORVISION", "موتورفيجن"],
+    ["OUTDOOR CHANNEL", "أوت دور"],
+    ["CNN", "سي إن إن"],
+    ["FRANCE 24", "فرانس 24"],
+    ["FRANCE 24 IN ARABIC", "فرانس 24 بالعربية"],
+    ["RT ARABIC", "آر تي العربية"],
+    ["BLOOMBERG TV", "بلومبرغ"],
+    ["MELODY AFLAM", "ميلودي أفلام"],
+    ["MELODY DRAMA", "ميلودي دراما"],
+    ["AL RAYYAN", "الريان"],
+    ["AL RAYYAN AL QADEEM", "الريان القديم"],
+    ["ALBAGHDADIYA", "البغدادية"],
+    ["DIJLAH TV", "دجلة"],
+    ["KARTOON CHANNEL", "كرتون"],
+    ["SAMIRA TV", "سميرة"],
+    ["EL WATANIA TV", "الوطنية"],
+    ["AL WESAM TV", "الوسام"],
+    ["AL JAZEERA NOW", "الجزيرة مباشر الآن"],
+    ["ALATWLA DRAMA", "الأولى دراما"],
+    ["ALHWANEM DRAMA", "الهوانم دراما"],
+    ["ALMASRAWYA", "المصراوية"],
+    ["EL KHOULASA CINEMA", "الخلاصة سينما"],
+    ["EL MAHROUSA TV", "المحروسة"],
+    ["EL WAHA DRAMA", "الواحة دراما"],
+    ["ELKHOLASA MOSALSALAT", "الخلاصة مسلسلات"],
+    ["LIBYA HASAD TV", "ليبيا حصاد"],
+    ["MAZZIKA", "مزيكا"],
+    ["MDEEH", "المديح"],
+    ["MISR ELBALD", "مصر البلد"],
+    ["NEW DRAMA", "نيو دراما"],
+    ["NEW DRAMA 2", "نيو دراما 2"],
+    ["THIKRAYAT", "ذكريات"],
+    ["TOP DRAMA", "توب دراما"],
+    ["TOP ZAMAN", "توب زمان"],
+    ["TIME ZAMAN TV", "تايم زمان"],
+    ["ASHARQ DOCUMENTARY", "الشرق الوثائقية"],
+    ["ASHARQ DISCOVERY", "الشرق ديسكفري"],
+    ["PALESTINE SPORT", "فلسطين الرياضية"],
+    ["SAUDIA ALAAN TV", "السعودية الإخبارية"],
+    ["4 KIDS", "كيدز 4"],
+    ["5 KIDS", "كيدز 5"],
+    ["5 MOVIES", "موفيز 5"],
+    ["A3", "الجزائر 3"],
+    ["ADEN ALMUSTAKILLA", "عدن المستقلة"],
+    ["AFAQ TV", "آفاق"],
+    ["AL AGHANI", "الأغاني"],
+    ["AL AHAD", "الأحد"],
+    ["AL AKHBAR", "الأخبار"],
+    ["AL ALAM", "العالم"],
+    ["AL AOULA INTER", "الأولى"],
+    ["AL ARABIYA BUSINESS", "العربية أعمال"],
+    ["AL ARABY 2 TV", "العربي 2"],
+    ["AL ARABY TV", "العربي"],
+    ["AL BAWADI", "البوادي"],
+    ["AL BERNAMEG AL AAM", "البرنامج العام"],
+    ["AL DAWAAR", "الدوار"],
+    ["AL FALLOJA", "الفلوجة"],
+    ["AL FATH SONNAH", "الفتح السنة"],
+    ["AL FATH SONNAH TV", "الفتح السنة"],
+    ["AL GHADEER", "الغدير"],
+    ["AL MENIA", "المنيا"],
+    ["AL ONS TV", "الأنس"],
+    ["AL OSTOURA", "الأسطورة"],
+    ["AL RABIAA TV", "الربيع"],
+    ["AL RASHEED TV", "الرشيد"],
+    ["AL SABAH", "الصباح"],
+    ["AL SAFWA", "الصفوة"],
+    ["AL SHABAB W AL REYADAH", "الشباب والرياضة"],
+    ["AL SHAHED TV", "الشاهد"],
+    ["AL SHAMS DRAMA", "الشمس دراما"],
+    ["AL SHAMS2", "الشمس 2"],
+    ["AL SHARG AL AWSAT", "الشرق الأوسط"],
+    ["AL SUKARIYA CLASSIC", "السكرية كلاسيك"],
+    ["AL WOUSTA FROM AL DHAID", "الوسطى"],
+    ["AL3YLH TV", "العائلة"],
+    ["ALASKANDRIA", "الإسكندرية"],
+    ["ALATAWLA CINEMA", "الأولى سينما"],
+    ["ALATAWLA HEKAYAT", "الأولى حكايات"],
+    ["ALAWLA IRAQ TV", "الأولى العراقية"],
+    ["ALBARAKA", "البركة"],
+    ["ALDAWLA TV", "الدولة"],
+    ["ALDELTA", "الدلتا"],
+    ["ALFATH TV", "الفتح"],
+    ["ALGERIAN 4KIDS", "الجزائرية للأطفال"],
+    ["ALHARA", "الحارة"],
+    ["ALHAWYAH TV", "الهوية"],
+    ["ALHAYAT MUSLSALAT", "الحياة مسلسلات"],
+    ["ALIRAQI DRAMA PLUS", "العراقي دراما بلس"],
+    ["ALJANUB TV", "الجنوب"],
+    ["ALKANAL", "القناة"],
+    ["ALKOFIYA", "الكوفية"],
+    ["ALNAHRAIN TV", "النهرين"],
+    ["ALQANAT9", "القناة 9"],
+    ["ALRAI TV", "الرأي"],
+    ["ALS3YDA MADEEH", "السيدة مديح"],
+    ["ALSA3EED", "السعيد"],
+    ["ALSAEEDAH", "السعيدة"],
+    ["ALSAY3DA", "السيدة"],
+    ["ALSAY3DA 2", "السيدة 2"],
+    ["ALTAHOONA", "الطاحونة"],
+    ["ALTAMSELIA", "التمثيلية"],
+    ["ALWAQIE TV", "الواقع"],
+    ["ALYAUM TV", "اليوم"],
+    ["ANA DEJLAH", "أنا دجلة"],
+    ["ANA SOORIA", "أنا سوريا"],
+    ["APPLE AFLAM", "آبل أفلام"],
+    ["APPLE DRAMA", "آبل دراما"],
+    ["APPLE HEKAYAT", "آبل حكايات"],
+    ["APPLE ZAMAN", "آبل زمان"],
+    ["ARIRANG", "أريانغ"],
+    ["AZHARI", "الأزهري"],
+    ["BAGHDAD TV", "بغداد"],
+    ["BAHIA TV", "باهية"],
+    ["BEIRUT AFLAM", "بيروت أفلام"],
+    ["BEIRUT ALYOOM", "بيروت اليوم"],
+    ["BEIRUT CINEMA", "بيروت سينما"],
+    ["BEIRUT DRAMA", "بيروت دراما"],
+    ["BEIT ELDRAMA", "بيت الدراما"],
+    ["BEITY TV", "بيتي"],
+    ["BIN OTHAIMEEN", "ابن عثيمين"],
+    ["BLIPPI FRIENDS", "بليبي"],
+    ["BLOOMBERG ORIGINALS", "بلومبرغ"],
+    ["CAIRO PLUS ALYOUM", "كايرو بلس اليوم"],
+    ["CAIRO PLUS CINEMA", "كايرو بلس سينما"],
+    ["CAIRO PLUS DRAMA", "كايرو بلس دراما"],
+    ["CHEBAB TV", "شباب"],
+    ["CIMA", "سيما"],
+    ["CINEMA 1", "سينما 1"],
+    ["CINEMA 2", "سينما 2"],
+    ["CINEMA ONE GLOBAL", "سينما ون"],
+    ["CLEOPATRA TV", "كليوباترا"],
+    ["DAHAB DRAMA TV", "ذهب دراما"],
+    ["DAHAB MOSALSALAT", "ذهب مسلسلات"],
+    ["DAZN 5", "دازن 5"],
+    ["DIJLAH ZAMAN TV", "دجلة زمان"],
+    ["DISCOVERY FAMILY", "ديسكفري فاميلي"],
+    ["DISCOVERY TRAVEL CHANNEL", "ديسكفري ترافل"],
+    ["DIWAN", "ديوان"],
+    ["DOLLY ALYOOM", "دولي اليوم"],
+    ["DOLLY CINEMA", "دولي سينما"],
+    ["DOLLY DRAMA", "دولي دراما"],
+    ["DOLLY MOSALSALAT", "دولي مسلسلات"],
+    ["DOLLY TURKEY", "دولي تركيا"],
+    ["DRAMA ALYOUM", "دراما اليوم"],
+    ["DRAMA BE ALARABY", "دراما بالعربي"],
+    ["DRAMA PRO", "دراما برو"],
+    ["EDUC 1", "التعليم 1"],
+    ["EI JUMHURIA TV", "الجمهورية"],
+    ["EL KHOULASA CLASSIC", "الخلاصة كلاسيك"],
+    ["EL OMDA AFLAM", "العمدة أفلام"],
+    ["EL OMDA AL YOM", "العمدة اليوم"],
+    ["EL OMDA DRAMA", "العمدة دراما"],
+    ["EL3ROSA AFLAM", "العروسة أفلام"],
+    ["EL3ROSA CINEMA", "العروسة سينما"],
+    ["EL3ROSA DRAMA", "العروسة دراما"],
+    ["EL3ROSA ELYOUM", "العروسة اليوم"],
+    ["EL3ROSA HEKAYAT", "العروسة حكايات"],
+    ["EL3ROSA MOSLSLAT", "العروسة مسلسلات"],
+    ["ELDJAZAIR N1", "الجزائر 1"],
+    ["ELFADJER DRAMA DZ", "الفجر دراما"],
+    ["ELKHOULASA DRAMA", "الخلاصة دراما"],
+    ["ELMOLED", "المولد"],
+    ["ELZAEEM CINEMA", "الزعيم سينما"],
+    ["ELZAEEM DRAMA", "الزعيم دراما"],
+    ["ETIHAD TV", "الاتحاد"],
+    ["FALASTINI TV", "فلسطيني"],
+    ["FANN", "فن"],
+    ["FORSA TV", "فرصة"],
+    ["FOX DRAMA", "فوكس دراما"],
+    ["GEM SPORT 2", "جيم سبورت 2"],
+    ["HADRAMAUT TV", "حضرموت"],
+    ["HALA ARABIA", "هلا عربية"],
+    ["HALA BAGHDAD TV", "هلا بغداد"],
+    ["HALA CINEMA", "هلا سينما"],
+    ["HALA MOSR3A", "هلا مسرعة"],
+    ["HALAB TODAY", "حلب اليوم"],
+    ["HAWA BAGHDAD", "هوى بغداد"],
+    ["HIKAYH TV", "حكاية"],
+    ["HOGAN", "هوغان"],
+    ["HOGAN TV", "هوغان"],
+    ["IRAQ 24", "العراق 24"],
+    ["IRAQ FUTURE", "العراق المستقبل"],
+    ["KAIFA", "كيف"],
+    ["KANON TV", "قانون"],
+    ["KASSALA TV", "كسلا"],
+    ["KHARTOUM TV", "الخرطوم"],
+    ["KURDMAX", "كردماكس"],
+    ["LAYALI ZAMAN", "ليالي زمان"],
+    ["LAYALY EL MADEH", "ليالي المديح"],
+    ["LIFE SHOW ALYOUM", "لايف شو اليوم"],
+    ["LIFE SHOW CINEMA", "لايف شو سينما"],
+    ["LIFE SHOW CLASSIC", "لايف شو كلاسيك"],
+    ["LIFE SHOW DRAMA", "لايف شو دراما"],
+    ["LIFE SHOW TURKEY", "لايف شو تركيا"],
+    ["LIGHT DRAMA", "لايت دراما"],
+    ["LUALUA TV", "لؤلؤة"],
+    ["MADRASTNA 1", "مدرستنا 1"],
+    ["MADRASTNA 2", "مدرستنا 2"],
+    ["MADRASTNA 3", "مدرستنا 3"],
+    ["MAJESTIC AFLAM", "ماجستيك أفلام"],
+    ["MAJESTIC CINEMA", "ماجستيك سينما"],
+    ["MAJESTIC CLASSIC", "ماجستيك كلاسيك"],
+    ["MAJESTIC DRAMA", "ماجستيك دراما"],
+    ["MAJESTIC MOSALSALAT", "ماجستيك مسلسلات"],
+    ["MATROUH", "مطروح"],
+    ["MAX SPORT 1", "ماكس سبورت 1"],
+    ["MAX SPORT 2", "ماكس سبورت 2"],
+    ["MAX SPORT 3", "ماكس سبورت 3"],
+    ["MAX SPORT 4", "ماكس سبورت 4"],
+    ["MEKAMELEEN TV", "مكملين"],
+    ["MENHAG ALNABOWE", "المنهج النبوي"],
+    ["MISR AL ZERA3EYA", "مصر الزراعية"],
+    ["MIX", "ميكس"],
+    ["MIX BEL ARABY", "ميكس بالعربي"],
+    ["MOGA CINEMA", "موجا سينما"],
+    ["MOGA COMEDY", "موجا كوميدي"],
+    ["MOGA DRAMA", "موجا دراما"],
+    ["MOGA TODAY", "موجا توداي"],
+    ["MOSAR3A", "مسرعة"],
+    ["MUSIC INDIA", "ميوزيك إنديا"],
+    ["MUSIC NOW", "ميوزيك ناو"],
+    ["N AFRICA", "شمال أفريقيا"],
+    ["NAWADER TV", "نوادر"],
+    ["NOGOUM FM TV", "نجوم إف إم"],
+    ["PERSIANA SPORTS", "برسيانا سبورت"],
+    ["PERSIANA SPORTS 2", "برسيانا سبورت 2"],
+    ["PERSIANA SPORTS 3", "برسيانا سبورت 3"],
+    ["PERSIANA SPORTS 4", "برسيانا سبورت 4"],
+    ["POLSAT SPORT 1", "بولسات سبورت 1"],
+    ["POLSAT SPORT 2", "بولسات سبورت 2"],
+    ["PRIME TV", "برايم"],
+    ["PROGRAMME NATIONALE", "البرنامج الوطني"],
+    ["RED BULL TV", "ريد بُل"],
+    ["REEF ALYEMEN", "ريف اليمن"],
+    ["SERIES 2", "مسلسلات 2"],
+    ["SERIES CHANNEL", "مسلسلات"],
+    ["SHAMALIA TV", "شمالية"],
+    ["SHARQIYA FROM KALBA", "الشرقية"],
+    ["SHASHAT AL IRAQ TV", "شاشة العراق"],
+    ["SHEBA", "شيبة"],
+    ["SHOW TV", "شو"],
+    ["SOUT AL ARAB", "صوت العرب"],
+    ["SOUT MASER", "صوت مصر"],
+    ["SPORT PLUS", "سبورت بلس"],
+    ["SPORTS FIRST", "سبورتس فيرست"],
+    ["SUKARIYA CINEMA", "السكرية سينما"],
+    ["SUKARIYA DRAMA", "السكرية دراما"],
+    ["SUKARIYA HEKAYAT", "السكرية حكايات"],
+    ["SUKARIYA ZAMAN", "السكرية زمان"],
+    ["TAYBA TV", "طيبة"],
+    ["TEBA", "طيبة"],
+    ["THMANYAH 1", "الثمانية 1"],
+    ["THMANYAH 2", "الثمانية 2"],
+    ["THMANYAH 3", "الثمانية 3"],
+    ["TURCORAMA", "توركوراما"],
+    ["TURKMENELI", "تركمانلي"],
+    ["VOICE OF PALESTINE", "صوت فلسطين"],
+    ["WADI AL NEIL PALESTINE", "وادي النيل"],
+    ["WANAS TV", "وناس"],
+    ["WATAN TV", "وطن"],
+    ["WEDO TV", "ويدو"],
+    ["WEST ELBALAD DRAMA", "غرب البلد دراما"],
+    ["WEST ELBALAD ZAMAN", "غرب البلد زمان"],
+    ["YALLA MOSR3A TV", "يلا مسرعة"],
+    ["YEMEN EDUCATION", "اليمن التعليمية"],
+    ["ZAD TV", "زاد"],
+    ["5 GOLD", "5 جولد"],
+    ["5 LIVE", "5 لايف"],
+    ["5 PLUS", "5 بلس"],
+    ["5 SPORT", "5 سبورت"],
+    ["5 STARS", "5 ستارز"],
+    ["AL BASRA", "البصرة"],
+    ["AL MAWSLEYA", "الموصلية"],
+    ["AL THAQAFEYA", "الثقافية"],
+    ["ALERTH ALNBAWI", "الإرث النبوي"],
+    ["ARENA SPORT 2", "أرينا سبورت 2"],
+    ["ARENA SPORT 4", "أرينا سبورت 4"],
+    ["ARENA SPORT 6", "أرينا سبورت 6"],
+    ["ARENA SPORT 8", "أرينا سبورت 8"],
+    ["ARENA SPORT 10", "أرينا سبورت 10"],
+    ["ARRYADIA", "الرياضية"],
+    ["ARRYADIA HD1", "الرياضية 1"],
+    ["ARRYADIA HD2", "الرياضية 2"],
+    ["ARRYADIA HD3", "الرياضية 3"],
+    ["ATFAL AND MAWAHIB TV", "أطفال ومواهب"],
+    ["CANAL", "القناة"],
+    ["AL RAHMA TV", "الرحمة"],
+    ["ELRADIO 9090", "الراديو"]
+  ]
+};
+
+var DICT_IDX = null;
+
+/* which language the button writes; a language selector would set this later */
+function arabizeLang() { return S.arLang || DICT.langs[0]; }
+function arabizeLabel() {
+  if (DICT.langs.length <= 1) return t("arBtn");
+  return DICT.labels[arabizeLang()] || t("arBtn");
+}
+function arabizeLangName() {
+  return DICT.langNames[arabizeLang()] || arabizeLang();
+}
+function dictTargetCol() { return DICT.head.indexOf(arabizeLang()); }
+function dictKey(v) {
+  return String(v || "").replace(/\u0640/g, "")
+    .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+    .toUpperCase()
+    .replace(/([A-Z])([0-9])/g, "$1 $2").replace(/([0-9])([A-Z])/g, "$1 $2")
+    .replace(/[^A-Z0-9\u0600-\u06FF]+/g, " ")
+    .split(" ")
+    .filter(function (w) {
+      return w && w !== "HD" && w !== "FHD" && w !== "UHD" && w !== "SD" && w !== "4K" && w !== "HEVC";
+    })
+    .join(" ");
+}
+function dictBuild() {
+  DICT_IDX = {};
+  var tgt = dictTargetCol();
+  if (tgt < 0) tgt = DICT.head.indexOf("ar");
+  DICT.rows.forEach(function (r) {
+    for (var c = 0; c < DICT.head.length; c++) {
+      if (c === tgt) continue;
+      var k = dictKey(r[c]);
+      if (k && !DICT_IDX[k]) DICT_IDX[k] = r[tgt];
+    }
+  });
+}
+function isArabicText(s) { return /[\u0600-\u06FF]/.test(String(s || "")); }
+
+/* what a run would change, and what it would leave alone */
+function planArabize(list) {
+  if (!DICT_IDX) dictBuild();
+  var out = { renames: [], unknown: 0, already: 0, tooLong: 0, same: 0 };
+  list.forEach(function (i) {
+    var cur = S.db.svc(i).name;
+    if (isArabicText(cur)) { out.already++; return; }
+    var hit = DICT_IDX[dictKey(cur)];
+    if (!hit) { out.unknown++; return; }
+    var pre = S.db.buf[S.db.svcOff(i) + 2];
+    var w = pre < 0x20 ? 25 : 26;
+    var e = CORE.encode(hit);
+    if (!e.ok || e.bytes.length > w) { out.tooLong++; return; }
+    if (CORE.strip(CORE.decodeBytes(e.bytes)) === cur) { out.same++; return; }
+    out.renames.push([i, hit]);
+  });
+  return out;
+}
+
+function doArabize(list) {
+  var plan = planArabize(list);
+  if (!plan.renames.length) {
+    toast(t("arNone"));
+    showSaveMsg("ok", t("arReport", { n: 0, unknown: plan.unknown, already: plan.already, long: plan.tooLong }), []);
+    return;
+  }
+  var r = runOp({ type: "renameMany", list: plan.renames, desc: t("opArabize", { n: plan.renames.length }) });
+  if (!r.ok) { showSaveMsg("err", t("saveBlocked"), r.errors); return; }
+  toast(t("arDone", { n: plan.renames.length }));
+  showSaveMsg("ok", t("arReport", { n: plan.renames.length, unknown: plan.unknown, already: plan.already, long: plan.tooLong }), []);
+  showUndo(S.ops.length - 1, t("undoArabize", { n: plan.renames.length }));
+}
+
+function arabizeClick() {
+  if (!S.db) return;
+  var sel = S.sel ? selList() : [];
+  if (sel.length) { doArabize(sel); return; }
+  var all = [], i;
+  for (i = 0; i < S.db.nSvc; i++) all.push(i);
+  openModal(t("arTitle", { lang: arabizeLangName() }),
+    "<p>" + esc(t("arBody", { n: all.length, lang: arabizeLangName() })) + "</p>",
+    '<button type="button" class="btn ghost" data-mact="close">' + esc(t("cancel")) + "</button>" +
+    '<button type="button" class="btn" data-mact="arabize-all">' + esc(t("arGo")) + "</button>");
+}
+
+function doArabizeAll() {
+  closeModal();
+  var all = [], i;
+  for (i = 0; i < S.db.nSvc; i++) all.push(i);
+  doArabize(all);
+}
+
 /* ---------------- selection ---------------- */
 function selCount() { var n = 0, k; if (S.sel) for (k in S.sel.set) if (S.sel.set[k]) n++; return n; }
 function selList() {
@@ -2215,11 +2837,13 @@ function renderSelBar() {
   if (S.tab !== "channels" || !S.db) { box.hidden = true; box.innerHTML = ""; renderFab(0); return; }
   box.hidden = false;
   if (!S.sel) {
-    box.innerHTML = '<div class="selRow"><button type="button" class="btn ghost small" id="selStart">' + esc(t("selStart")) + "</button></div>";
+    box.innerHTML = '<div class="selRow"><button type="button" class="btn ghost small" id="selStart">' + esc(t("selStart")) + "</button>" +
+      '<button type="button" class="btn ghost small" id="selArabize">' + esc(arabizeLabel()) + "</button></div>";
     return;
   }
   var n = selCount();
-  box.innerHTML = '<div class="selRow"><span class="selCount">' + esc(t("selCount", { n: n })) + "</span></div>";
+  box.innerHTML = '<div class="selRow"><span class="selCount">' + esc(t("selCount", { n: n })) + "</span>" +
+    '<button type="button" class="btn ghost small" id="selArabize">' + esc(arabizeLabel()) + "</button></div>";
   renderFab(n);
 }
 
@@ -2237,6 +2861,7 @@ function renderFab(n) {
     w.className = "fabWrap";
     w.id = "fabWrap";
     w.innerHTML = '<div class="fabCard">' +
+      '<button type="button" class="fab ar" id="selArabizeFab">' + esc(arabizeLabel()) + "</button>" +
       '<button type="button" class="fab del" id="selDel">' + esc(t("selDelete")) + "</button>" +
       '<button type="button" class="fab move" id="selMove">' + esc(t("selMove")) + "</button>" +
       '<button type="button" class="fab cancel" id="selDone">' + ICON.x + "<span>" + esc(t("cancel")) + "</span></button>" +
@@ -2245,12 +2870,15 @@ function renderFab(n) {
       var b = e.target.closest("button");
       if (!b) return;
       if (b.id === "selDone") endSel();
+      else if (b.id === "selArabizeFab") arabizeClick();
       else if (b.id === "selDel") dlgBulkDelete();
       else if (b.id === "selMove") dlgBulkMove();
     });
     document.body.appendChild(w);
   }
   w.hidden = false;
+  var ab = $("selArabizeFab");
+  if (ab) ab.textContent = arabizeLabel();
   var off = !n;
   var del = $("selDel"), mv = $("selMove");
   if (del) del.disabled = off;
@@ -3319,6 +3947,7 @@ function bindGlobal() {
     else if (act === "del-tp") doDelTp();
     else if (act === "bulk-del") doBulkDelete();
     else if (act === "bulk-move") doBulkMove();
+    else if (act === "arabize-all") doArabizeAll();
   });
   $("modalBody").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-pick]");
@@ -3329,6 +3958,49 @@ function bindGlobal() {
     if (e.target.id === "dlg-search") renderPicker(e.target.value);
   });
   $("undoBtn").addEventListener("click", undoLast);
+  $("undoClose").addEventListener("click", hideUndo);
+
+  /* The undo bar can be dismissed: swipe it left or right, or tap the X.
+     Dismissing only drops the offer; the edit itself stays in the file.
+     It never times out: it sits there until it is dismissed, undone, or the
+     file is downloaded. */
+  (function () {
+    var card = document.querySelector(".undoCard");
+    if (!card) return;
+    var x0 = null, dx = 0, w = 0, pid = null;
+    function reset() { card.classList.remove("swipe"); card.style.transform = ""; card.style.opacity = ""; }
+    card.addEventListener("pointerdown", function (e) {
+      if (e.target.closest("button")) return;
+      x0 = e.clientX; dx = 0; w = card.offsetWidth || 320; pid = e.pointerId;
+      card.classList.remove("swipe");
+      if (card.setPointerCapture && pid !== null && pid !== undefined) {
+        try { card.setPointerCapture(pid); } catch (err) {}
+      }
+    });
+    card.addEventListener("pointermove", function (e) {
+      if (x0 === null) return;
+      dx = e.clientX - x0;
+      card.style.transform = "translateX(" + dx + "px)";
+      card.style.opacity = String(Math.max(0.25, 1 - Math.abs(dx) / (w * 0.8)));
+      if (Math.abs(dx) > 8 && e.cancelable) e.preventDefault();
+    });
+    function up() {
+      if (x0 === null) return;
+      var gone = Math.abs(dx) > Math.min(90, w * 0.28);
+      card.classList.add("swipe");
+      if (gone) {
+        card.style.transform = "translateX(" + (dx > 0 ? w : -w) + "px)";
+        card.style.opacity = "0";
+        setTimeout(function () { hideUndo(); reset(); }, 180);
+      } else {
+        reset();
+      }
+      x0 = null; dx = 0; pid = null;
+    }
+    card.addEventListener("pointerup", up);
+    card.addEventListener("pointercancel", up);
+    card.addEventListener("lostpointercapture", up);
+  })();
 
   /* selection bar */
   $("selBar").addEventListener("click", function (e) {
@@ -3336,6 +4008,7 @@ function bindGlobal() {
     if (!b) return;
     var id = b.id;
     if (id === "selStart") startSel();
+    else if (id === "selArabize") arabizeClick();
     else if (id === "selAll") selAllVisible();
     else if (id === "selNone") { if (S.sel) { S.sel.set = {}; renderList(); } }
     else if (id === "selDone") endSel();
@@ -3428,91 +4101,6 @@ function bindGlobal() {
   /* kept for the automated format tests and for debugging in the console */
   window.__ce = { S: S, CORE: CORE, openBytes: openBytes, buildOutput: CORE.buildOutput, doExport: doExport,
     runOp: runOp, dropOp: dropOp, moveSvc: moveSvc, startDrag: startDrag, dragEnd: dragEnd, renderAll: renderAll };
-})();
-</script>
-
-<div id="trialLock" role="dialog" aria-modal="true" aria-labelledby="tlTitle">
-  <div class="tlCard">
-    <div class="tlIcon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="4" y="10" width="16" height="10" rx="2"></rect>
-        <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
-      </svg>
-    </div>
-    <h2 id="tlTitle">انتهت فترة التجربة</h2>
-    <p>جرّبت محرر ملفات القنوات ٢٤ ساعة كاملة.</p>
-    <p>النسخة الكاملة قادمة على Google Play.</p>
-    <button type="button" class="tlBtn" id="trialBuy" disabled><span class="b1">النسخة الكاملة</span><span class="b2">قريبًا على Google Play</span></button>
-    <p class="tlNote" id="trialNote">شكرًا لتجربتك. الملف الذي حمّلته من قبل على جهازك لم يُمس.</p>
-    <p class="tlFoot">Chann-ed · db15S</p>
-  </div>
-</div>
-
-<script id="trialScript">
-(function () {
-  var TRIAL_MS = 24 * 60 * 60 * 1000;          // 24 hours
-  var KEY = "chaned.trial.start.v1";           // when this device first opened the page
-  var FULL_VERSION_URL = "";                   // <- put the Google Play link here when it is live
-
-  var bar = document.getElementById("trialBar");
-  var num = document.getElementById("trialNum");
-  var txt = document.getElementById("trialTxt");
-  var lock = document.getElementById("trialLock");
-  var buy = document.getElementById("trialBuy");
-  var timer = null, locked = false;
-
-  function readStart() {
-    try {
-      var v = parseInt(localStorage.getItem(KEY), 10);
-      if (isFinite(v) && v > 0) return v;
-    } catch (e) {}
-    return 0;
-  }
-  function writeStart(v) {
-    try { localStorage.setItem(KEY, String(v)); } catch (e) {}
-  }
-
-  var start = readStart();
-  if (!start) { start = Date.now(); writeStart(start); }
-  if (start > Date.now()) { start = Date.now(); writeStart(start); }  // clock moved backwards
-
-  function two(n) { return (n < 10 ? "0" : "") + n; }
-
-  function paint(msLeft) {
-    var s = Math.max(0, Math.floor(msLeft / 1000));
-    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
-    num.textContent = two(h) + ":" + two(m) + ":" + two(sec);
-    if (msLeft <= 60 * 60 * 1000) bar.className = "warn"; else bar.className = "";
-    txt.textContent = msLeft <= 60 * 60 * 1000 ? "باقي أقل من ساعة في التجربة" : "باقي من التجربة المجانية";
-  }
-
-  function showLock() {
-    if (locked) return;
-    locked = true;
-    if (timer) { clearInterval(timer); timer = null; }
-    if (bar) bar.style.display = "none";
-    lock.className = "on";
-    try { window.scrollTo(0, 0); } catch (e) {}
-    if (FULL_VERSION_URL) {
-      buy.disabled = false;
-      buy.className = "tlBtn live";
-      buy.innerHTML = '<span class="b1">النسخة الكاملة</span><span class="b2">على Google Play</span>';
-      buy.addEventListener("click", function () { window.location.href = FULL_VERSION_URL; });
-    }
-  }
-
-  function tick() {
-    var left = start + TRIAL_MS - Date.now();
-    if (left <= 0) { paint(0); showLock(); return; }
-    paint(left);
-  }
-
-  if (start + TRIAL_MS - Date.now() <= 0) {
-    showLock();
-  } else {
-    tick();
-    timer = setInterval(tick, 1000);
-  }
 })();
 </script>
 </body>
