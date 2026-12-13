@@ -138,11 +138,11 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 108px}
 .tab[aria-selected="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(14,21,25,.13)}
 .tab .cnt{font-size:11px;font-weight:700;color:var(--muted);background:#e9eff3;border-radius:999px;padding:1px 6px}
 .tab[aria-selected="true"] .cnt{background:var(--accent-soft);color:var(--accent-ink)}
-.search{position:relative;margin-top:10px}
-.search svg{position:absolute;inset-inline-start:11px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:#8b9aa5;pointer-events:none}
+.search{position:relative;flex:1 1 auto;min-width:0;margin:0}
+.search svg{position:absolute;inset-inline-start:9px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:#8b9aa5;pointer-events:none}
 .search input{
-  width:100%;padding:11px 12px;padding-inline-start:36px;border:1px solid #cfdae2;border-radius:11px;
-  font:inherit;font-size:14px;background:#fff;color:var(--ink);
+  width:100%;padding:8px 10px;padding-inline-start:31px;border:1px solid #cfdae2;border-radius:10px;
+  font:inherit;font-size:13.5px;background:#fff;color:var(--ink);
 }
 .search input::placeholder{color:#93a3ae}
 .filters{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
@@ -181,7 +181,7 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 108px}
 .row.holding::after,.dragSq.holding::after{
   content:"";position:absolute;inset-inline:6px;bottom:0;height:3px;border-radius:2px;
   background:var(--accent);transform:scaleX(0);transform-origin:center;
-  animation:holdFill var(--holdms,1000ms) linear forwards;pointer-events:none;
+  animation:holdFill var(--holdms,750ms) linear forwards;pointer-events:none;
 }
 @keyframes holdFill{to{transform:scaleX(1)}}
 .row.armed{background:var(--accent-soft);border-radius:10px}
@@ -483,6 +483,11 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 108px}
 }
 /* ---------- the select / arabize pair stays reachable (0.3.11) ---------- */
 .selBar{position:sticky;top:var(--topH,64px);z-index:35;background:var(--card);padding:8px 0}
+.barTop{display:flex;align-items:center;gap:6px}
+.barTop #selRow{flex:0 0 auto;flex-wrap:nowrap}
+.barTop .btn.small{padding:6px 9px;font-size:12.5px;white-space:nowrap}
+.barTop .selCount{font-size:12px;padding:5px 9px;white-space:nowrap}
+#selRow2:not(:empty){margin-top:6px}
 .selBar.stuck{box-shadow:0 10px 16px -10px rgba(14,21,25,.5);border-bottom:1px solid #eef3f6}
 
 /* ---------- base text size 18px (0.3.11) ---------- */
@@ -680,15 +685,23 @@ body{font-size:18px}
       </button>
     </div>
 
-    <div class="search" id="searchWrap">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-        <circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>
-      </svg>
-      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="ابحث باسم القناة أو التردد">
-    </div>
-
     <div class="filters" id="filters"></div>
-    <div class="selBar" id="selBar" hidden></div>
+
+    <!-- the search rides in the sticky bar with تحديد/تعريب, so it stays in reach
+         while the list scrolls. It is static markup: the bar only re-renders the
+         buttons, never the input, so typing never loses focus. -->
+    <div class="selBar" id="selBar" hidden>
+      <div class="barTop">
+        <div class="search" id="searchWrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>
+          </svg>
+          <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="ابحث باسم القناة أو التردد">
+        </div>
+        <div class="selRow" id="selRow"></div>
+      </div>
+      <div class="selRow" id="selRow2"></div>
+    </div>
     <div class="list" id="list"></div>
     <div class="tiny mt" id="listNote"></div>
   </section>
@@ -1927,6 +1940,7 @@ var I18N = {
     opArabize: "تعريب {n} اسم",
     undoArabize: "تعريب {n} اسم",
     selAll: "تحديد الكل",
+    selAllN: "تحديد كل النتائج ({n})",
     selNone: "إلغاء التحديد",
     selDone: "تم",
     selCount: "{n} محدّد",
@@ -2155,6 +2169,7 @@ var I18N = {
     opArabize: "Arabize {n} names",
     undoArabize: "Arabize {n} names",
     selAll: "Select all",
+    selAllN: "Select all results ({n})",
     selNone: "Clear selection",
     selDone: "Done",
     selCount: "{n} selected",
@@ -3451,19 +3466,32 @@ function endSel() {
   applySelMode();
 }
 function renderSelBar() {
-  var box = $("selBar");
-  if (!box) return;
-  if (S.tab !== "channels" || !S.db) { box.hidden = true; box.innerHTML = ""; renderFab(0); return; }
-  box.hidden = false;
+  var box = $("selBar"), row = $("selRow"), row2 = $("selRow2");
+  if (!box || !row) return;
+  /* the bar carries the search on the channels and transponders tabs, and the
+     select/arabize pair on the channels tab only */
+  var live = !!S.db && (S.tab === "channels" || S.tab === "transponders");
+  box.hidden = !live;
+  if (!live || S.tab !== "channels") {
+    row.innerHTML = "";
+    if (row2) row2.innerHTML = "";
+    renderFab(0);
+    return;
+  }
   if (!S.sel) {
-    box.innerHTML = '<div class="selRow"><button type="button" class="btn ghost small" id="selStart">' + esc(t("selStart")) + "</button>" +
-      '<button type="button" class="btn ghost small" id="selArabize">' + esc(arabizeLabel()) + "</button></div>";
+    row.innerHTML = '<button type="button" class="btn ghost small" id="selStart">' + esc(t("selStart")) + "</button>" +
+      '<button type="button" class="btn ghost small" id="selArabize">' + esc(arabizeLabel()) + "</button>";
+    if (row2) row2.innerHTML = "";
     renderFab(0);   /* a cancelled selection must take its floating card with it */
     return;
   }
-  var n = selCount();
-  box.innerHTML = '<div class="selRow"><span class="selCount">' + esc(t("selCount", { n: n })) + "</span>" +
-    '<button type="button" class="btn ghost small" id="selArabize">' + esc(arabizeLabel()) + "</button></div>";
+  var n = selCount(), vis = selVisible().length;
+  row.innerHTML = '<span class="selCount">' + esc(t("selCount", { n: n })) + "</span>" +
+    '<button type="button" class="btn ghost small" id="selArabize">' + esc(arabizeLabel()) + "</button>";
+  /* one chip that ticks exactly what is on screen right now */
+  if (row2) row2.innerHTML = vis
+    ? '<button type="button" class="fchip" id="selAll">' + esc(t("selAllN", { n: vis })) + "</button>"
+    : "";
   renderFab(n);
 }
 
@@ -3567,12 +3595,16 @@ function toggleTick(i) {
   }
   renderSelBar();
 }
+/* Tick exactly the rows the current search and filters show, and drop anything
+   ticked outside them, so the selection can never quietly hold hidden channels. */
 function selAllVisible() {
   if (!S.sel) return;
+  S.sel.set = {};
   selVisible().forEach(function (i) { S.sel.set[i] = 1; });
   syncTicks();
   renderSelBar();
   renderFab(selCount());
+  stashSoon();
 }
 
 /* paint the tick state from S.sel without touching the list HTML */
@@ -4326,6 +4358,23 @@ function toggleBulkNames() {
   if (!box.hidden) box.scrollTop = 0;
 }
 
+/* A finished move or delete ends the selection (its indices no longer mean the
+   same rows) and empties the search box, ready for the next word. A cancelled
+   dialog never reaches here, so the query stays while he is still deciding. */
+function afterBulkAction() {
+  endSel();
+  clearQuery();
+}
+
+function clearQuery() {
+  var box = $("q");
+  if (!S.q && !(box && box.value)) return;
+  S.q = "";
+  if (box) box.value = "";
+  renderList();
+  stashSoon();
+}
+
 function dlgBulkDelete() {
   var list = selList(), n = list.length;
   if (!n) return;
@@ -4346,6 +4395,7 @@ function doBulkDelete() {
   if (!r.ok) { showSaveMsg("err", t("saveBlocked"), r.errors); return; }
   showUndo(S.ops.length - 1, t("undoDelMany", { n: n }));
   toast(t("toastDeleted"));
+  afterBulkAction();
 }
 
 function dlgBulkMove() {
@@ -4381,6 +4431,7 @@ function doBulkMove() {
   if (!r.ok) { showSaveMsg("err", t("saveBlocked"), r.errors); return; }
   showUndo(S.ops.length - 1, t("undoMoveMany", { n: n, to: pos }));
   toast(t("toastMoved", { n: pos }));
+  afterBulkAction();
 }
 
 /* ---------------- drag to reorder ----------------
@@ -4689,7 +4740,7 @@ function piSignOut() {
 /* One deliberate hold before anything moves. A tap never reorders a channel,
    and a hold on a row means "select this one" unless the finger moves, in which
    case it becomes a drag. */
-var HOLD_MS = 1000;
+var HOLD_MS = 750;
 /* A completed hold or a drag leaves the finger where a click will land, and the
    row under it may have just changed (the tick appears). Swallow that one click
    so a hold can never toggle off the tick it just set. */
