@@ -444,6 +444,12 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 108px}
 .nameRow .nname{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
 .nameRow .nmeta{flex:0 1 auto;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:11.5px}
 .nameCount{margin-top:8px;color:var(--muted);font-size:12px}
+/* the merge sheet: what will be added, before anything is */
+.mrows{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;background:#fbfdfe}
+.mrow b{font-variant-numeric:tabular-nums;color:var(--accent-ink)}
+.mrow.warn{background:#fff7e0;border-color:var(--warn-line)}
+.mrow.warn b{color:var(--warn-ink);font-weight:700;text-align:end}
 .pickRow{
   display:flex;width:100%;gap:8px;align-items:center;border:0;background:transparent;cursor:pointer;
   padding:8px 10px;font:inherit;font-size:13px;text-align:start;border-bottom:1px solid #eef3f6;color:var(--ink);
@@ -630,6 +636,8 @@ body{font-size:18px}
       <div class="fileTop">
         <div class="fname" id="fname"></div>
         <button class="btn ghost small" id="changeBtn" data-i18n="changeFile">تغيير الملف</button>
+        <button class="btn ghost small" id="mergeBtn" data-i18n="mergeBtn">دمج ملف</button>
+        <input type="file" id="mergeInput" accept=".bin,.db,.dat,application/octet-stream" hidden>
       </div>
       <div class="chips" id="chips"></div>
       <div id="statusBox"></div>
@@ -1657,6 +1665,177 @@ var CORE = (function () {
     return { ok: true, bytes: r.bytes, warnings: r.warnings };
   }
 
+  /* ---------------- merging another file into this one ----------------
+     Identity, measured on his own files rather than guessed:
+     - a satellite is its position (tenths of a degree); its name only breaks a tie when the
+       target holds two records at the same position;
+     - a transponder is satellite position + symbol rate + polarity + frequency within 2 MHz,
+       confirmed by its channel set: at least half of the incoming SIDs must already be there.
+       Polarity is part of the identity, so H and V at one frequency are two transponders;
+     - a channel inside a matched transponder is its SID. Names differ between languages, so a
+       name never decides identity, and the name already in the open file is the one kept. */
+  var MERGE_FREQ_TOL = 2, MERGE_SID_OVERLAP = 0.5;
+
+  function fitRec(src, len) {
+    var out = new Uint8Array(len), i, n = Math.min(len, src.length);
+    for (i = 0; i < n; i++) out[i] = src[i];
+    return out;
+  }
+  function recSidOf(rec) { return rec[46] | (rec[47] << 8); }
+  function recTpOf(rec) { return rec[44] | (rec[45] << 8); }
+  function setRecTp(rec, tp) { rec[44] = tp & 0xff; rec[45] = (tp >> 8) & 0xff; }
+  function setRecSat(rec, sat) { rec[20] = sat & 0xff; rec[21] = (sat >> 8) & 0xff; }
+  function setRecOwn(rec, own) { rec[22] = own & 0xff; rec[23] = (own >> 8) & 0xff; }
+  function posKey(p) { return Math.round(p * 10); }
+  function plainName(v) { return strip(String(v || "")).replace(/[\s\u00a0]+/g, " ").trim().toLowerCase(); }
+
+  function mergeFiles(tdb, idb) {
+    var m = toModel(tdb), errors = [];
+    var stats = { satAdded: [], satMerged: 0, tpMatched: 0, tpAdded: 0, chAdded: 0, chKept: 0,
+                  droppedEmpty: 0, nameClash: 0, ambiguous: [], nothing: false };
+    var i, k;
+
+    /* the target's satellites by position */
+    var satPos = {}, tSats = [];
+    for (i = 0; i < tdb.nSat; i++) {
+      var s = tdb.sat(i), key = posKey(s.pos);
+      satPos[i] = key;
+      tSats.push({ i: i, name: s.name, pos: key });
+    }
+    var satMap = {};
+    for (i = 0; i < idb.nSat; i++) {
+      var is = idb.sat(i), ipos = posKey(is.pos);
+      var cands = tSats.filter(function (x) { return x.pos === ipos; });
+      if (!cands.length) {
+        var nrec = fitRec(idb.buf.subarray(idb.satOff(i), idb.satOff(i) + idb.satRec), tdb.satRec);
+        var ni = m.sats.length;
+        m.sats.push(nrec);
+        satPos[ni] = ipos;
+        tSats.push({ i: ni, name: is.name, pos: ipos });
+        satMap[i] = ni;
+        stats.satAdded.push(is.name || ("#" + i));
+        continue;
+      }
+      if (cands.length === 1) { satMap[i] = cands[0].i; continue; }
+      var same = cands.filter(function (x) { return plainName(x.name) === plainName(is.name); });
+      satMap[i] = same.length ? same[0].i : cands[0].i;
+      if (!same.length) {
+        stats.ambiguous.push({ kind: "sat", pos: ipos / 10, name: is.name,
+          candidates: cands.map(function (x) { return x.name; }) });
+      }
+    }
+
+    /* the target's transponders and their SIDs */
+    var tTps = [];
+    for (i = 0; i < tdb.nTp; i++) {
+      var t = tdb.tp(i);
+      tTps.push({ i: i, freq: t.freq, sr: t.sr, pol: t.pol, pos: satPos[t.sat], sids: [] });
+    }
+    for (k = 0; k < tdb.nSvc; k++) {
+      var sc = tdb.svc(k);
+      if (tTps[sc.tp]) {
+        tTps[sc.tp].sids.push(sc.sid);
+        if (!tTps[sc.tp].names) tTps[sc.tp].names = {};
+        tTps[sc.tp].names[sc.sid] = sc.name;
+      }
+    }
+
+    /* the incoming channels, grouped by their transponder */
+    var iCh = {};
+    for (k = 0; k < idb.nSvc; k++) {
+      var ic = idb.svc(k);
+      if (!iCh[ic.tp]) iCh[ic.tp] = [];
+      iCh[ic.tp].push({ off: idb.svcOff(k), sid: ic.sid, kind: ic.kindByte, name: ic.name });
+    }
+
+    function addChannel(ch, tpIdx) {
+      var rec = fitRec(idb.buf.subarray(ch.off, ch.off + idb.svcRec), tdb.svcRec);
+      setRecTp(rec, tpIdx);
+      m.svcs.push(rec);
+      if (ch.kind === 1) m.nTv++; else m.nRadio++;
+      stats.chAdded++;
+    }
+    function addTp(it, satIdx, chans) {
+      var rec = fitRec(idb.buf.subarray(idb.tpOff(it.i), idb.tpOff(it.i) + idb.tpRec), tdb.tpRec);
+      var idx = m.tps.length;
+      setRecSat(rec, satIdx);
+      setRecOwn(rec, idx);
+      m.tps.push(rec);
+      stats.tpAdded++;
+      for (var j = 0; j < chans.length; j++) addChannel(chans[j], idx);
+      return idx;
+    }
+
+    for (i = 0; i < idb.nTp; i++) {
+      var it = idb.tp(i), chans = iCh[i] || [];
+      var tsat = satMap[it.sat], tpos = satPos[tsat];
+      var cands2 = tTps.filter(function (c) {
+        return c.pos === tpos && c.sr === it.sr && c.pol === it.pol && Math.abs(c.freq - it.freq) <= MERGE_FREQ_TOL;
+      });
+      var pick = null, tie = false;
+      if (!chans.length) {
+        /* an empty incoming transponder is only a duplicate of an exact same key */
+        var ex = cands2.filter(function (c) { return c.freq === it.freq; });
+        pick = ex.length ? ex[0] : null;
+        if (pick) stats.droppedEmpty++;
+      } else {
+        var scored = [];
+        cands2.forEach(function (c) {
+          var hit = 0, j;
+          for (j = 0; j < chans.length; j++) if (c.sids.indexOf(chans[j].sid) >= 0) hit++;
+          var r = hit / chans.length;
+          if (r >= MERGE_SID_OVERLAP) scored.push({ c: c, r: r });
+        });
+        scored.sort(function (a, b) { return b.r - a.r; });
+        if (scored.length) {
+          if (scored.length > 1 && scored[0].r === scored[1].r) {
+            tie = true;   /* two equally good matches: keep both rather than guess */
+            stats.ambiguous.push({ kind: "tp", freq: it.freq, sr: it.sr, pol: it.pol, pos: tpos / 10,
+              candidates: scored.map(function (x) { return x.c.freq; }) });
+          } else pick = scored[0].c;
+        }
+      }
+      if (pick) {
+        stats.tpMatched++;
+        var known = {};
+        for (k = 0; k < pick.sids.length; k++) known[pick.sids[k]] = 1;
+        for (k = 0; k < chans.length; k++) {
+          if (known[chans[k].sid]) {
+            stats.chKept++;
+            /* same SID, a different name in the other file: the name in the open file stays */
+            if (pick.names && pick.names[chans[k].sid] !== undefined &&
+                plainName(pick.names[chans[k].sid]) !== plainName(chans[k].name)) stats.nameClash++;
+          } else addChannel(chans[k], pick.i);
+        }
+      } else {
+        /* nothing matched, or two matches were equally good: the incoming transponder is kept
+           whole, attached to its own satellite, so no channel is ever chosen away */
+        addTp(it, tsat === undefined ? 0 : tsat, chans);
+      }
+    }
+
+    stats.nothing = !stats.chAdded && !stats.tpAdded && !stats.satAdded.length;
+
+    /* ---- the result must re-parse and keep every channel that was already there ---- */
+    var out = fromModel(m);
+    var re = parse(out);
+    if (!re.ok) return { ok: false, errors: re.errors };
+    var v = validateState(re.db);
+    if (v.errors.length) return { ok: false, errors: v.errors };
+    if (re.db.nSvc !== tdb.nSvc + stats.chAdded)
+      return { ok: false, errors: [{ code: "MERGE_COUNT", params: { want: tdb.nSvc + stats.chAdded, got: re.db.nSvc } }] };
+    if (re.db.nTp !== tdb.nTp + stats.tpAdded)
+      return { ok: false, errors: [{ code: "MERGE_COUNT", params: { table: "tp", want: tdb.nTp + stats.tpAdded, got: re.db.nTp } }] };
+    if (re.db.nSat !== tdb.nSat + stats.satAdded.length)
+      return { ok: false, errors: [{ code: "MERGE_COUNT", params: { table: "sat", want: tdb.nSat + stats.satAdded.length, got: re.db.nSat } }] };
+    for (k = 0; k < tdb.nSvc; k++) {
+      var a = tdb.svc(k), b = re.db.svc(k);
+      if (a.sid !== b.sid || a.tp !== b.tp || a.kind !== b.kind || a.name !== b.name)
+        return { ok: false, errors: [{ code: "MERGE_LOST", params: { i: k, name: a.name } }] };
+    }
+    return { ok: true, bytes: out, db: re.db, stats: stats, warnings: v.warnings };
+  }
+
   return {
     HDR: HDR, FREQ_MIN: FREQ_MIN, FREQ_MAX: FREQ_MAX, FREQ_SANE: FREQ_SANE,
     SR_MIN: SR_MIN, SR_MAX: SR_MAX,
@@ -1665,7 +1844,8 @@ var CORE = (function () {
     parse: parse, validateDb: validateDb, validateState: validateState,
     buildOutput: buildOutput, diffOutside: diffOutside,
     applyOp: applyOp, replay: replay, toModel: toModel, fromModel: fromModel,
-    svcList: svcList, tpList: tpList, satList: satList, recName: recName
+    svcList: svcList, tpList: tpList, satList: satList, recName: recName,
+    mergeFiles: mergeFiles
   };
 })();
 /* CORE:END */
@@ -1774,6 +1954,24 @@ var I18N = {
     listNote: "المعروض {shown} من {total}.",
     satNote: "اضغط على القمر لعرض قنواته وحدها. القلم يغيّر اسم القمر فقط، وموضعه يبقى كما هو في الملف.",
     satNameLabel: "اسم القمر",
+    mergeBtn: "دمج ملف",
+    mergeTitle: "دمج ملف آخر في الملف المفتوح",
+    mergeBig: "{n} قناة جديدة",
+    mergeBigSub: "هتتضاف للملف المفتوح",
+    mergeNothingBig: "مفيش جديد",
+    mergeNothingSub: "كل اللي في الملف التاني موجود عندك",
+    mergeChAdd: "قنوات جديدة",
+    mergeChKept: "قنوات موجودة أصلاً",
+    mergeTpAdd: "ترددات جديدة",
+    mergeTpSame: "ترددات اتطابقت",
+    mergeDropEmpty: "ترددات مكررة فاضية اتشالت",
+    mergeSatAdd: "أقمار جديدة ({n})",
+    mergeAmbig: "حالات مش واضحة ({n})",
+    mergeBaseNote: "الملف المفتوح هو اللي بيتغيّر: بعد الدمج ده يبقى الملف الأساسي اللي بتعدّل عليه، والحفظ هو اللي بيكتبه في نسخة جديدة. الملف التاني ما بيتغيرش.",
+    mergeDo: "ادمج",
+    mergeDone: "تم الدمج: {ch} قناة، {tp} تردد، {sat} قمر",
+    mergeBadFile: "الملف اللي اخترته مش ملف قنوات مقروء.",
+    mergeFailed: "الدمج وقف",
     satChip: "قمر: {name}",
     satAll: "كل الأقمار",
     satShown: "قنوات {name}",
@@ -1791,6 +1989,7 @@ var I18N = {
     barBtn: "حفظ وتنزيل",
     barEdits: "{n} تعديل",
     barNone: "لا تعديلات",
+    barMerged: "مدموج، لسه ما اتحفظش",
 
     statusOk: "الملف سليم وجاهز للتعديل.",
     statusErr: "هذا الملف لا يصلح للكتابة منه:",
@@ -1983,6 +2182,24 @@ var I18N = {
     listNote: "Showing {shown} of {total}.",
     satNote: "Tap a satellite to see its channels only. The pencil changes the satellite's name; its position stays as it is in the file.",
     satNameLabel: "Satellite name",
+    mergeBtn: "Merge file",
+    mergeTitle: "Merge another file into the open one",
+    mergeBig: "{n} new channels",
+    mergeBigSub: "will be added to the open file",
+    mergeNothingBig: "Nothing new",
+    mergeNothingSub: "Everything in that file is already here",
+    mergeChAdd: "New channels",
+    mergeChKept: "Already here",
+    mergeTpAdd: "New transponders",
+    mergeTpSame: "Transponders matched",
+    mergeDropEmpty: "Empty duplicates dropped",
+    mergeSatAdd: "New satellites ({n})",
+    mergeAmbig: "Ambiguous matches ({n})",
+    mergeBaseNote: "The open file is what changes: after the merge it becomes the file you carry on editing, and saving is what writes it out as a new copy. The other file is not touched.",
+    mergeDo: "Merge",
+    mergeDone: "Merged: {ch} channels, {tp} transponders, {sat} satellites",
+    mergeBadFile: "That file is not a readable channel file.",
+    mergeFailed: "The merge stopped",
     satChip: "Satellite: {name}",
     satAll: "All satellites",
     satShown: "Channels of {name}",
@@ -2000,6 +2217,7 @@ var I18N = {
     barBtn: "Save and download",
     barEdits: "{n} edits",
     barNone: "No edits",
+    barMerged: "Merged, not saved yet",
 
     statusOk: "The file is sound and ready to edit.",
     statusErr: "This file cannot be written from:",
@@ -2424,6 +2642,7 @@ function openBytes(bytes, name) {
   S.srcGone = null;
   S.touched = { svcs: {}, tps: {} };
   S.lastWarnings = [];
+  S.merged = false;
   S.edit = null;
   S.q = ""; S.kind = "all"; S.tpAll = false; S.tab = "channels"; S.satFilter = null;
   $("q").value = "";
@@ -3761,7 +3980,8 @@ function renderChanges() {
 
 function renderBar() {
   var n = editCount();
-  $("bcount").textContent = n ? t("barEdits", { n: n }) : t("barNone");
+  $("bcount").textContent = S.merged && !n ? t("barMerged")
+    : (n ? t("barEdits", { n: n }) : t("barNone"));
   $("barBtn").disabled = !S.db || (S.baseErrors && S.baseErrors.length > 0);
 }
 
@@ -4000,6 +4220,76 @@ function doDelTp() {
 
 /* ---------------- bulk actions on the ticked channels --------------
    One operation each, so one undo step puts the whole change back. */
+/* ---------------- merging another file ----------------
+   The merge itself is CORE.mergeFiles; this only shows what it will do and applies it. */
+var mergePlan = null;
+
+function pickMergeFile() {
+  if (!S.db) return;
+  var inp = $("mergeInput");
+  if (inp) { inp.value = ""; inp.click(); }
+}
+
+function readMergeFile(file) {
+  var fr = new FileReader();
+  fr.onload = function () {
+    var bytes = new Uint8Array(fr.result);
+    var parsed = CORE.parse(bytes);
+    if (!parsed.ok) { toast(t("mergeBadFile")); return; }
+    var plan = CORE.mergeFiles(S.db, parsed.db);
+    if (!plan.ok) {
+      showSaveMsg("err", t("mergeFailed"), plan.errors);
+      toast(t("mergeFailed"));
+      return;
+    }
+    mergePlan = plan;
+    dlgMerge(plan);
+  };
+  fr.readAsArrayBuffer(file);
+}
+
+function dlgMerge(plan) {
+  var st = plan.stats;
+  var rows = "";
+  rows += '<div class="mrow"><span>' + esc(t("mergeChAdd")) + "</span><b>" + st.chAdded + "</b></div>";
+  rows += '<div class="mrow"><span>' + esc(t("mergeChKept")) + "</span><b>" + st.chKept + "</b></div>";
+  rows += '<div class="mrow"><span>' + esc(t("mergeTpAdd")) + "</span><b>" + st.tpAdded + "</b></div>";
+  rows += '<div class="mrow"><span>' + esc(t("mergeTpSame")) + "</span><b>" + st.tpMatched + "</b></div>";
+  if (st.droppedEmpty) rows += '<div class="mrow"><span>' + esc(t("mergeDropEmpty")) + "</span><b>" + st.droppedEmpty + "</b></div>";
+  if (st.satAdded.length) {
+    rows += '<div class="mrow warn"><span>' + esc(t("mergeSatAdd", { n: st.satAdded.length })) + "</span><b>" + esc(st.satAdded.join(" · ")) + "</b></div>";
+  }
+  if (st.ambiguous.length) {
+    var a = st.ambiguous[0];
+    rows += '<div class="mrow warn"><span>' + esc(t("mergeAmbig", { n: st.ambiguous.length })) + "</span><b>" +
+      esc(a.kind === "sat" ? (a.name + " @ " + a.pos) : (a.freq + " / " + a.sr)) + "</b></div>";
+  }
+  openModal(t("mergeTitle"),
+    (st.nothing
+      ? '<div class="countBox mov"><b>' + esc(t("mergeNothingBig")) + "</b><span>" + esc(t("mergeNothingSub")) + "</span></div>"
+      : '<div class="countBox mov"><b>' + esc(t("mergeBig", { n: st.chAdded })) + "</b><span>" + esc(t("mergeBigSub")) + "</span></div>") +
+    '<div class="mrows">' + rows + "</div>" +
+    '<div class="tiny mt-s">' + esc(t("mergeBaseNote")) + "</div>",
+    '<button type="button" class="btn ghost" data-mact="close">' + esc(t("cancel")) + "</button>" +
+    (st.nothing ? "" : '<button type="button" class="btn" data-mact="merge-do">' + esc(t("mergeDo")) + "</button>"));
+}
+
+function doMerge() {
+  if (!mergePlan || !mergePlan.ok) { closeModal(); return; }
+  var out = $("outName") ? $("outName").value : "";
+  var name = S.fileName;
+  var st = mergePlan.stats;
+  var bytes = mergePlan.bytes;
+  mergePlan = null;
+  closeModal();
+  openBytes(bytes, name);          /* the merged file becomes the base he carries on editing */
+  S.merged = true;                 /* in memory it is the base; saving is what writes it out */
+  if (out && $("outName")) $("outName").value = out;
+  renderBar();
+  stashSoon();
+  toast(t("mergeDone", { ch: st.chAdded, tp: st.tpAdded, sat: st.satAdded.length }));
+}
+
 /* The names behind a bulk confirm: exactly the rows the operation will touch. */
 function chCountText(n) {
   if (S.lang === "en") return n === 1 ? "1 channel" : n + " channels";
@@ -4237,6 +4527,8 @@ function doExport() {
   a.click();
   a.remove();
   setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+  S.merged = false;
+  renderBar();
   showSaveMsg("ok", t("saveOk", { n: res.bytes.length }), res.warnings || []);
   toast(t("toastSaved", { name: name, size: Math.round(res.bytes.length / 1024) }));
   hideUndo();   /* the undo lasts until the file is downloaded */
@@ -4420,6 +4712,13 @@ function cancelPress() {
 
 function bindGlobal() {
   $("pickBtn").addEventListener("click", function () { $("fileInput").click(); });
+  var mb = $("mergeBtn");
+  if (mb) mb.addEventListener("click", pickMergeFile);
+  var mi = $("mergeInput");
+  if (mi) mi.addEventListener("change", function () {
+    var f = this.files && this.files[0];
+    if (f) readMergeFile(f);
+  });
   $("changeBtn").addEventListener("click", function () { $("fileInput").click(); });
   $("fileInput").addEventListener("change", function (e) {
     var f = e.target.files && e.target.files[0];
@@ -4524,6 +4823,7 @@ function bindGlobal() {
     else if (act === "bulk-move") doBulkMove();
     else if (act === "arabize-all") doArabizeAll();
     else if (act === "bulk-names") toggleBulkNames();
+    else if (act === "merge-do") doMerge();
   });
   $("modalBody").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-pick]");
