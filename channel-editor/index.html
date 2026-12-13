@@ -162,11 +162,31 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 108px}
 .tick{
   width:26px;height:26px;flex:0 0 auto;margin-top:1px;padding:0;border-radius:8px;
   border:1.7px solid #b0c1cd;background:#fff;color:#fff;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;
+  display:none;align-items:center;justify-content:center;
 }
+/* selection mode is a class on the list, not a rebuild: rows carry both the tick
+   and the row actions, and only one of them is shown. */
+#list.selmode .tick{display:flex}
+#list.selmode .acts{display:none}
+#list.selmode .sernum.hide{display:none}
 .tick svg{width:15px;height:15px;display:block}
 .tick.on{background:var(--accent);border-color:var(--accent)}
 .row.ticked{background:#f0f8f6;border-radius:10px}
+/* no native text selection or copy menu on the channel rows; text stays
+   selectable inside the row editor and everywhere outside the list */
+#list .row{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#list .row .editor,#list .row input,#list .row textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+/* press-and-hold feedback: a bar fills for the hold time, then the target lifts */
+.row,.dragSq{position:relative}
+.row.holding::after,.dragSq.holding::after{
+  content:"";position:absolute;inset-inline:6px;bottom:0;height:3px;border-radius:2px;
+  background:var(--accent);transform:scaleX(0);transform-origin:center;
+  animation:holdFill var(--holdms,1000ms) linear forwards;pointer-events:none;
+}
+@keyframes holdFill{to{transform:scaleX(1)}}
+.row.armed{background:var(--accent-soft);border-radius:10px}
+.row.armed .rname{font-weight:800}
+.dragSq.armed{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn.danger{background:#a3221c;border-color:#a3221c;color:#fff}
 
 /* ---------- list ---------- */
@@ -404,6 +424,26 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 108px}
 .checkRow input{margin-top:2px;width:18px;height:18px;flex:0 0 auto}
 .checkRow label{font-size:13px;color:var(--warn-ink);font-weight:700}
 .picker{border:1px solid #dbe8ee;border-radius:10px;margin-top:8px;max-height:190px;overflow:auto;background:#fbfdfe}
+/* the count a bulk confirm commits to, before anything happens */
+.countBox{display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:12px;padding:12px 10px;margin-bottom:10px;text-align:center}
+.countBox b{font-size:23px;line-height:1.25;font-weight:800}
+.countBox span{font-size:12.5px;font-weight:700;opacity:.9}
+.countBox.del{background:#fdecec;border:1px solid #f3c9c9;color:#b3261e}
+.countBox.mov{background:#eef6f8;border:1px solid #cfe6ee;color:var(--accent-ink)}
+/* the names of what a bulk delete or move will touch, shown before it is committed */
+.nameBox{margin-top:8px;border:1px solid #dbe8ee;border-radius:12px;background:#fbfdfe;max-height:38vh;overflow:auto;-webkit-overflow-scrolling:touch}
+.nameList{padding:2px 0}
+.nameRow{display:flex;gap:8px;align-items:center;padding:7px 10px;border-bottom:1px solid #eef3f6;font-size:13px;color:var(--ink)}
+.nameRow:last-child{border-bottom:0}
+/* the satellite row: the pencil sits right beside the name */
+.satHead{display:flex;align-items:center;gap:8px;min-width:0}
+.satHead .satName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.satHead .satEdit{flex:0 0 auto;width:28px;height:28px;border-radius:8px}
+.satHead .satEdit svg{width:14px;height:14px}
+.nameRow .nnum{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent-ink);flex:0 0 auto;min-width:2.4em}
+.nameRow .nname{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.nameRow .nmeta{flex:0 1 auto;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:11.5px}
+.nameCount{margin-top:8px;color:var(--muted);font-size:12px}
 .pickRow{
   display:flex;width:100%;gap:8px;align-items:center;border:0;background:transparent;cursor:pointer;
   padding:8px 10px;font:inherit;font-size:13px;text-align:start;border-bottom:1px solid #eef3f6;color:var(--ink);
@@ -1047,6 +1087,15 @@ var CORE = (function () {
     return out;
   }
 
+  function satList(db) {
+    var out = [], i, t;
+    for (i = 0; i < db.nSat; i++) {
+      t = db.sat(i);
+      out.push([t.name, t.pos]);
+    }
+    return out;
+  }
+
   function maxSidOn(db, tp) {
     var max = 0, any = false, i, s;
     for (i = 0; i < db.nSvc; i++) {
@@ -1116,6 +1165,18 @@ var CORE = (function () {
       for (k = 0; k < out.length; k++) if (out[k][1] === +op.i) gone.push(k);
       for (k = gone.length - 1; k >= 0; k--) out.splice(gone[k], 1);
       for (k = 0; k < out.length; k++) if (out[k][1] > +op.i) out[k][1] = out[k][1] - 1;
+    }
+    return out;
+  }
+
+  /* A satellite carries a name and a fixed position; only the name is ever edited. */
+  function expectSats(db, op) {
+    var out = satList(db), t = op && op.type, e;
+    if (t === 'renameSat') {
+      if (+op.i >= 0 && +op.i < out.length) {
+        e = encode(String(op.name));
+        if (e.ok) out[+op.i][0] = strip(decodeBytes(e.bytes));
+      }
     }
     return out;
   }
@@ -1252,6 +1313,21 @@ var CORE = (function () {
         for (rmk = 0; rmk < rmw; rmk++) rmrec[rmf + rmk] = rmk < rmchk.bytes.length ? rmchk.bytes[rmk] : 0;
         m.svcs[i] = rmrec;
         allowed.push([omm, omm + db.svcRec]);
+      }
+    } else if (type === 'renameSat') {
+      i = +op.i;
+      if (!inRange(i, m.sats.length)) bad('BAD_INDEX', { i: i });
+      else {
+        /* the satellite record: a prefix byte at +4, then the name, then the position */
+        var so = db.satOff(i), srec = m.sats[i].slice(), spre = srec[4];
+        var sf = spre < 0x20 ? 5 : 4, sw = spre < 0x20 ? 19 : 20;
+        var schk = checkName(String(op.name), sw);
+        if (!schk.ok) { schk.params.i = i; errors.push(schk); }
+        else {
+          for (k = 0; k < sw; k++) srec[sf + k] = k < schk.bytes.length ? schk.bytes[k] : 0;
+          m.sats[i] = srec;
+          allowed.push([so, so + db.satRec]);
+        }
       }
     } else if (type === 'retune') {
       i = +op.i;
@@ -1477,6 +1553,14 @@ var CORE = (function () {
         return { ok: false, errors: [{ code: 'VERIFY_READBACK', params: { table: 'tp', i: i, want: wantT[i].join(' / '), got: gotT[i].join(' / ') } }] };
     }
 
+    var wantS = expectSats(db, op), gotS = satList(re.db);
+    if (wantS.length !== gotS.length)
+      return { ok: false, errors: [{ code: 'VERIFY_COUNT', params: { table: 'sat', want: wantS.length, got: gotS.length } }] };
+    for (i = 0; i < wantS.length; i++) {
+      if (wantS[i][0] !== gotS[i][0] || wantS[i][1] !== gotS[i][1])
+        return { ok: false, errors: [{ code: 'VERIFY_READBACK', params: { table: 'sat', i: i, want: wantS[i].join(' / '), got: gotS[i].join(' / ') } }] };
+    }
+
     return {
       ok: true, bytes: out, db: re.db, warnings: warnings,
       svcMap: svcMap, tpMap: tpMap, newSvcs: newSvcs, newTps: newTps,
@@ -1581,7 +1665,7 @@ var CORE = (function () {
     parse: parse, validateDb: validateDb, validateState: validateState,
     buildOutput: buildOutput, diffOutside: diffOutside,
     applyOp: applyOp, replay: replay, toModel: toModel, fromModel: fromModel,
-    svcList: svcList, tpList: tpList, recName: recName
+    svcList: svcList, tpList: tpList, satList: satList, recName: recName
   };
 })();
 /* CORE:END */
@@ -1653,6 +1737,9 @@ var I18N = {
     arTitle: "تعريب كل القنوات؟",
     arBody: "لا يوجد تحديد، لذا ستُعرَّب كل القنوات ({n} قناة). تتغير الأسماء الموجودة في القاموس فقط، والباقي يبقى كما هو. الملف الأصلي لا يتغير ويمكنك التراجع قبل التنزيل.",
     dismiss: "إغلاق",
+    restored: "رجعت لجلسة فيها {n} تعديل محفوظ",
+    srcGoneTitle: "الملف الأصلي مش متاح",
+    srcGoneBody: "مش قادر أوصل لـ {name} (الفلاشة مش موصولة أو الملف اتنقل). شغلك محفوظ جوه التطبيق. لما تحفظ هتختار مكان للنسخة الجديدة.",
     arGo: "عرّب الكل",
     arDone: "عُرِّبت {n} قناة",
     arNone: "لا يوجد اسم في القاموس",
@@ -1665,6 +1752,13 @@ var I18N = {
     selCount: "{n} محدّد",
     selDelete: "حذف المحدّد",
     selMove: "انقل إلى الموضع",
+    showNames: "عرض الأسماء",
+    hideNames: "إخفاء الأسماء",
+    delYesN: "احذف",
+    moveYesN: "انقل",
+    delCountSub: "ستُحذف من الملف الجديد",
+    moveCountSub: "ستنتقل ككتلة واحدة",
+    bulkDelNote: "الملف الأصلي لا يتغير، ويمكنك التراجع قبل التنزيل.",
     bulkDelTitle: "حذف القنوات المحدّدة؟",
     bulkDelBody: "ستُحذف {n} قناة من الملف الجديد. الملف الأصلي لا يتغير، ويمكنك التراجع قبل التنزيل.",
     bulkMoveTitle: "نقل القنوات المحدّدة",
@@ -1678,7 +1772,12 @@ var I18N = {
     satCount: "{n} قمر",
     noResults: "لا شيء يطابق البحث.",
     listNote: "المعروض {shown} من {total}.",
-    satNote: "أسماء الأقمار معروضة كما هي مكتوبة في الملف، ولا تُعدّل هنا.",
+    satNote: "اضغط على القمر لعرض قنواته وحدها. القلم يغيّر اسم القمر فقط، وموضعه يبقى كما هو في الملف.",
+    satNameLabel: "اسم القمر",
+    satChip: "قمر: {name}",
+    satAll: "كل الأقمار",
+    satShown: "قنوات {name}",
+    opRenameSat: "اسم القمر: {from} ← {to}",
     usedTpNote: "تعرض الترددات التي عليها قنوات فقط.",
 
     saveTitle: "حفظ نسخة جديدة",
@@ -1847,6 +1946,9 @@ var I18N = {
     arTitle: "Arabize every channel?",
     arBody: "Nothing is selected, so all {n} channels will be arabized. Only names found in the dictionary change; the rest stay as they are. The original file is untouched and you can undo before downloading.",
     dismiss: "Dismiss",
+    restored: "Back to your session, {n} edits kept",
+    srcGoneTitle: "The original file is not reachable",
+    srcGoneBody: "Cannot read {name} (drive unplugged or the file moved). Your work is kept inside the app. Saving will ask you where the new copy goes.",
     arGo: "Arabize all",
     arDone: "Arabized {n} channels",
     arNone: "No name matched the dictionary",
@@ -1859,6 +1961,13 @@ var I18N = {
     selCount: "{n} selected",
     selDelete: "Delete selected",
     selMove: "Move to position",
+    showNames: "Show the names",
+    hideNames: "Hide the names",
+    delYesN: "Delete",
+    moveYesN: "Move",
+    delCountSub: "will be removed from the new file",
+    moveCountSub: "will move as one block",
+    bulkDelNote: "Your original file does not change, and you can undo this until you download.",
     bulkDelTitle: "Delete the selected channels?",
     bulkDelBody: "{n} channel(s) will be removed from the new file. Your original file does not change, and you can undo this until you download.",
     bulkMoveTitle: "Move the selected channels",
@@ -1872,7 +1981,12 @@ var I18N = {
     satCount: "{n} satellites",
     noResults: "Nothing matches the search.",
     listNote: "Showing {shown} of {total}.",
-    satNote: "Satellite names are shown exactly as they are stored in the file. They are not edited here.",
+    satNote: "Tap a satellite to see its channels only. The pencil changes the satellite's name; its position stays as it is in the file.",
+    satNameLabel: "Satellite name",
+    satChip: "Satellite: {name}",
+    satAll: "All satellites",
+    satShown: "Channels of {name}",
+    opRenameSat: "Satellite name: {from} → {to}",
     usedTpNote: "Shows only transponders that carry channels.",
 
     saveTitle: "Save a new copy",
@@ -1999,10 +2113,13 @@ var S = {
   baseErrors: [], baseWarnings: [],
   tps: [], svcs: [], sats: [], tpUse: {}, satOf: {},
   ops: [],               /* the operations, in the order they were made */
+  savedOps: 0,           /* how many ops existed at the last successful save */
+  srcGone: null,         /* the file this session came from is not reachable now */
+  restoring: false,
   touched: { svcs: {}, tps: {} },
   lastWarnings: [],
   undo: null,            /* { index, text } last delete, until the file is downloaded */
-  tab: "channels", q: "", kind: "all", tpAll: false,
+  tab: "channels", q: "", kind: "all", tpAll: false, satFilter: null,
   edit: null, focusEdit: false, dialog: null, drag: null, sel: null
 };
 
@@ -2027,6 +2144,7 @@ function rebuildIndexes() {
 function adopt(res) {
   S.db = res.db;
   S.sel = null;
+  stashSoon();
   S.touched = res.touched || { svcs: {}, tps: {} };
   S.lastWarnings = res.warnings || [];
   rebuildIndexes();
@@ -2063,6 +2181,141 @@ function dropOp(index) {
   adopt(res);
   return true;
 }
+
+/* ---------------- the session kept for next time ----------------
+   The app stores the opened file and the work on it in its own private storage,
+   so closing the app (or unplugging the flash drive) loses nothing. It never
+   touches the file on the drive: that file is only read, and a save always
+   writes a new copy wherever the user chooses. */
+var stashTimer = null, stashSig = "";
+
+function b64Of(u8) {
+  var out = "", chunk = 0x2000, i;
+  for (i = 0; i < u8.length; i += chunk) {
+    out += String.fromCharCode.apply(null, u8.subarray(i, i + chunk));
+  }
+  return btoa(out);
+}
+
+function stashBase() {
+  if (S.restoring) return;
+  if (!window.AndroidEditor || !window.AndroidEditor.stashBase) return;
+  if (!S.base || !S.base.buf || !S.base.buf.length) return;
+  if (S.base.buf.length > 12 * 1024 * 1024) return;   /* too big to copy aside */
+  try { window.AndroidEditor.stashBase(S.fileName || "db.bin", b64Of(S.base.buf)); } catch (e) {}
+}
+
+function selKeys() {
+  var out = [];
+  if (S.sel) Object.keys(S.sel.set).forEach(function (k) { if (S.sel.set[k]) out.push(+k); });
+  return out;
+}
+
+function sessionMeta() {
+  return {
+    v: 1,
+    name: S.fileName || "",
+    outName: $("outName") ? $("outName").value : "",
+    ops: S.ops,
+    savedOps: S.savedOps,
+    tab: S.tab, kind: S.kind, q: S.q, tpAll: !!S.tpAll, satFilter: S.satFilter,
+    sel: S.sel ? selKeys() : null,
+    scroll: Math.round(window.pageYOffset || document.documentElement.scrollTop || 0),
+    lang: S.lang
+  };
+}
+
+function sigOf(m) {
+  return [m.name, m.outName, m.ops.length, m.savedOps, m.tab, m.kind, m.q, m.tpAll ? 1 : 0,
+          (m.sel || []).length, Math.round(m.scroll / 80), m.lang].join("|");
+}
+
+function stashNow() {
+  clearTimeout(stashTimer); stashTimer = null;
+  if (!window.AndroidEditor || !window.AndroidEditor.stashState) return;
+  if (!S.base) return;
+  var m = sessionMeta();
+  stashSig = sigOf(m);
+  try { window.AndroidEditor.stashState(JSON.stringify(m)); } catch (e) {}
+}
+
+function stashSoon() {
+  if (stashTimer) return;
+  stashTimer = setTimeout(stashNow, 400);
+}
+
+/* everything a person can change that is not an edit: tab, filter, search,
+   selection, scroll, language. One cheap check keeps all of it. */
+function watchSession() {
+  if (!window.AndroidEditor) return;
+  setInterval(function () {
+    if (!S.base) return;
+    if (sigOf(sessionMeta()) !== stashSig) stashSoon();
+  }, 1500);
+  window.addEventListener("scroll", function () { if (S.base) stashSoon(); }, { passive: true });
+  window.addEventListener("pagehide", stashNow);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) stashNow(); });
+}
+
+/* the app hands the session back: the file bytes, then what was done to it */
+var rsChunks = null, rsMeta = "";
+window.__ceRestoreStart = function (metaJson) { rsChunks = []; rsMeta = metaJson || ""; };
+window.__ceRestoreChunk = function (b64) { if (rsChunks) rsChunks.push(b64); };
+window.__ceRestoreEnd = function () {
+  var all = (rsChunks || []).join("");
+  rsChunks = null;
+  window.__ceRestore(all, rsMeta);
+};
+window.__ceRestore = function (baseB64, metaJson) {
+  var meta = null;
+  try { meta = JSON.parse(metaJson); } catch (e) { return; }
+  if (!meta || meta.v !== 1 || !baseB64) return;
+  var bin, bytes, i;
+  try {
+    bin = atob(baseB64);
+    bytes = new Uint8Array(bin.length);
+    for (i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  } catch (e) { return; }
+  S.restoring = true;
+  openBytes(bytes, meta.name || "db.bin");
+  S.restoring = false;
+  if (!S.db) return;
+  if (meta.lang && I18N[meta.lang] && meta.lang !== S.lang) { S.lang = meta.lang; applyLang(); }
+  if (meta.outName && $("outName")) $("outName").value = meta.outName;
+  if (meta.tab && meta.tab !== S.tab) S.tab = meta.tab;
+  S.kind = meta.kind || "all";
+  S.tpAll = !!meta.tpAll;
+  S.satFilter = (meta.satFilter === undefined || meta.satFilter === null) ? null : +meta.satFilter;
+  S.q = meta.q || "";
+  $("q").value = S.q;
+  if (meta.ops && meta.ops.length) {
+    var res = CORE.replay(S.base.buf, meta.ops);
+    if (res.ok) { S.ops = meta.ops; S.savedOps = meta.savedOps || 0; adopt(res); }
+  } else {
+    S.savedOps = meta.savedOps || 0;
+  }
+  if (meta.sel && meta.sel.length) {
+    S.sel = { set: {} };
+    meta.sel.forEach(function (k) { S.sel.set[k] = 1; });
+  }
+  renderTabs(); renderFilters(); renderList(); applySelMode();
+  stashSig = sigOf(sessionMeta());
+  var y = meta.scroll || 0;
+  setTimeout(function () { window.scrollTo(0, y); }, 80);
+  toast(t("restored", { n: S.ops.length }));
+};
+
+/* the file this session came from cannot be read now */
+window.__ceSourceGone = function (name) {
+  S.srcGone = name || S.fileName || "";
+  renderStatus();
+};
+
+/* the app confirms a copy was written */
+window.__ceOnSaved = function () {
+  S.savedOps = S.ops.length;
+  stashSoon();
+};
 
 /* ---------------- undo bar ---------------- */
 function showUndo(index, text) {
@@ -2167,10 +2420,12 @@ function openBytes(bytes, name) {
   S.base = res.ok ? res.db : null;
   S.db = S.base;
   S.ops = [];
+  S.savedOps = 0;
+  S.srcGone = null;
   S.touched = { svcs: {}, tps: {} };
   S.lastWarnings = [];
   S.edit = null;
-  S.q = ""; S.kind = "all"; S.tpAll = false; S.tab = "channels";
+  S.q = ""; S.kind = "all"; S.tpAll = false; S.tab = "channels"; S.satFilter = null;
   $("q").value = "";
   $("saveMsg").innerHTML = "";
   $("outName").value = deriveOutName(name);
@@ -2190,6 +2445,8 @@ function openBytes(bytes, name) {
   $("bar").hidden = false;
   renderAll();
   toast(t("toastLoaded"));
+  setTimeout(stashBase, 60);   /* copy the file aside, after the list is on screen */
+  stashSoon();
 }
 
 function deriveOutName(name) {
@@ -2228,6 +2485,10 @@ function renderFileInfo() {
 
 function renderStatus() {
   var box = $("statusBox"), h = "";
+  if (S.srcGone) {
+    h += '<div class="status warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4.5 21 19.5H3z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg><div><b>' +
+      esc(t("srcGoneTitle")) + "</b><ul><li>" + esc(t("srcGoneBody", { name: S.srcGone })) + "</li></ul></div></div>";
+  }
   if (S.baseErrors && S.baseErrors.length) {
     h += '<div class="status err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><path d="M12 16.5h.01"/></svg><div><b>' +
       esc(t("statusErr")) + "</b><ul>";
@@ -2263,6 +2524,10 @@ function renderTabs() {
 function renderFilters() {
   var box = $("filters"), h = "";
   if (S.tab === "channels") {
+    if (S.satFilter !== null && S.sats[S.satFilter]) {
+      h += '<button type="button" class="fchip on" data-satclear="1" title="' + esc(t("satAll")) + '">' +
+        esc(t("satChip", { name: S.sats[S.satFilter].name || "" })) + " ✕</button>";
+    }
     h += fchip("all", t("fAll"), S.kind === "all");
     h += fchip("tv", t("fTv"), S.kind === "tv");
     h += fchip("radio", t("fRadio"), S.kind === "radio");
@@ -2288,28 +2553,40 @@ function norm(s) {
 
 /* ---------------- list ---------------- */
 function renderList() {
-  if (!S.db) { $("list").innerHTML = ""; $("listNote").textContent = ""; renderSelBar(); updateSticky(); return; }
+  if (!S.db) { $("list").innerHTML = ""; $("listNote").textContent = ""; renderSelBar(); return; }
   if (S.tab === "channels") renderChannels();
   else if (S.tab === "transponders") renderTps();
   else renderSats();
   bindEditor();
   renderSelBar();
-  updateSticky();
 }
 
 /* The select/arabize pair rides under the header once it scrolls past, so it is
    always one tap away. The selection card lives at the bottom edge, so the two
    never cover the same part of the list. */
+var stickyIO = null;
 function updateSticky() {
   var tb = document.querySelector(".topbar");
   var top = tb ? tb.offsetHeight : 64;
   document.documentElement.style.setProperty("--topH", top + "px");
   var bar = $("selBar");
-  if (!bar) return;
-  var stuck = !bar.hidden && bar.getBoundingClientRect().top <= top + 0.5;
-  bar.classList.toggle("stuck", stuck);
+  if (!bar || !window.IntersectionObserver) return;
+  var sentinel = document.getElementById("selSentinel");
+  if (!sentinel) {
+    sentinel = document.createElement("div");
+    sentinel.id = "selSentinel";
+    sentinel.setAttribute("aria-hidden", "true");
+    sentinel.style.cssText = "height:1px;margin:0;padding:0;pointer-events:none";
+    bar.parentNode.insertBefore(sentinel, bar);
+  }
+  if (stickyIO) stickyIO.disconnect();
+  stickyIO = new IntersectionObserver(function (entries) {
+    var en = entries[entries.length - 1];
+    if (!en) return;
+    bar.classList.toggle("stuck", !en.isIntersecting && !bar.hidden);
+  }, { rootMargin: "-" + Math.round(top) + "px 0px 0px 0px", threshold: 0 });
+  stickyIO.observe(sentinel);
 }
-window.addEventListener("scroll", updateSticky, { passive: true });
 window.addEventListener("resize", updateSticky);
 
 
@@ -2928,13 +3205,32 @@ function selVisible() {
     s = S.svcs[i];
     if (S.kind === "tv" && s.kind !== "TV") continue;
     if (S.kind === "radio" && s.kind !== "RADIO") continue;
+    if (S.satFilter !== null && S.satOf[s.tp] !== S.satFilter) continue;
     if (q && !matchSvc(s, q)) continue;
     out.push(s.i);
   }
   return out;
 }
-function startSel() { S.sel = { set: {} }; S.edit = null; renderList(); }
-function endSel() { S.sel = null; renderList(); }
+/* Entering and leaving selection mode used to rebuild every row (1.4 MB of HTML
+   for 873 channels, ~200 ms). The rows already carry both controls, so this is
+   a class on the list plus the serial-chip pass. */
+function applySelMode() {
+  var list = $("list");
+  if (list) list.classList.toggle("selmode", !!S.sel);
+  if (S.sel) fitSerNums();
+  renderSelBar();
+  renderFab(S.sel ? selCount() : 0);
+}
+function startSel() {
+  var hadEditor = !!S.edit;
+  S.sel = { set: {} }; S.edit = null;
+  if (hadEditor) { renderList(); return; }   /* an open editor has to close properly */
+  applySelMode();
+}
+function endSel() {
+  S.sel = null;
+  applySelMode();
+}
 function renderSelBar() {
   var box = $("selBar");
   if (!box) return;
@@ -2959,6 +3255,8 @@ function renderFab(n) {
   if (!S.sel || S.tab !== "channels" || !S.db) {
     if (w) w.hidden = true;
     if (list) list.style.paddingBottom = "";
+    var ub0 = $("undoBar");
+    if (ub0) ub0.style.bottom = "";      /* back to its own edge above the save bar */
     return;
   }
   if (!w) {
@@ -2986,29 +3284,58 @@ function renderFab(n) {
   if (mv) mv.disabled = off;
   var bar = $("bar");
   var barTop = (bar && !bar.hidden) ? bar.getBoundingClientRect().top : window.innerHeight;
-  w.style.bottom = Math.max(8, window.innerHeight - barTop + 10) + "px";
+  var fabBottom = Math.max(8, window.innerHeight - barTop + 10);
+  w.style.bottom = fabBottom + "px";
+  /* the undo bar sits above the selection card instead of behind it: one edge,
+     two bars, no overlap */
+  var ub = $("undoBar");
+  if (ub) ub.style.bottom = (fabBottom + w.offsetHeight + 8) + "px";
   if (list) list.style.paddingBottom = (window.innerHeight - w.getBoundingClientRect().top + 18) + "px";
 }
 
 /* The serial number sits in the gap beside the checkbox, but it yields to the
    channel name: on a row where it would push the name onto another line, the
    number is dropped for that row. */
+/* The serial chip steps aside on any row where it would push the name onto an
+   extra line. Measure in two batches - hide them all, read every height, show
+   them all, read again - so the browser lays out twice instead of twice per row.
+   The old per-row version cost ~740 ms on an 873-channel list. */
 function fitSerNums() {
   if (!S.sel) return;
-  var rows = document.querySelectorAll('#list .row[data-row^="svc:"]'), r, row, num, nameEl, h1, h0;
+  var rows = document.querySelectorAll('#list .row[data-row^="svc:"]'), r;
+  var nums = [], names = [], h1 = [], h0 = [];
   for (r = 0; r < rows.length; r++) {
-    row = rows[r];
-    num = row.querySelector(".sernum");
-    if (!num) continue;
-    nameEl = row.querySelector(".rname");
-    if (!nameEl) continue;
-    num.style.display = "none";
-    h1 = nameEl.getBoundingClientRect().height;
-    num.style.display = "";
-    h0 = nameEl.getBoundingClientRect().height;
-    if (h0 > h1 + 1) num.parentNode.removeChild(num);
+    nums.push(rows[r].querySelector(".sernum"));
+    names.push(rows[r].querySelector(".rname"));
+  }
+  for (r = 0; r < nums.length; r++) if (nums[r]) nums[r].style.display = "none";
+  for (r = 0; r < names.length; r++) h1[r] = names[r] ? names[r].getBoundingClientRect().height : 0;
+  for (r = 0; r < nums.length; r++) if (nums[r]) nums[r].style.display = "";
+  for (r = 0; r < names.length; r++) h0[r] = names[r] ? names[r].getBoundingClientRect().height : 0;
+  for (r = 0; r < nums.length; r++) {
+    if (!nums[r]) continue;
+    if (h0[r] > h1[r] + 1) nums[r].classList.add("hide");
+    else nums[r].classList.remove("hide");
   }
 }
+/* A finished hold on a row: selection mode on, that row ticked. A row that is
+   already ticked stays ticked - the hold never toggles anything off. */
+function holdSelect(i) {
+  if (!S.db) return;
+  if (!S.sel) {
+    S.sel = { set: {} };
+    S.edit = null;
+    applySelMode();
+  }
+  if (!S.sel.set[i]) {
+    S.sel.set[i] = 1;
+    syncTicks();
+    renderSelBar();
+    renderFab(selCount());
+    toast(t("selCount", { n: selCount() }));
+  }
+}
+
 function toggleTick(i) {
   if (!S.sel) return;
   if (S.sel.set[i]) delete S.sel.set[i]; else S.sel.set[i] = 1;
@@ -3024,15 +3351,31 @@ function toggleTick(i) {
 function selAllVisible() {
   if (!S.sel) return;
   selVisible().forEach(function (i) { S.sel.set[i] = 1; });
-  renderList();
+  syncTicks();
+  renderSelBar();
+  renderFab(selCount());
+}
+
+/* paint the tick state from S.sel without touching the list HTML */
+function syncTicks() {
+  var rows = document.querySelectorAll('#list .row[data-row^="svc:"]'), r, row, b, on;
+  for (r = 0; r < rows.length; r++) {
+    row = rows[r];
+    on = !!(S.sel && S.sel.set[+row.getAttribute("data-i")]);
+    row.classList.toggle("ticked", on);
+    b = row.querySelector(".tick");
+    if (b) { b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); b.innerHTML = on ? ICON.check : ""; }
+  }
 }
 
 function renderChannels() {
   var q = norm(S.q), i, s, groups = {}, order = [], shown = 0;
+  $("list").classList.toggle("selmode", !!S.sel);
   for (i = 0; i < S.svcs.length; i++) {
     s = S.svcs[i];
     if (S.kind === "tv" && s.kind !== "TV") continue;
     if (S.kind === "radio" && s.kind !== "RADIO") continue;
+    if (S.satFilter !== null && S.satOf[s.tp] !== S.satFilter) continue;
     if (q && !matchSvc(s, q)) continue;
     var key = S.satOf[s.tp] === undefined ? -1 : S.satOf[s.tp];
     if (!groups[key]) { groups[key] = []; order.push(key); }
@@ -3079,13 +3422,9 @@ function svcRow(s) {
   if (editing) {
     h += '<div class="body">' + nameEditor(s) + "</div>";
   } else {
-    if (S.sel) {
-      var tickOn = !!S.sel.set[s.i];
-      h += '<button type="button" class="tick' + (tickOn ? " on" : "") + '" data-act="tick" data-i="' + s.i + '" aria-pressed="' + (tickOn ? "true" : "false") + '">' + (tickOn ? ICON.check : "") + "</button>";
-      h += '<span class="sernum" aria-hidden="true">' + (s.i + 1) + "</span>";
-    } else {
-      h += '<span class="sernum" aria-hidden="true">' + (s.i + 1) + "</span>";
-    }
+    var tickOn = !!(S.sel && S.sel.set[s.i]);
+    h += '<button type="button" class="tick' + (tickOn ? " on" : "") + '" data-act="tick" data-i="' + s.i + '" aria-pressed="' + (tickOn ? "true" : "false") + '">' + (tickOn ? ICON.check : "") + "</button>";
+    h += '<span class="sernum" aria-hidden="true">' + (s.i + 1) + "</span>";
     h += '<div class="body"><div class="rname" dir="auto">' + esc(s.name) + '</div><div class="meta">';
     h += '<span class="pill ' + (s.kind === "TV" ? "tv" : "radio") + '">' + esc(s.kind === "TV" ? t("fTv") : t("fRadio")) + "</span>";
     if (tp) {
@@ -3097,19 +3436,26 @@ function svcRow(s) {
     }
     if (edited) h += '<span class="pill chg">' + esc(t("edited")) + "</span>";
     h += "</div></div>";
-    if (!S.sel) {
-      h += '<div class="acts">';
-      h += '<button type="button" class="dragSq" data-act="drag" data-i="' + s.i + '" aria-label="' + esc(t("dragHandle")) + '" title="' + esc(t("dragHint")) + '">' + ICON.chevU + '<span class="dv"></span>' + ICON.chevD + "</button>";
-      h += '<button type="button" class="iconBtn edit" data-act="edit-svc" data-i="' + s.i + '" aria-label="' + esc(t("actEdit")) + '" title="' + esc(t("actEdit")) + '">' + ICON.edit + "</button>";
-      h += '<button type="button" class="iconBtn del" data-act="del-svc" data-i="' + s.i + '" aria-label="' + esc(t("actDelete")) + '" title="' + esc(t("actDelete")) + '">' + ICON.del + "</button>";
-      h += "</div>";
-    }
+    h += '<div class="acts">';
+    h += '<button type="button" class="dragSq" data-act="drag" data-i="' + s.i + '" aria-label="' + esc(t("dragHandle")) + '" title="' + esc(t("dragHint")) + '">' + ICON.chevU + '<span class="dv"></span>' + ICON.chevD + "</button>";
+    h += '<button type="button" class="iconBtn edit" data-act="edit-svc" data-i="' + s.i + '" aria-label="' + esc(t("actEdit")) + '" title="' + esc(t("actEdit")) + '">' + ICON.edit + "</button>";
+    h += '<button type="button" class="iconBtn del" data-act="del-svc" data-i="' + s.i + '" aria-label="' + esc(t("actDelete")) + '" title="' + esc(t("actDelete")) + '">' + ICON.del + "</button>";
+    h += "</div>";
   }
   return h + "</div>";
 }
 
 function nameWidth(i) {
   return S.db.buf[S.db.svcOff(i) + 2] < 0x20 ? 25 : 26;
+}
+function satNameWidth(k) {
+  return S.db.buf[S.db.satOff(k) + 4] < 0x20 ? 19 : 20;
+}
+/* the field the name editor is writing into: a channel name or a satellite name */
+function editNameWidth() {
+  if (!S.edit) return 26;
+  if (S.edit.type === "sat") return satNameWidth(S.edit.i);
+  return nameWidth(S.edit.i);
 }
 
 function nameEditor(s) {
@@ -3202,23 +3548,70 @@ function tpEditor(tp) {
   return h;
 }
 
+function satEditor(k) {
+  var sat = S.sats[k];
+  var h = '<div class="editor">';
+  h += '<div class="edHead"><span dir="auto">' + esc(sat.name || "—") + '</span><span class="num">#' + k + "</span></div>";
+  h += '<label class="field"><span>' + esc(t("satNameLabel")) + "</span>";
+  h += '<input id="ed-name" type="text" dir="auto" autocomplete="off" spellcheck="false" value="' + esc(sat.name || "") + '"></label>';
+  h += '<div class="editFoot"><span class="counter" id="ed-count"></span><span class="spacer"></span>';
+  h += '<button type="button" class="btn small" id="ed-save" data-act="save-sat">' + esc(t("save")) + "</button>";
+  h += '<button type="button" class="btn ghost small" data-act="cancel">' + esc(t("cancel")) + "</button>";
+  h += '</div><div class="errLine" id="ed-msg" hidden></div></div>';
+  return h;
+}
+
+/* A satellite row: tap it to see that satellite's channels, tap the pencil to rename it.
+   Only the name is editable; the position belongs to the file and is left alone. */
+function satRow(k) {
+  var sat = S.sats[k], tpCount = 0, chCount = 0, j;
+  for (j = 0; j < S.tps.length; j++) if (S.tps[j].sat === k) tpCount++;
+  for (j = 0; j < S.svcs.length; j++) if (S.satOf[S.svcs[j].tp] === k) chCount++;
+  var editing = S.edit && S.edit.type === "sat" && S.edit.i === k;
+  var h = '<div class="row satRow" data-row="sat:' + k + '" data-i="' + k + '">';
+  if (editing) {
+    h += '<div class="body">' + satEditor(k) + "</div>";
+  } else {
+    h += '<div class="body"><div class="rname satHead"><span class="satName" dir="auto">' + esc(sat.name || "—") + "</span>" +
+      '<button type="button" class="iconBtn edit satEdit" data-act="edit-sat" data-i="' + k + '" aria-label="' + esc(t("actEdit")) + '" title="' + esc(t("actEdit")) + '">' + ICON.edit + "</button></div>";
+    h += '<div class="meta"><span>#' + k + '</span><span class="dot">·</span><span class="num">' + sat.pos + "</span>";
+    h += '<span class="dot">·</span><span>' + esc(t("tpCount", { n: tpCount })) + "</span>";
+    h += '<span class="dot">·</span><span>' + esc(t("chCount", { n: chCount })) + "</span></div></div>";
+  }
+  return h + "</div>";
+}
+
 function renderSats() {
   var q = norm(S.q), i, h = "", shown = 0;
   for (i = 0; i < S.sats.length; i++) {
     var sat = S.sats[i];
     if (q && norm(sat.name).indexOf(q) < 0 && String(i).indexOf(q) < 0) continue;
-    var tpCount = 0, chCount = 0, k;
-    for (k = 0; k < S.tps.length; k++) if (S.tps[k].sat === i) tpCount++;
-    for (k = 0; k < S.svcs.length; k++) if (S.satOf[S.svcs[k].tp] === i) chCount++;
-    h += '<div class="row"><div class="body"><div class="rname" dir="auto">' + esc(sat.name || "—") + "</div>";
-    h += '<div class="meta"><span>#' + i + '</span><span class="dot">·</span><span class="num">' + sat.pos + "</span>";
-    h += '<span class="dot">·</span><span>' + esc(t("tpCount", { n: tpCount })) + "</span>";
-    h += '<span class="dot">·</span><span>' + esc(t("chCount", { n: chCount })) + "</span></div></div></div>";
+    h += satRow(i);
     shown++;
   }
   if (!shown) h = '<div class="emptyChanges">' + esc(t("noResults")) + "</div>";
   $("list").innerHTML = h;
   $("listNote").textContent = t("satNote");
+}
+
+/* Show only one satellite's channels, with the filter chip as the way back. */
+function showSatChannels(k) {
+  if (!S.db || !S.sats[k]) return;
+  S.satFilter = k;
+  S.tab = "channels";
+  S.sel = null;
+  S.edit = null;
+  S.q = ""; $("q").value = "";
+  S.kind = "all";
+  renderTabs(); renderFilters(); renderList();
+  stashSoon();
+  /* land on the filter row, so the chip that clears it is in sight */
+  var l = $("filters") || $("list");
+  if (l) {
+    var y = l.getBoundingClientRect().top + window.pageYOffset - 112;
+    try { window.scrollTo({ top: Math.max(0, y), behavior: "smooth" }); } catch (e) { window.scrollTo(0, Math.max(0, y)); }
+  }
+  toast(t("satShown", { name: S.sats[k].name || "" }));
 }
 
 /* ---------------- inline editors ---------------- */
@@ -3227,7 +3620,7 @@ function bindEditor() {
   if (nameInp) {
     nameInp.addEventListener("input", validateNameUI);
     nameInp.addEventListener("keydown", function (ev) {
-      if (ev.key === "Enter") { ev.preventDefault(); commitSvc(); }
+      if (ev.key === "Enter") { ev.preventDefault(); commitName(); }
       if (ev.key === "Escape") { S.edit = null; renderList(); }
     });
     validateNameUI();
@@ -3253,7 +3646,7 @@ function bindEditor() {
 function validateNameUI() {
   var inp = $("ed-name"), cnt = $("ed-count"), m = $("ed-msg"), btn = $("ed-save");
   if (!inp || !S.edit) return true;
-  var w = nameWidth(S.edit.i), val = inp.value;
+  var w = editNameWidth(), val = inp.value;
   var e = CORE.encode(val);
   var used = e.ok ? e.bytes.length : Array.from(val).length;
   cnt.textContent = t("bytesOf", { n: used, max: w });
@@ -3301,6 +3694,25 @@ function commitSvc() {
   var r = runOp({ type: "rename", i: i, name: val, desc: t("opRename", { name: orig, to: val }) });
   if (!r.ok) { showSaveMsg("err", t("saveBlocked"), r.errors); renderList(); return; }
   afterEdit();
+}
+
+function commitSat() {
+  if (!S.edit || S.edit.type !== "sat") return;
+  if (!validateNameUI()) return;
+  var i = S.edit.i, val = $("ed-name").value;
+  var orig = S.sats[i] ? S.sats[i].name : "";
+  S.edit = null;
+  if (val === orig) { renderList(); return; }
+  var r = runOp({ type: "renameSat", i: i, name: val, desc: t("opRenameSat", { from: orig, to: val }) });
+  if (!r.ok) { showSaveMsg("err", t("saveBlocked"), r.errors); renderList(); return; }
+  afterEdit();
+}
+
+/* Enter in the name field saves whichever name is being edited */
+function commitName() {
+  if (!S.edit) return;
+  if (S.edit.type === "sat") commitSat();
+  else commitSvc();
 }
 
 function commitTp() {
@@ -3588,13 +4000,52 @@ function doDelTp() {
 
 /* ---------------- bulk actions on the ticked channels --------------
    One operation each, so one undo step puts the whole change back. */
+/* The names behind a bulk confirm: exactly the rows the operation will touch. */
+function chCountText(n) {
+  if (S.lang === "en") return n === 1 ? "1 channel" : n + " channels";
+  if (n === 1) return "قناة واحدة";
+  if (n === 2) return "قناتان";
+  if (n <= 10) return n + " قنوات";
+  return n + " قناة";
+}
+
+function bulkNameRows(list) {
+  var h = "", k, s, tp, meta;
+  for (k = 0; k < list.length; k++) {
+    s = S.svcs[list[k]];
+    if (!s) continue;
+    tp = S.db.tp(s.tp);
+    meta = tp ? tpLabel(tp) : "";
+    h += '<div class="nameRow"><span class="nnum">' + (list[k] + 1) + "</span>" +
+         '<span class="nname" dir="auto">' + esc(s.name) + "</span>" +
+         (meta ? '<span class="nmeta" dir="auto">' + esc(meta) + "</span>" : "") + "</div>";
+  }
+  return h;
+}
+
+function bulkNamesBox(list) {
+  return '<div class="nameBox" id="bulkNames" hidden><div class="nameList">' + bulkNameRows(list) + "</div></div>";
+}
+
+function toggleBulkNames() {
+  var box = $("bulkNames"), b = $("bulkNamesBtn");
+  if (!box) return;
+  box.hidden = !box.hidden;
+  if (b) b.textContent = box.hidden ? t("showNames") : t("hideNames");
+  if (b) b.setAttribute("aria-expanded", String(!box.hidden));
+  if (!box.hidden) box.scrollTop = 0;
+}
+
 function dlgBulkDelete() {
-  var n = selCount();
+  var list = selList(), n = list.length;
   if (!n) return;
   openModal(t("bulkDelTitle"),
-    "<p>" + esc(t("bulkDelBody", { n: n })) + "</p>",
+    '<div class="countBox del"><b>' + esc(chCountText(n)) + "</b><span>" + esc(t("delCountSub")) + "</span></div>" +
+    '<div class="tiny">' + esc(t("bulkDelNote")) + "</div>" +
+    '<button type="button" class="btn ghost block mt-s" id="bulkNamesBtn" data-mact="bulk-names" aria-expanded="false">' + esc(t("showNames")) + "</button>" +
+    bulkNamesBox(list),
     '<button type="button" class="btn ghost" data-mact="close">' + esc(t("cancel")) + "</button>" +
-    '<button type="button" class="btn danger" data-mact="bulk-del">' + esc(t("delYes")) + "</button>");
+    '<button type="button" class="btn danger" data-mact="bulk-del">' + esc(t("delYesN")) + "</button>");
 }
 
 function doBulkDelete() {
@@ -3613,13 +4064,16 @@ function dlgBulkMove() {
   var room = S.svcs.length - n, before = 0, k;
   for (k = 0; k < list[0]; k++) if (!S.sel.set[k]) before++;
   openModal(t("bulkMoveTitle"),
-    "<p>" + esc(t("bulkMoveBody", { n: n })) + "</p>" +
+    '<div class="countBox mov"><b>' + esc(chCountText(n)) + "</b><span>" + esc(t("moveCountSub")) + "</span></div>" +
+    '<div class="tiny">' + esc(t("bulkMoveBody", { n: n })) + "</div>" +
     '<label class="field mt-s"><span>' + esc(t("bulkMoveTo", { max: room + 1 })) + "</span>" +
     '<input id="dlg-pos" class="num-input" type="text" inputmode="numeric" autocomplete="off" value="' + (before + 1) + '"></label>' +
     '<div class="tiny mt-s">' + esc(t("bulkMoveHint")) + "</div>" +
+    '<button type="button" class="btn ghost block mt-s" id="bulkNamesBtn" data-mact="bulk-names" aria-expanded="false">' + esc(t("showNames")) + "</button>" +
+    bulkNamesBox(list) +
     '<div class="errLine" id="dlg-msg" hidden></div>',
     '<button type="button" class="btn ghost" data-mact="close">' + esc(t("cancel")) + "</button>" +
-    '<button type="button" class="btn" data-mact="bulk-move">' + esc(t("selMove")) + "</button>");
+    '<button type="button" class="btn" data-mact="bulk-move">' + esc(t("moveYesN")) + "</button>");
 }
 
 function doBulkMove() {
@@ -3755,6 +4209,7 @@ function dragEnd() {
   for (i = 0; i < els.length; i++) els[i].classList.remove("dragging");
   var i = d.i, target = d.target;
   S.drag = null;
+  swallowClickUntil = Date.now() + 500;
   if (target !== i) moveSvc(i, target);
 }
 
@@ -3939,9 +4394,27 @@ function piSignOut() {
 }
 
 /* ---------------- events ---------------- */
+/* One deliberate hold before anything moves. A tap never reorders a channel,
+   and a hold on a row means "select this one" unless the finger moves, in which
+   case it becomes a drag. */
+var HOLD_MS = 1000;
+/* A completed hold or a drag leaves the finger where a click will land, and the
+   row under it may have just changed (the tick appears). Swallow that one click
+   so a hold can never toggle off the tick it just set. */
+var swallowClickUntil = 0;
+function holdArm(el) {
+  el.classList.add("holding");
+  var t = setTimeout(function () {
+    el.classList.remove("holding");
+    el.classList.add("armed");
+    if (S.press) S.press.armed = true;
+  }, HOLD_MS);
+  return t;
+}
 function cancelPress() {
   if (!S.press) return;
   clearTimeout(S.press.t);
+  if (S.press.el) { S.press.el.classList.remove("holding"); S.press.el.classList.remove("armed"); }
   S.press = null;
 }
 
@@ -3996,6 +4469,7 @@ function bindGlobal() {
   $("filters").addEventListener("click", function (e) {
     var b = e.target.closest(".fchip");
     if (!b) return;
+    if (b.hasAttribute("data-satclear")) { S.satFilter = null; renderFilters(); renderList(); stashSoon(); return; }
     if (b.hasAttribute("data-kind")) S.kind = b.getAttribute("data-kind");
     if (b.hasAttribute("data-tpall")) S.tpAll = b.getAttribute("data-tpall") === "1";
     renderFilters(); renderList();
@@ -4049,6 +4523,7 @@ function bindGlobal() {
     else if (act === "bulk-del") doBulkDelete();
     else if (act === "bulk-move") doBulkMove();
     else if (act === "arabize-all") doArabizeAll();
+    else if (act === "bulk-names") toggleBulkNames();
   });
   $("modalBody").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-pick]");
@@ -4058,6 +4533,8 @@ function bindGlobal() {
   $("modalBody").addEventListener("input", function (e) {
     if (e.target.id === "dlg-search") renderPicker(e.target.value);
   });
+  updateSticky();          /* header offset + the sentinel that watches it */
+  watchSession();
   $("undoBtn").addEventListener("click", undoLast);
   $("undoClose").addEventListener("click", hideUndo);
 
@@ -4111,7 +4588,7 @@ function bindGlobal() {
     if (id === "selStart") startSel();
     else if (id === "selArabize") arabizeClick();
     else if (id === "selAll") selAllVisible();
-    else if (id === "selNone") { if (S.sel) { S.sel.set = {}; renderList(); } }
+    else if (id === "selNone") { if (S.sel) { S.sel.set = {}; syncTicks(); renderSelBar(); renderFab(0); } }
     else if (id === "selDone") endSel();
     else if (id === "selDel") dlgBulkDelete();
     else if (id === "selMove") dlgBulkMove();
@@ -4120,10 +4597,18 @@ function bindGlobal() {
   /* list: row actions */
   var list = $("list");
   list.addEventListener("click", function (e) {
+    if (Date.now() < swallowClickUntil) { swallowClickUntil = 0; return; }
     if (S.sel) {
       var srow = e.target.closest ? e.target.closest('.row[data-row^="svc:"]') : null;
       if (srow) toggleTick(+srow.getAttribute("data-i"));
       return;
+    }
+    if (S.tab === "satellites" && !(S.edit && S.edit.type === "sat")) {
+      var satrow = e.target.closest ? e.target.closest('.row[data-row^="sat:"]') : null;
+      if (satrow && !(e.target.closest && e.target.closest("button"))) {
+        showSatChannels(+satrow.getAttribute("data-i"));
+        return;
+      }
     }
     var b = e.target.closest("button[data-act]");
     if (!b) return;
@@ -4131,6 +4616,8 @@ function bindGlobal() {
     var i = parseInt(b.getAttribute("data-i"), 10);
     if (act === "edit-svc") openEditor("svc", i);
     else if (act === "edit-tp") openEditor("tp", i);
+    else if (act === "edit-sat") openEditor("sat", i);
+    else if (act === "save-sat") commitSat();
     else if (act === "save-svc") commitSvc();
     else if (act === "save-tp") commitTp();
     else if (act === "cancel") { S.edit = null; renderList(); }
@@ -4147,20 +4634,42 @@ function bindGlobal() {
     if (!row) return;
     if (e.target.closest(".editor")) return;
     var i = parseInt(row.getAttribute("data-i"), 10);
-    if (e.target.closest('[data-act="drag"]')) {
+    var grip = e.target.closest('[data-act="drag"]');
+    if (grip) {
       e.preventDefault();
-      startDrag(i, e.clientX, e.clientY);
+      cancelPress();
+      S.press = { i: i, x: e.clientX, y: e.clientY, kind: "drag", el: grip, armed: false, row: row };
+      S.press.t = holdArm(grip);
       return;
     }
     if (e.target.closest("button")) return;
-    var x = e.clientX, y = e.clientY;
-    S.press = { i: i, x: x, y: y, t: setTimeout(function () { S.press = null; startDrag(i, x, y); }, 350) };
+    cancelPress();
+    S.press = { i: i, x: e.clientX, y: e.clientY, kind: "row", el: row, armed: false, row: row };
+    S.press.t = holdArm(row);
   });
   document.addEventListener("pointermove", function (e) {
-    if (!S.press) return;
-    if (Math.abs(e.clientX - S.press.x) > 8 || Math.abs(e.clientY - S.press.y) > 8) cancelPress();
+    var p = S.press;
+    if (!p) return;
+    var dx = Math.abs(e.clientX - p.x), dy = Math.abs(e.clientY - p.y);
+    if (!p.armed) {
+      if (dx > 8 || dy > 8) cancelPress();   /* that is a scroll, not a hold */
+      return;
+    }
+    if (dx > 8 || dy > 8) {                  /* the hold turned into a drag */
+      var i = p.i, x = e.clientX, y = e.clientY;
+      cancelPress();
+      startDrag(i, x, y);
+    }
   });
-  document.addEventListener("pointerup", cancelPress);
+  document.addEventListener("pointerup", function () {
+    var p = S.press;
+    if (!p) return;
+    var armed = p.armed, kind = p.kind, i = p.i;
+    cancelPress();
+    if (!armed) return;
+    swallowClickUntil = Date.now() + 500;
+    if (kind === "row") holdSelect(i);
+  });
   document.addEventListener("pointercancel", cancelPress);
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
@@ -4288,6 +4797,5 @@ function bindGlobal() {
   }
 })();
 </script>
-<script src=vc.js defer></script>
 </body>
 </html>
