@@ -545,6 +545,21 @@ body{font-size:18px}
 .paycard .p2 b{color:#0e1519;direction:ltr;unicode-bidi:isolate;letter-spacing:.4px}
 .paycard .prow{display:flex;gap:8px;flex-wrap:wrap}
 .paycard .prow .btn{flex:1 1 130px;text-decoration:none;padding:9px 12px;font-size:13.5px}
+
+/* ---- activation code ---- */
+.unlock{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+.unlockLabel{display:block;font-weight:700;font-size:14.5px;margin:0 0 7px;color:#0a5f56}
+.unlockRow{display:flex;gap:8px;flex-wrap:wrap}
+.unlockRow input{flex:1 1 150px;min-width:0;font:inherit;font-size:18px;text-align:center;
+  letter-spacing:2px;direction:ltr;unicode-bidi:isolate;padding:10px 12px;
+  border:1px solid var(--line);border-radius:12px;background:#fbfdfd}
+.unlockRow input:focus{outline:none;border-color:var(--accent);background:#fff}
+.unlockRow .btn{flex:0 0 auto;min-width:92px;padding:10px 14px}
+.unlockNote{margin:8px 0 0;color:#46586a}
+#codeMsg{margin:8px 0 0;min-height:18px;color:#a8362a;font-weight:700}
+#codeMsg.ok{color:#0a5f56}
+#unlockBadge{margin:10px 0 0;color:#0a5f56;font-weight:700}
+#devRow{margin-top:10px}
 </style>
 </head>
 <body>
@@ -664,11 +679,38 @@ body{font-size:18px}
   <!-- ================= save ================= -->
   <section class="card" id="saveCard" hidden>
     <h2><span class="step" aria-hidden="true">3</span><span data-i18n="saveTitle">حفظ نسخة جديدة</span></h2>
-    <p class="hint" data-i18n="saveHint">الملف الأصلي مش بيتغير. الحفظ والتنزيل فى النسخة الكاملة بس — هنا تفتح ملفك وتعدّل وتشوف كل حاجة شغالة.</p>
+    <p class="hint" id="saveHintLine">الملف الأصلي مش بيتغير. الحفظ والتنزيل فى النسخة الكاملة بس — هنا تفتح ملفك وتعدّل وتشوف كل حاجة شغالة.</p>
     <div class="changes" id="changes"></div>
     <div id="saveMsg"></div>
-    <a class="btn block mt" id="saveBtn" href="https://yousifyacoub14.github.io/buy/" target="_blank" rel="noopener" data-i18n="saveBtn">افتح صفحة الدفع واحفظ ملفك</a>
-    <p class="tiny mt-s" data-i18n="saveNote">١٠٠ جنيه دفعة واحدة مدى الحياة · أورنج كاش أو إنستا باى.</p>
+
+    <div id="lockBox">
+      <a class="btn block mt" id="buyBtn" href="https://yousifyacoub14.github.io/buy/" target="_blank" rel="noopener">افتح صفحة الدفع واحفظ ملفك</a>
+      <div class="unlock">
+        <label class="unlockLabel" for="codeIn">عندك كود تفعيل؟</label>
+        <div class="unlockRow">
+          <input id="codeIn" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX">
+          <button class="btn" id="codeBtn" type="button">تفعيل</button>
+        </div>
+        <p id="codeMsg"></p>
+        <div id="devRow" hidden>
+          <label class="unlockLabel" for="devIn">كود الجهاز من التطبيق</label>
+          <div class="unlockRow">
+            <input id="devIn" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX">
+          </div>
+        </div>
+        <p class="tiny unlockNote">نفس الكود اللي بيفتح التطبيق. بيتفعّل على المتصفح ده مرة واحدة، وبعد كده الحفظ شغال على طول.</p>
+      </div>
+    </div>
+
+    <div id="saveBox" hidden>
+      <label class="field mt" style="max-width:100%">
+        <span data-i18n="fileName">اسم الملف الجديد</span>
+        <input id="outName" type="text" dir="ltr" autocomplete="off" spellcheck="false" value="db-new.bin">
+      </label>
+      <button class="btn block mt" id="saveBtn" type="button">حفظ وتنزيل الملف</button>
+      <p class="tiny" id="unlockBadge">مفعّل على المتصفح ده ✓</p>
+      <p class="tiny mt-s" data-i18n="saveNote">الملف الجديد نسخة من ملفك مع التعديلات فقط. جرّبه على الرسيفر، واحتفظ بالأصلي كما هو.</p>
+    </div>
   </section>
 
   <!-- ================= developer / contact ================= -->
@@ -4836,5 +4878,134 @@ function bindGlobal() {
 })();
 </script>
 <script src="vc.js" defer></script>
+
+<script>
+/* ---- activation code: unlock saving on this browser ---- */
+(function () {
+  var API = "https://channed-unlock.vercel.app/api/unlock_v2";
+  var LKEY = "channed.unlock.v1", BKEY = "channed.bid.v1";
+  var on = false;
+
+  function el(id) { return document.getElementById(id); }
+  function bid() {
+    var b = "";
+    try { b = localStorage.getItem(BKEY) || ""; } catch (e) {}
+    if (!b) {
+      var m = document.cookie.match(/(?:^|;\s*)ce_bid=([A-Za-z0-9_-]{16,})/);
+      if (m) b = m[1];
+    }
+    if (!b) {
+      var a = new Uint8Array(16);
+      (window.crypto || window.msCrypto).getRandomValues(a);
+      for (var i = 0; i < a.length; i++) b += ("0" + a[i].toString(16)).slice(-2);
+    }
+    try { localStorage.setItem(BKEY, b); } catch (e) {}
+    try { document.cookie = "ce_bid=" + b + ";max-age=31536000;path=/;samesite=lax"; } catch (e) {}
+    return b;
+  }
+  function norm(v) {
+    return String(v || "").toUpperCase().replace(/[^0-9A-Z]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
+  }
+  function paint(isOn) {
+    on = isOn;
+    var lock = el("lockBox"), box = el("saveBox");
+    if (lock) lock.hidden = isOn;
+    if (box) box.hidden = !isOn;
+    var bar = el("barBtn");
+    if (bar) bar.textContent = isOn ? "حفظ وتنزيل" : "الحفظ فى النسخة الكاملة";
+    var hint = el("saveHintLine");
+    if (hint) hint.textContent = isOn
+      ? "الملف الأصلي مش بيتغير. سمّي النسخة الجديدة واضغط حفظ."
+      : "الملف الأصلي مش بيتغير. الحفظ والتنزيل فى النسخة الكاملة بس — هنا تفتح ملفك وتعدّل وتشوف كل حاجة شغالة.";
+  }
+  function install(mod) {
+    if (!mod) return false;
+    try { window.eval(mod); } catch (e) { return false; }
+    return typeof window.__ceSave === "function";
+  }
+  function say(txt, good) {
+    var m = el("codeMsg");
+    if (!m) return;
+    m.textContent = txt || "";
+    m.className = good ? "ok" : "";
+  }
+  function load() {
+    var raw = null;
+    try { raw = localStorage.getItem(LKEY); } catch (e) {}
+    if (!raw) return;
+    try {
+      var o = JSON.parse(raw);
+      if (o && o.mod && install(o.mod)) paint(true);
+    } catch (e) {}
+  }
+  function unlock() {
+    var code = norm(el("codeIn") ? el("codeIn").value : "");
+    if (code.length !== 12) { say("الكود 12 حرف ورقم، زي XXXX-XXXX-XXXX"); return; }
+    var dev = norm(el("devIn") ? el("devIn").value : "");
+    var btn = el("codeBtn");
+    if (btn) { btn.disabled = true; btn.textContent = "بيتحقق…"; }
+    say("");
+    fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "unlock", code: code, bid: bid(), dev: dev || undefined })
+    }).then(function (r) { return r.json(); }).then(function (r) {
+      if (r && r.status === "ok" && install(r.mod)) {
+        try { localStorage.setItem(LKEY, JSON.stringify({ code: code, mod: r.mod, at: Date.now() })); } catch (e) {}
+        say("");
+        paint(true);
+        return;
+      }
+      if (r && r.status === "bound") {
+        say("الكود ده مستخدم على متصفح تاني. كلّمنا على واتساب 01287804677 ونفعّلهولك على المتصفح ده.");
+        return;
+      }
+      if (r && r.status === "unknown" && !dev) {
+        var row = el("devRow");
+        if (row) row.hidden = false;
+        say("اكتب كود الجهاز اللي ظاهر في التطبيق كمان، وبعدها دوس تفعيل.");
+        return;
+      }
+      say("الكود مش صح. راجع الحروف والأرقام، أو كلّمنا على واتساب 01287804677.");
+    }).catch(function () {
+      say("مش قادر أتأكد من الكود دلوقتي. جرّب تاني بعد لحظة، أو كلّمنا على واتساب 01287804677.");
+    }).then(function () {
+      if (btn) { btn.disabled = false; btn.textContent = "تفعيل"; }
+    });
+  }
+
+  var b = el("codeBtn");
+  if (b) b.addEventListener("click", unlock);
+  var ci = el("codeIn");
+  if (ci) {
+    ci.addEventListener("keydown", function (e) { if (e.key === "Enter") { unlock(); } });
+    ci.addEventListener("input", function () {
+      var atEnd = ci.selectionStart === ci.value.length;
+      var raw = norm(ci.value).slice(0, 12);
+      ci.value = raw.replace(/(.{4})(?=.)/g, "$1-");
+      if (atEnd) { try { ci.setSelectionRange(ci.value.length, ci.value.length); } catch (e) {} }
+    });
+  }
+  var di = el("devIn");
+  if (di) {
+    di.addEventListener("keydown", function (e) { if (e.key === "Enter") { unlock(); } });
+    di.addEventListener("input", function () {
+      var atEnd = di.selectionStart === di.value.length;
+      var raw = norm(di.value).slice(0, 8);
+      di.value = raw.replace(/(.{4})(?=.)/g, "$1-");
+      if (atEnd) { try { di.setSelectionRange(di.value.length, di.value.length); } catch (e) {} }
+    });
+  }
+  var sb = el("saveBtn");
+  if (sb) sb.addEventListener("click", function () { if (window.__ceSave) window.__ceSave(); });
+  var bar = el("barBtn");
+  if (bar) bar.addEventListener("click", function () {
+    if (on && window.__ceSave && el("saveCard") && !el("saveCard").hidden) { window.__ceSave(); }
+  });
+
+  load();
+})();
+</script>
+
 </body>
 </html>
