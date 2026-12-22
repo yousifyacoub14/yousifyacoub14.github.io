@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="description" content="تعديل ملفات قنوات الرسيفر db15S: تغيير اسم قناة أو تردد، وحفظ ملف جديد. يعمل بدون إنترنت.">
+<meta name="description" content="تعديل ملفات قنوات الرسيفر db15S من الموبايل: تغيير اسم قناة أو تردد، ترتيب، حذف وتعريب. التعديل مجانى على الصفحة، والحفظ فى النسخة الكاملة. يعمل بدون إنترنت.">
 <title>محرر ملفات القنوات</title>
 <style>
 :root{
@@ -79,6 +79,7 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 108px}
 /* ---------- buttons ---------- */
 .btn{
   appearance:none;border:1px solid transparent;border-radius:11px;background:var(--accent);color:#fff;
+  text-decoration:none;
   padding:11px 16px;font-weight:700;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;
   justify-content:center;gap:7px;transition:filter .12s,transform .06s;
 }
@@ -526,7 +527,6 @@ body{font-size:18px}
   .iconBtn{width:28px;height:28px}
 }
 
-
 /* ---------- developer / contact ---------- */
 .devcard .devrow{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .devlink{
@@ -538,80 +538,16 @@ body{font-size:18px}
 .devlink .lbl{color:var(--muted);font-size:12.5px}
 .devlink .val{direction:ltr;font-weight:700;color:var(--accent-ink);word-break:break-all}
 .devnote{color:var(--muted);font-size:12px;margin-top:10px;line-height:1.55}
-</style>
-<style id="trialStyle">
-/* ---- 1h trial wrapper ---- */
-#trialBar{
-  display:flex;align-items:center;gap:8px;
-  padding:9px 14px;font-size:13px;font-weight:700;color:#0a5f56;
-  background:#e2f3f0;border-bottom:1px solid #cbe7e2;
-}
-#trialBar.warn{background:#fdecea;border-bottom-color:#f3c9c2;color:#8a2b1f}
-#trialBar .tbDot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.65;flex:0 0 auto}
-#trialBar .tbNum{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;letter-spacing:.3px}
-#trialLock{
-  position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;
-  padding:18px;background:rgba(14,21,25,.55);backdrop-filter:blur(2px);
-}
-#trialLock.on{display:flex}
-#trialLock .tlCard{
-  background:#fff;border-radius:18px;padding:22px 18px;max-width:430px;width:100%;
-  box-shadow:0 18px 50px rgba(0,0,0,.25);max-height:92vh;overflow:auto;
-}
-#trialLock .tlIcon{
-  width:52px;height:52px;border-radius:15px;background:#e2f3f0;color:#0c7a6e;
-  display:flex;align-items:center;justify-content:center;margin-bottom:12px;
-}
-#trialLock .tlIcon svg{width:28px;height:28px}
-#trialLock h2{margin:0 0 8px;font-size:20px;font-weight:800;letter-spacing:0}
-#trialLock p{margin:0 0 6px;font-size:14px;line-height:1.7;color:#3c4d59}
-#trialLock .tlPrice{
-  display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
-  background:#e2f3f0;border:1px dashed #b9dcd6;border-radius:14px;padding:12px 14px;margin:12px 0 10px;
-}
-#trialLock .tlAmount{font-size:26px;font-weight:800;color:#0a5f56;letter-spacing:0}
-#trialLock .tlOnce{font-size:13px;color:#3c6f68;font-weight:700}
-#trialLock .tlPay{border:1px solid #e1e8ee;border-radius:14px;padding:6px 12px;margin:0 0 12px}
-#trialLock .tlRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #eef2f5}
-#trialLock .tlRow:last-child{border-bottom:0}
-#trialLock .tlRow .lbl{font-size:13.5px;color:#46586a;font-weight:700}
-#trialLock .tlRow .val{font-size:17px;font-weight:800;color:#0e1519;direction:ltr;unicode-bidi:isolate;letter-spacing:.4px}
-#trialLock .tlBtn{
-  display:block;width:100%;border:0;border-radius:14px;padding:13px 14px;margin:0 0 4px;
-  background:#0c7a6e;color:#fff;font:inherit;font-weight:800;cursor:pointer;text-align:center;
-  text-decoration:none;box-sizing:border-box;
-}
-#trialLock .tlBtn.live{background:#0c7a6e;color:#fff;cursor:pointer}
-#trialLock .tlBtn .b1{display:block;font-size:15.5px;line-height:1.35}
-#trialLock .tlBtn .b2{display:block;font-size:12.5px;line-height:1.4;margin-top:2px;opacity:.9}
-#trialLock .tlNote{margin:10px 0 0;font-size:12.5px;color:#5c6e7b}
-#trialLock .tlDl{display:flex;align-items:center;justify-content:center;width:100%;background:#fff;color:#0a5f56;border:1px solid #cfe3e0;text-decoration:none;font-weight:800;font-size:15.5px;border-radius:14px;padding:13px 16px;margin-top:10px}
-#trialLock .tlDl:active{background:#eef7f5}
-#trialLock .tlFoot{margin:16px 0 0;font-size:12px;color:#8a9aa5}
-#trialWarn{
-  position:fixed;inset-inline:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:190;display:none;
-  max-width:430px;margin:0 auto;
-}
-#trialWarn.on{display:block}
-#trialWarn .twCard{
-  background:#8a2b1f;color:#fff;border-radius:16px;padding:14px 16px;
-  box-shadow:0 14px 34px rgba(0,0,0,.28);
-}
-#trialWarn strong{display:block;font-size:15px;margin-bottom:4px}
-#trialWarn p{margin:0 0 10px;font-size:13px;line-height:1.6;color:#ffe9e5}
-#trialWarn button{
-  width:100%;border:0;border-radius:12px;padding:11px;background:#fff;color:#8a2b1f;
-  font:inherit;font-weight:800;cursor:pointer;
-}
+/* ---- how to buy: visible from the top ---- */
+.paycard{background:#f3faf8;border-color:#cfe3e0}
+.paycard .p1{margin:0 0 5px;font-size:14.5px;font-weight:800;color:#0a5f56;line-height:1.6}
+.paycard .p2{margin:0 0 11px;font-size:13px;color:#3c4d59;line-height:1.7}
+.paycard .p2 b{color:#0e1519;direction:ltr;unicode-bidi:isolate;letter-spacing:.4px}
+.paycard .prow{display:flex;gap:8px;flex-wrap:wrap}
+.paycard .prow .btn{flex:1 1 130px;text-decoration:none;padding:9px 12px;font-size:13.5px}
 </style>
 </head>
 <body>
-<div id="trialBar" role="status" aria-live="polite">
-  <span class="tbDot" aria-hidden="true"></span>
-  <span id="trialTxt">التجربة المجانية</span>
-  <span class="tbNum" id="trialNum">--:--:--</span>
-</div>
-
 <header class="topbar">
   <div class="brand">
     <span class="logo" aria-hidden="true">
@@ -622,7 +558,7 @@ body{font-size:18px}
     </span>
     <div class="titles">
       <h1 id="appTitle">محرر ملفات القنوات</h1>
-      <p id="appSub">db15S · تعديل وحفظ نسخة جديدة</p>
+      <p id="appSub">db15S · تعديل ملفات القنوات</p>
     </div>
   </div>
   <div class="langs" id="langs" role="group" aria-label="Language"></div>
@@ -630,24 +566,19 @@ body{font-size:18px}
 
 <main>
 
-  <!-- ================= account ================= -->
-  <section class="card" id="piCard">
-    <h2><span class="step" aria-hidden="true">1</span><span data-i18n="piTitle">حساب Pi</span></h2>
-    <p class="hint" data-i18n="piHint">الدخول اختياري. تعديل الملف وحفظه يعملان بدون حساب.</p>
-    <div class="piRow">
-      <div class="avatar" id="piAvatar" aria-hidden="true">π</div>
-      <div class="piWho">
-        <div class="piName" id="piName" data-i18n="piGuest">زائر</div>
-        <div class="piState" id="piState" data-i18n="piGuestState">لم تسجّل الدخول</div>
-      </div>
-      <button class="btn soft small" id="piBtn" data-i18n="piSignIn">دخول Pi</button>
+  <!-- ================= how to buy ================= -->
+  <section class="card paycard" id="payCard" dir="rtl">
+    <p class="p1">التعديل كله مجانى على الصفحة. الحفظ والتنزيل فى النسخة الكاملة.</p>
+    <p class="p2">١٠٠ جنيه دفعة واحدة مدى الحياة · أورنج كاش أو إنستا باى على <b>01287804677</b></p>
+    <div class="prow">
+      <a class="btn" href="https://yousifyacoub14.github.io/buy/" target="_blank" rel="noopener">طريقة الشراء</a>
+      <a class="btn ghost" href="https://wa.me/201287804677" target="_blank" rel="noopener">واتساب</a>
     </div>
-    <div class="note" id="piNote" data-i18n="piNote">الدخول يفتح من داخل Pi Browser. لن يُطلب منك الدخول لمجرد فتح ملف أو حفظه.</div>
   </section>
 
   <!-- ================= file ================= -->
   <section class="card" id="fileCard">
-    <h2><span class="step" aria-hidden="true">2</span><span data-i18n="fileTitle">ملف القنوات</span></h2>
+    <h2><span class="step" aria-hidden="true">1</span><span data-i18n="fileTitle">ملف القنوات</span></h2>
     <p class="hint" data-i18n="fileHint">اختر ملف db.bin من الفلاشة أو من ذاكرة الهاتف. الملف يُقرأ داخل المتصفح فقط ولا يُرسل إلى أي مكان.</p>
 
     <div class="drop" id="drop">
@@ -676,7 +607,7 @@ body{font-size:18px}
   <!-- ================= browse ================= -->
   <section class="card" id="browseCard" hidden>
     <div class="headRow">
-      <h2><span class="step" aria-hidden="true">3</span><span data-i18n="browseTitle">تصفح وعدّل</span></h2>
+      <h2><span class="step" aria-hidden="true">2</span><span data-i18n="browseTitle">تصفح وعدّل</span></h2>
       <div class="menuWrap">
         <button type="button" class="menuBtn" id="tpMenuBtn" aria-haspopup="true" aria-expanded="false" aria-label="خيارات الترددات">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>
@@ -732,16 +663,12 @@ body{font-size:18px}
 
   <!-- ================= save ================= -->
   <section class="card" id="saveCard" hidden>
-    <h2><span class="step" aria-hidden="true">4</span><span data-i18n="saveTitle">حفظ نسخة جديدة</span></h2>
-    <p class="hint" data-i18n="saveHint">الملف الأصلي لا يتغير أبداً. ستحصل على ملف جديد باسم تختاره، ويُفحص قبل التنزيل.</p>
+    <h2><span class="step" aria-hidden="true">3</span><span data-i18n="saveTitle">حفظ نسخة جديدة</span></h2>
+    <p class="hint" data-i18n="saveHint">الملف الأصلي مش بيتغير. الحفظ والتنزيل فى النسخة الكاملة بس — هنا تفتح ملفك وتعدّل وتشوف كل حاجة شغالة.</p>
     <div class="changes" id="changes"></div>
-    <label class="field mt" style="max-width:100%">
-      <span data-i18n="fileName">اسم الملف الجديد</span>
-      <input id="outName" type="text" dir="ltr" autocomplete="off" spellcheck="false" value="db-new.bin">
-    </label>
     <div id="saveMsg"></div>
-    <button class="btn block mt" id="saveBtn" data-i18n="saveBtn">تنزيل الملف</button>
-    <p class="tiny mt-s" data-i18n="saveNote">الملف الجديد نسخة من ملفك مع التعديلات فقط. جرّبه على الرسيفر، واحتفظ بالأصلي كما هو.</p>
+    <a class="btn block mt" id="saveBtn" href="https://yousifyacoub14.github.io/buy/" target="_blank" rel="noopener" data-i18n="saveBtn">افتح صفحة الدفع واحفظ ملفك</a>
+    <p class="tiny mt-s" data-i18n="saveNote">١٠٠ جنيه دفعة واحدة مدى الحياة · أورنج كاش أو إنستا باى.</p>
   </section>
 
   <!-- ================= developer / contact ================= -->
@@ -784,7 +711,7 @@ body{font-size:18px}
 
 <div class="bar" id="bar" hidden>
   <div class="bcount" id="bcount"></div>
-  <button class="btn" id="barBtn" data-i18n="barBtn">حفظ وتنزيل</button>
+  <button class="btn" id="barBtn" data-i18n="barBtn">الحفظ فى النسخة الكاملة</button>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite">
@@ -794,11 +721,6 @@ body{font-size:18px}
   <span id="toastText"></span>
 </div>
 
-<!-- Pi SDK is loaded on demand, on the first sign-in tap, so the editor itself
-     never touches the network. If Pi's integration checklist requires the tag in
-     the served page, uncomment the next line and the lazy loader will reuse it.
-<script src="https://sdk.minepi.com/pi-sdk.js"></script>
--->
 <script>
 /* =====================================================================
    CORE:START
@@ -1896,11 +1818,11 @@ var CORE = (function () {
 var I18N = {
   ar: {
     appTitle: "محرر ملفات القنوات",
-    appSub: "db15S · تعديل وحفظ نسخة جديدة",
+    appSub: "db15S · تعديل ملفات القنوات",
     soon: "قريباً",
 
     piTitle: "حساب Pi",
-    piHint: "الدخول اختياري. تعديل الملف وحفظه يعملان بدون حساب.",
+    piHint: "الدخول اختياري. تعديل الملف يعمل بدون حساب.",
     piGuest: "زائر",
     piGuestState: "لم تسجّل الدخول",
     piSignIn: "دخول Pi",
@@ -1952,7 +1874,7 @@ var I18N = {
     selStart: "تحديد",
     arBtn: "تعريب",
     arTitle: "تعريب كل القنوات؟",
-    arBody: "لا يوجد تحديد، لذا ستُعرَّب كل القنوات ({n} قناة). تتغير الأسماء الموجودة في القاموس فقط، والباقي يبقى كما هو. الملف الأصلي لا يتغير ويمكنك التراجع قبل التنزيل.",
+    arBody: "لا يوجد تحديد، لذا ستُعرَّب كل القنوات ({n} قناة). تتغير الأسماء الموجودة في القاموس فقط، والباقي يبقى كما هو. الملف الأصلي لا يتغير ويمكنك التراجع قبل ما تقفل الصفحة.",
     dismiss: "إغلاق",
     restored: "رجعت لجلسة فيها {n} تعديل محفوظ",
     srcGoneTitle: "الملف الأصلي مش متاح",
@@ -1976,9 +1898,9 @@ var I18N = {
     moveYesN: "انقل",
     delCountSub: "ستُحذف من الملف الجديد",
     moveCountSub: "ستنتقل ككتلة واحدة",
-    bulkDelNote: "الملف الأصلي لا يتغير، ويمكنك التراجع قبل التنزيل.",
+    bulkDelNote: "الملف الأصلي لا يتغير، ويمكنك التراجع قبل ما تقفل الصفحة.",
     bulkDelTitle: "حذف القنوات المحدّدة؟",
-    bulkDelBody: "ستُحذف {n} قناة من الملف الجديد. الملف الأصلي لا يتغير، ويمكنك التراجع قبل التنزيل.",
+    bulkDelBody: "ستُحذف {n} قناة من الملف الجديد. الملف الأصلي لا يتغير، ويمكنك التراجع قبل ما تقفل الصفحة.",
     bulkMoveTitle: "نقل القنوات المحدّدة",
     bulkMoveBody: "تنتقل {n} قناة ككتلة واحدة، وترتيبها بينها لا يتغير. جدول الترددات لا يُمسّ.",
     bulkMoveTo: "الموضع الجديد (1 إلى {max})",
@@ -2017,14 +1939,14 @@ var I18N = {
     usedTpNote: "تعرض الترددات التي عليها قنوات فقط.",
 
     saveTitle: "حفظ نسخة جديدة",
-    saveHint: "الملف الأصلي لا يتغير أبداً. ستحصل على ملف جديد باسم تختاره، ويُفحص قبل التنزيل.",
+    saveHint: "الملف الأصلي مش بيتغير. الحفظ والتنزيل فى النسخة الكاملة بس — هنا تفتح ملفك وتعدّل وتشوف كل حاجة شغالة.",
     fileName: "اسم الملف الجديد",
-    saveBtn: "تنزيل الملف",
-    saveNote: "الملف الجديد نسخة من ملفك مع التعديلات فقط. جرّبه على الرسيفر، واحتفظ بالأصلي كما هو.",
+    saveBtn: "افتح صفحة الدفع واحفظ ملفك",
+    saveNote: "١٠٠ جنيه دفعة واحدة مدى الحياة · أورنج كاش أو إنستا باى.",
     noChanges: "لا تعديلات بعد. عدّل اسماً أو تردداً ثم احفظ.",
     changeName: "اسم القناة {i}",
     changeTp: "التردد {i}",
-    barBtn: "حفظ وتنزيل",
+    barBtn: "الحفظ فى النسخة الكاملة",
     barEdits: "{n} تعديل",
     barNone: "لا تعديلات",
     barMerged: "مدموج، لسه ما اتحفظش",
@@ -2080,7 +2002,7 @@ var I18N = {
     ,tpDelete: "حذف تردد"
     ,close: "إغلاق"
     ,delTitle: "حذف القناة؟"
-    ,delBody: "سيُحذف «{name}» من الملف الجديد. الملف الأصلي لا يتغير، ويمكنك التراجع قبل التنزيل."
+    ,delBody: "سيُحذف «{name}» من الملف الجديد. الملف الأصلي لا يتغير، ويمكنك التراجع قبل ما تقفل الصفحة."
     ,delYes: "نعم، احذف"
     ,undo: "تراجع"
     ,undoSvc: "تم حذف «{name}»"
@@ -2125,11 +2047,11 @@ var I18N = {
   },
   en: {
     appTitle: "Channel file editor",
-    appSub: "db15S · edit and save a new copy",
+    appSub: "db15S · channel file editor",
     soon: "soon",
 
     piTitle: "Pi account",
-    piHint: "Signing in is optional. Editing and saving work without an account.",
+    piHint: "Signing in is optional. Editing works without an account.",
     piGuest: "Guest",
     piGuestState: "Not signed in",
     piSignIn: "Sign in with Pi",
@@ -2181,7 +2103,7 @@ var I18N = {
     selStart: "Select",
     arBtn: "Arabize",
     arTitle: "Arabize every channel?",
-    arBody: "Nothing is selected, so all {n} channels will be arabized. Only names found in the dictionary change; the rest stay as they are. The original file is untouched and you can undo before downloading.",
+    arBody: "Nothing is selected, so all {n} channels will be arabized. Only names found in the dictionary change; the rest stay as they are. The original file is untouched and you can undo before you close the page.",
     dismiss: "Dismiss",
     restored: "Back to your session, {n} edits kept",
     srcGoneTitle: "The original file is not reachable",
@@ -2205,9 +2127,9 @@ var I18N = {
     moveYesN: "Move",
     delCountSub: "will be removed from the new file",
     moveCountSub: "will move as one block",
-    bulkDelNote: "Your original file does not change, and you can undo this until you download.",
+    bulkDelNote: "Your original file does not change, and you can undo this until you close the page.",
     bulkDelTitle: "Delete the selected channels?",
-    bulkDelBody: "{n} channel(s) will be removed from the new file. Your original file does not change, and you can undo this until you download.",
+    bulkDelBody: "{n} channel(s) will be removed from the new file. Your original file does not change, and you can undo this until you close the page.",
     bulkMoveTitle: "Move the selected channels",
     bulkMoveBody: "{n} channel(s) move as one block and keep their order among themselves. The transponder table is not touched.",
     bulkMoveTo: "New position (1 to {max})",
@@ -2246,14 +2168,14 @@ var I18N = {
     usedTpNote: "Shows only transponders that carry channels.",
 
     saveTitle: "Save a new copy",
-    saveHint: "The original file never changes. You get a new file with the name you choose, checked before it downloads.",
+    saveHint: "The original file never changes. Saving and downloading are in the full version only: here you open your file, edit it and see everything working.",
     fileName: "New file name",
-    saveBtn: "Download the file",
-    saveNote: "The new file is your file with the edits only. Try it on the receiver and keep the original as it is.",
+    saveBtn: "Open the payment page and save your file",
+    saveNote: "100 EGP once, for life · Orange Cash or InstaPay.",
     noChanges: "No edits yet. Change a name or a frequency, then save.",
     changeName: "Channel name {i}",
     changeTp: "Transponder {i}",
-    barBtn: "Save and download",
+    barBtn: "Saving is in the full version",
     barEdits: "{n} edits",
     barNone: "No edits",
     barMerged: "Merged, not saved yet",
@@ -2309,7 +2231,7 @@ var I18N = {
     ,tpDelete: "Delete transponder"
     ,close: "Close"
     ,delTitle: "Delete this channel?"
-    ,delBody: "«{name}» will be removed from the new file. Your original file does not change, and you can undo this until you download."
+    ,delBody: "«{name}» will be removed from the new file. Your original file does not change, and you can undo this until you close the page."
     ,delYes: "Yes, delete"
     ,undo: "Undo"
     ,undoSvc: "Deleted «{name}»"
@@ -2591,7 +2513,6 @@ function undoLast() {
   if (dropOp(i)) toast(t("toastReverted"));
 }
 
-
 function $(id) { return document.getElementById(id); }
 function esc(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -2629,7 +2550,6 @@ function applyLang() {
     nodes[i].textContent = t(k);
   }
   renderLangs();
-  renderPi();
   if (S.db) { renderFileInfo(); renderTabs(); renderList(); renderChanges(); renderBar(); }
   var q = $("q");
   q.placeholder = S.tab === "channels" ? t("searchCh") : (S.tab === "transponders" ? t("searchTp") : t("searchSat"));
@@ -2686,7 +2606,7 @@ function openBytes(bytes, name) {
   S.q = ""; S.kind = "all"; S.tpAll = false; S.tab = "channels"; S.satFilter = null;
   $("q").value = "";
   $("saveMsg").innerHTML = "";
-  $("outName").value = deriveOutName(name);
+  if ($("outName")) $("outName").value = deriveOutName(name);
   hideUndo();
   closeModal();
 
@@ -2846,7 +2766,6 @@ function updateSticky() {
   stickyIO.observe(sentinel);
 }
 window.addEventListener("resize", updateSticky);
-
 
 /* ---------------- تعريب (Arabize): known channel names ----------------
    One table, one column per language. To add a language later: append a column
@@ -4578,36 +4497,11 @@ function dragEnd() {
   if (target !== i) moveSvc(i, target);
 }
 
-/* ---------------- export ---------------- */
-function doExport() {
-  if (!S.db || !S.base) return;
-  if (S.baseErrors && S.baseErrors.length) {
-    showSaveMsg("err", t("saveBlocked"), S.baseErrors);
-    return;
-  }
-  var res = S.ops.length ? CORE.replay(S.base.buf, S.ops) : { ok: true, bytes: S.base.buf, warnings: [] };
-  if (!res.ok) {
-    showSaveMsg("err", t("saveBlocked"), res.errors);
-    return;
-  }
-  var name = cleanName($("outName").value);
-  $("outName").value = name;
-  var blob = new Blob([res.bytes], { type: "application/octet-stream" });
-  var url = URL.createObjectURL(blob);
-  var a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  a.rel = "noopener";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
-  S.merged = false;
-  renderBar();
-  showSaveMsg("ok", t("saveOk", { n: res.bytes.length }), res.warnings || []);
-  toast(t("toastSaved", { name: name, size: Math.round(res.bytes.length / 1024) }));
-  hideUndo();   /* the undo lasts until the file is downloaded */
-}
+/* ---------------- export ----------------
+   The public page hands no file back: there is no blob, no download and no
+   writing to the drive here. Saving is part of the full version, and the save
+   button is a plain link to the payment page. */
+var BUY_URL = "https://yousifyacoub14.github.io/buy/";
 
 /* ---------------- toast ---------------- */
 var toastTimer = null;
@@ -4617,147 +4511,6 @@ function toast(text) {
   el.classList.add("show");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2600);
-}
-
-/* =====================================================================
-   PI SIGN-IN  (front end only)
-   The editor itself never needs this: no file, no edit and no download
-   depends on it. The SDK script is fetched from Pi's host on the first
-   tap, so the page loads and works with no network at all.
-   ===================================================================== */
-var PI = {
-  sdkUrl: "https://sdk.minepi.com/pi-sdk.js",
-  sandbox: true,        /* true = Pi sandbox (testnet). Set false for the live app. */
-  scopes: ["username"], /* add "payments" when the subscription exists */
-  state: "idle",        /* idle | loading | in | error */
-  user: null,
-  token: null,
-  verified: false,
-  errKey: null,
-  inited: false,
-  sdkPromise: null
-};
-
-/* ---------------------------------------------------------------------
-   WHERE SERVER VERIFICATION GOES.
-
-   Pi is explicit that the browser's user object is for display only and
-   that the access token must be checked on a server: POST the token to
-   your backend, and there call GET https://api.minepi.com/v2/me with
-   "Authorization: Bearer <accessToken>" (401 means the token is bad).
-   That endpoint is not built yet, so this returns verified:false and the
-   page says the account is signed in but not checked. When the server
-   exists, replace the body with:
-
-     return fetch("/api/pi/verify", {
-       method: "POST",
-       headers: { "Content-Type": "application/json" },
-       body: JSON.stringify({ accessToken: accessToken })
-     }).then(function (r) { return r.json(); });
-
-   and keep returning {verified:true|false}. Nothing else has to change.
-   --------------------------------------------------------------------- */
-function verifyOnServer(accessToken) {
-  return Promise.resolve({ verified: false, reason: "not-implemented" });
-}
-
-function piSetState(state, errKey) {
-  PI.state = state;
-  PI.errKey = errKey || null;
-  renderPi();
-}
-
-function renderPi() {
-  var signed = PI.state === "in" && !!PI.user;
-  var username = signed && PI.user.username ? PI.user.username : "";
-  $("piAvatar").textContent = signed ? (username ? username.charAt(0).toUpperCase() : "π") : "π";
-  $("piName").textContent = signed ? (username || t("piIn")) : t("piGuest");
-
-  var st;
-  if (PI.state === "loading") st = t("piSigningIn");
-  else if (signed) st = PI.verified ? t("piStateIn") : t("piStateUnverified");
-  else if (PI.state === "error") st = t(PI.errKey || "piStateFail");
-  else st = t("piGuestState");
-  $("piState").textContent = st;
-
-  var btn = $("piBtn");
-  btn.disabled = PI.state === "loading";
-  btn.textContent = signed ? t("piSignOut") : (PI.state === "loading" ? t("piSigningIn") : t("piSignIn"));
-}
-
-function loadPiSdk() {
-  if (window.Pi) return Promise.resolve();
-  if (PI.sdkPromise) return PI.sdkPromise;
-  PI.sdkPromise = new Promise(function (resolve, reject) {
-    var s = document.createElement("script");
-    var done = false;
-    s.src = PI.sdkUrl;
-    s.async = true;
-    s.onload = function () {
-      if (done) return;
-      done = true;
-      if (window.Pi) resolve();
-      else { PI.sdkPromise = null; reject({ key: "piStateNoSdk" }); }
-    };
-    s.onerror = function () {
-      if (done) return;
-      done = true;
-      PI.sdkPromise = null;
-      reject({ key: "piStateNoSdk" });
-    };
-    document.head.appendChild(s);
-    setTimeout(function () {
-      if (done) return;
-      done = true;
-      if (window.Pi) { resolve(); return; }
-      PI.sdkPromise = null;
-      reject({ key: "piStateNoSdk" });
-    }, 12000);
-  });
-  return PI.sdkPromise;
-}
-
-function piSignInChain() {
-  return loadPiSdk().then(function () {
-    if (!window.Pi) throw { key: "piStateNoSdk" };
-    var step = PI.inited ? Promise.resolve() : Promise.resolve(window.Pi.init({ version: "2.0", sandbox: PI.sandbox }));
-    return step.then(function () {
-      PI.inited = true;
-      return window.Pi.authenticate(PI.scopes);
-    });
-  }).then(function (res) {
-    if (!res || !res.user) throw { key: "piStateFail" };
-    PI.user = res.user;
-    PI.token = res.accessToken || null;
-    PI.verified = false;
-    piSetState("in");
-    return verifyOnServer(PI.token).then(function (v) {
-      PI.verified = !!(v && v.verified);
-      renderPi();
-    });
-  });
-}
-
-/* A sign-in that never settles must not leave the button dead, so the whole
-   chain gets 25 seconds and then reports a plain failure. */
-function piSignIn() {
-  piSetState("loading");
-  var guard = new Promise(function (_, reject) {
-    setTimeout(function () { reject({ key: "piStateFail" }); }, 25000);
-  });
-  Promise.race([piSignInChain(), guard]).catch(function (err) {
-    PI.user = null;
-    PI.token = null;
-    PI.verified = false;
-    piSetState("error", (err && err.key) || "piStateFail");
-  });
-}
-
-function piSignOut() {
-  PI.user = null;
-  PI.token = null;
-  PI.verified = false;
-  piSetState("idle");
 }
 
 /* ---------------- events ---------------- */
@@ -5061,13 +4814,8 @@ function bindGlobal() {
     if (dropOp(i)) { hideUndo(); toast(t("toastReverted")); }
   });
 
-  $("saveBtn").addEventListener("click", doExport);
   $("barBtn").addEventListener("click", function () {
-    $("saveCard").scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-  $("piBtn").addEventListener("click", function () {
-    if (PI.state === "in") piSignOut();
-    else piSignIn();
+    window.open(BUY_URL, "_blank", "noopener");
   });
 }
 
@@ -5082,121 +4830,9 @@ function bindGlobal() {
   }
   applyLang();
   bindGlobal();
-  renderPi();
   /* kept for the automated format tests and for debugging in the console */
-  window.__ce = { S: S, CORE: CORE, openBytes: openBytes, buildOutput: CORE.buildOutput, doExport: doExport,
+  window.__ce = { S: S, CORE: CORE, openBytes: openBytes, buildOutput: CORE.buildOutput,
     runOp: runOp, dropOp: dropOp, moveSvc: moveSvc, startDrag: startDrag, dragEnd: dragEnd, renderAll: renderAll };
-})();
-</script>
-<div id="trialLock" role="dialog" aria-modal="true" aria-labelledby="tlTitle">
-  <div class="tlCard">
-    <div class="tlIcon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="4" y="10" width="16" height="10" rx="2"></rect>
-        <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
-      </svg>
-    </div>
-    <h2 id="tlTitle">خلصت الساعة التجريبية</h2>
-    <p>جرّبت محرر ملفات القنوات ساعة كاملة. النسخة الكاملة بتفتح على طول، ومن غير أي تجربة تانية.</p>
-    <div class="tlPrice">
-      <span class="tlAmount">١٠٠ جنيه</span>
-      <span class="tlOnce">دفعة واحدة · مدى الحياة</span>
-    </div>
-    <div class="tlPay">
-      <div class="tlRow"><span class="lbl">أورنج كاش</span><span class="val">01287804677</span></div>
-      <div class="tlRow"><span class="lbl">إنستا باي</span><span class="val">01287804677</span></div>
-    </div>
-    <a class="tlBtn live" id="trialBuy" href="https://wa.me/201287804677?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B4%D8%AA%D8%B1%D9%8A%20%D9%86%D8%B3%D8%AE%D8%A9%20Chann-ed%20%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9%20%28%D9%A1%D9%A0%D9%A0%20%D8%AC%D9%86%D9%8A%D9%87%29." rel="noopener" target="_blank"><span class="b1">ابعت صورة التحويل على واتساب</span><span class="b2">هنبعتلك التطبيق وكود التفعيل</span></a>
-    <a class="tlDl" id="trialDl" href="https://yousifyacoub14.github.io/download/" rel="noopener">تحميل التطبيق بعد الدفع</a>
-    <p class="tlNote">بعد ما تحوّل، ابعت صورة التحويل على واتساب وهنبعتلك نسخة التطبيق وكود التفعيل. الكود بيفتح على جهاز واحد.</p>
-    <p class="tlFoot">Chann-ed · db15S</p>
-  </div>
-</div>
-<div id="trialWarn" role="alert">
-  <div class="twCard">
-    <strong>باقي ١٠ دقايق وتقفل النسخة التجريبية</strong>
-    <p>احفظ الملف اللي شغال عليه دلوقتي قبل ما تقفل. الملف الأصلي على الفلاشة مش بيتغير.</p>
-    <button type="button" id="trialWarnOk">تمام، هحفظ</button>
-  </div>
-</div>
-<script id="trialScript">
-(function () {
-  var TRIAL_MS = 60 * 60 * 1000;               // 1 hour
-  var WARN_MS = 10 * 60 * 1000;                // warn 10 minutes before it closes
-  var KEY = "chaned.trial.start.v1";           // when this device first opened the page
-
-  var bar = document.getElementById("trialBar");
-  var num = document.getElementById("trialNum");
-  var txt = document.getElementById("trialTxt");
-  var lock = document.getElementById("trialLock");
-  var buy = document.getElementById("trialBuy");
-  var warn = document.getElementById("trialWarn");
-  var warnOk = document.getElementById("trialWarnOk");
-  var timer = null, locked = false, warned = false;
-
-  function readStart() {
-    try {
-      var v = parseInt(localStorage.getItem(KEY), 10);
-      if (isFinite(v) && v > 0) return v;
-    } catch (e) {}
-    return 0;
-  }
-  function writeStart(v) {
-    try { localStorage.setItem(KEY, String(v)); } catch (e) {}
-  }
-
-  var start = readStart();
-  if (!start) { start = Date.now(); writeStart(start); }
-  if (start > Date.now()) { start = Date.now(); writeStart(start); }  // clock moved backwards
-
-  function two(n) { return (n < 10 ? "0" : "") + n; }
-
-  function paint(msLeft) {
-    var s = Math.max(0, Math.floor(msLeft / 1000));
-    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
-    num.textContent = two(h) + ":" + two(m) + ":" + two(sec);
-    if (msLeft <= WARN_MS) {
-      bar.className = "warn";
-      txt.textContent = "باقي ١٠ دقايق وتقفل التجربة";
-    } else {
-      bar.className = "";
-      txt.textContent = "باقي من التجربة المجانية";
-    }
-  }
-
-  function showWarn() {
-    if (warned || locked) return;
-    warned = true;
-    if (warn) { warn.className = "on"; }
-  }
-
-  function showLock() {
-    if (locked) return;
-    locked = true;
-    if (timer) { clearInterval(timer); timer = null; }
-    if (warn) { warn.className = ""; }
-    if (bar) bar.style.display = "none";
-    lock.className = "on";
-    try { window.scrollTo(0, 0); } catch (e) {}
-  }
-
-  if (warnOk) {
-    warnOk.addEventListener("click", function () { warn.className = ""; });
-  }
-
-  function tick() {
-    var left = start + TRIAL_MS - Date.now();
-    if (left <= 0) { paint(0); showLock(); return; }
-    if (left <= WARN_MS) { showWarn(); }
-    paint(left);
-  }
-
-  if (start + TRIAL_MS - Date.now() <= 0) {
-    showLock();
-  } else {
-    tick();
-    timer = setInterval(tick, 1000);
-  }
 })();
 </script>
 <script src="vc.js" defer></script>
