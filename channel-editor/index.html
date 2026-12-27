@@ -558,7 +558,6 @@ body{font-size:18px}
 .unlockNote{margin:8px 0 0;color:#46586a}
 #codeMsg{margin:8px 0 0;min-height:18px;color:#a8362a;font-weight:700}
 #codeMsg.ok{color:#0a5f56}
-#unlockBadge{margin:10px 0 0;color:#0a5f56;font-weight:700}
 #devRow{margin-top:10px}
 /* ---- explainer video ---- */
 .vidcard{padding-bottom:12px}
@@ -599,14 +598,13 @@ body{font-size:18px}
   </section>
 
 
-  <!-- ================= how to buy ================= -->
-  <section class="card paycard" id="payCard" dir="rtl">
-    <p class="p1">التعديل كله مجانى على الصفحة. الحفظ والتنزيل فى النسخة الكاملة.</p>
-    <p class="p2">١٠٠ جنيه دفعة واحدة مدى الحياة · أورنج كاش أو إنستا باى على <b>01287804677</b></p>
-    <div class="prow">
-      <a class="btn" href="https://yousifyacoub14.github.io/buy/" target="_blank" rel="noopener">طريقة الشراء</a>
-      <a class="btn ghost" href="https://wa.me/201287804677" target="_blank" rel="noopener">واتساب</a>
-    </div>
+
+  <!-- ================= android app ================= -->
+  <section class="card" id="dlCard" dir="rtl">
+    <h2><span class="step" aria-hidden="true">⬇</span><span>تطبيق الأندرويد</span></h2>
+    <p class="hint">نفس المحرر كتطبيق على الموبايل. تحميل مباشر، مجانى، ومن غير كود تفعيل.</p>
+    <a class="btn block mt" id="apkBtn" href="/download/chann-ed.apk" download>تحميل التطبيق (APK)</a>
+    <p class="tiny mt-s">الإصدار ١.١.٠ · ٠.٩ ميجابايت · أندرويد ٧ وأحدث · بدون صلاحيات وبدون إنترنت</p>
   </section>
 
   <!-- ================= file ================= -->
@@ -697,36 +695,16 @@ body{font-size:18px}
   <!-- ================= save ================= -->
   <section class="card" id="saveCard" hidden>
     <h2><span class="step" aria-hidden="true">3</span><span data-i18n="saveTitle">حفظ نسخة جديدة</span></h2>
-    <p class="hint" id="saveHintLine" data-i18n="saveHint">الملف الأصلي مش بيتغير. الحفظ والتنزيل فى النسخة الكاملة بس — هنا تفتح ملفك وتعدّل وتشوف كل حاجة شغالة.</p>
+    <p class="hint" id="saveHintLine" data-i18n="saveHint">الملف الأصلي مش بيتغير. سمّي النسخة الجديدة واضغط حفظ.</p>
     <div class="changes" id="changes"></div>
     <div id="saveMsg"></div>
 
-    <div id="lockBox">
-      <a class="btn block mt" id="buyBtn" href="https://yousifyacoub14.github.io/buy/" target="_blank" rel="noopener" data-i18n="saveBtn">افتح صفحة الدفع واحفظ ملفك</a>
-      <div class="unlock">
-        <label class="unlockLabel" for="codeIn" data-i18n="unlockQ">عندك كود تفعيل؟</label>
-        <div class="unlockRow">
-          <input id="codeIn" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX">
-          <button class="btn" id="codeBtn" type="button" data-i18n="unlockBtn">تفعيل</button>
-        </div>
-        <p id="codeMsg"></p>
-        <div id="devRow" hidden>
-          <label class="unlockLabel" for="devIn" data-i18n="unlockDevQ">كود الجهاز من التطبيق</label>
-          <div class="unlockRow">
-            <input id="devIn" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX">
-          </div>
-        </div>
-        <p class="tiny unlockNote" data-i18n="unlockNote">نفس الكود اللي بيفتح التطبيق. بيتفعّل على المتصفح ده مرة واحدة، وبعد كده الحفظ شغال على طول.</p>
-      </div>
-    </div>
-
-    <div id="saveBox" hidden>
+    <div id="saveBox">
       <label class="field mt" style="max-width:100%">
         <span data-i18n="fileName">اسم الملف الجديد</span>
         <input id="outName" type="text" dir="ltr" autocomplete="off" spellcheck="false" value="db-new.bin">
       </label>
       <button class="btn block mt" id="saveBtn" type="button" data-i18n="saveBtnOn">حفظ وتنزيل الملف</button>
-      <p class="tiny" id="unlockBadge" data-i18n="unlockBadge">مفعّل على المتصفح ده ✓</p>
       <p class="tiny mt-s" data-i18n="saveNoteOn">الملف الجديد نسخة من ملفك مع التعديلات فقط. جرّبه على الرسيفر، واحتفظ بالأصلي كما هو.</p>
     </div>
   </section>
@@ -1999,14 +1977,14 @@ var I18N = {
     usedTpNote: "تعرض الترددات التي عليها قنوات فقط.",
 
     saveTitle: "حفظ نسخة جديدة",
-    saveHint: "الملف الأصلي مش بيتغير. الحفظ والتنزيل فى النسخة الكاملة بس — هنا تفتح ملفك وتعدّل وتشوف كل حاجة شغالة.",
+    saveHint: "الملف الأصلي مش بيتغير. سمّي النسخة الجديدة واضغط حفظ.",
     fileName: "اسم الملف الجديد",
-    saveBtn: "افتح صفحة الدفع واحفظ ملفك",
+    saveBtn: "حفظ وتنزيل الملف",
     saveNote: "١٠٠ جنيه دفعة واحدة مدى الحياة · أورنج كاش أو إنستا باى.",
     noChanges: "لا تعديلات بعد. عدّل اسماً أو تردداً ثم احفظ.",
     changeName: "اسم القناة {i}",
     changeTp: "التردد {i}",
-    barBtn: "الحفظ فى النسخة الكاملة",
+    barBtn: "حفظ وتنزيل",
     barBtnOn: "حفظ وتنزيل",
     saveHintOn: "الملف الأصلي مش بيتغير. سمّي النسخة الجديدة واضغط حفظ.",
     saveNoteOn: "الملف الجديد نسخة من ملفك مع التعديلات فقط. جرّبه على الرسيفر، واحتفظ بالأصلي كما هو.",
@@ -2015,7 +1993,6 @@ var I18N = {
     unlockBtn: "تفعيل",
     unlockDevQ: "كود الجهاز من التطبيق",
     unlockNote: "نفس الكود اللي بيفتح التطبيق. بيتفعّل على المتصفح ده مرة واحدة، وبعد كده الحفظ شغال على طول.",
-    unlockBadge: "مفعّل على المتصفح ده ✓",
     codeChecking: "بيتحقق…",
     codeLen: "الكود ١٢ حرف ورقم، زي XXXX-XXXX-XXXX",
     codeBound: "الكود ده مستخدم على متصفح تاني. كلّمنا على واتساب 01287804677 ونفعّلهولك على المتصفح ده.",
@@ -2244,14 +2221,14 @@ var I18N = {
     usedTpNote: "Shows only transponders that carry channels.",
 
     saveTitle: "Save a new copy",
-    saveHint: "The original file never changes. Saving and downloading are in the full version only: here you open your file, edit it and see everything working.",
+    saveHint: "The original file never changes. Name the new copy and press save.",
     fileName: "New file name",
-    saveBtn: "Open the payment page and save your file",
+    saveBtn: "Save and download the file",
     saveNote: "100 EGP once, for life · Orange Cash or InstaPay.",
     noChanges: "No edits yet. Change a name or a frequency, then save.",
     changeName: "Channel name {i}",
     changeTp: "Transponder {i}",
-    barBtn: "Saving is in the full version",
+    barBtn: "Save and download",
     barBtnOn: "Save and download",
     saveHintOn: "The original file never changes. Name the new copy and press save.",
     saveNoteOn: "The new file is your file with only the edits. Try it on the receiver and keep the original as it is.",
@@ -2260,7 +2237,6 @@ var I18N = {
     unlockBtn: "Activate",
     unlockDevQ: "Device code from the app",
     unlockNote: "The same code that unlocks the app. It activates this browser once; after that saving stays on.",
-    unlockBadge: "Activated on this browser ✓",
     codeChecking: "Checking…",
     codeLen: "The code is 12 letters and digits, like XXXX-XXXX-XXXX",
     codeBound: "This code is already used on another browser. Message us on WhatsApp 01287804677 and we will move it to this one.",
@@ -4593,7 +4569,39 @@ function dragEnd() {
    The public page hands no file back: there is no blob, no download and no
    writing to the drive here. Saving is part of the full version, and the save
    button is a plain link to the payment page. */
-var BUY_URL = "https://yousifyacoub14.github.io/buy/";
+
+/* ---------------- export ----------------
+   The edited copy is built here, in the page, and handed to the browser (or to
+   the app's bridge) as a download. The original file is never touched. */
+function doExport() {
+  if (!S.db || !S.base) return;
+  if (S.baseErrors && S.baseErrors.length) {
+    showSaveMsg("err", t("saveBlocked"), S.baseErrors);
+    return;
+  }
+  var res = S.ops.length ? CORE.replay(S.base.buf, S.ops) : { ok: true, bytes: S.base.buf, warnings: [] };
+  if (!res.ok) {
+    showSaveMsg("err", t("saveBlocked"), res.errors);
+    return;
+  }
+  var name = cleanName($("outName").value);
+  $("outName").value = name;
+  var blob = new Blob([res.bytes], { type: "application/octet-stream" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.rel = "noopener";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+  S.merged = false;
+  renderBar();
+  showSaveMsg("ok", t("saveOk", { n: res.bytes.length }), res.warnings || []);
+  toast(t("toastSaved", { name: name, size: Math.round(res.bytes.length / 1024) }));
+  hideUndo();
+}
 
 /* ---------------- toast ---------------- */
 var toastTimer = null;
@@ -4907,8 +4915,10 @@ function bindGlobal() {
   });
 
   $("barBtn").addEventListener("click", function () {
-    window.open(BUY_URL, "_blank", "noopener");
+    doExport();
   });
+  var sb = $("saveBtn");
+  if (sb) sb.addEventListener("click", function () { doExport(); });
 }
 
 /* ---------------- start ---------------- */
@@ -4929,155 +4939,6 @@ function bindGlobal() {
 </script>
 <script src="vc.js" defer></script>
 
-<script>
-/* ---- activation code: unlock saving on this browser ----
-   A buyer who paid gets one code from us. The code is tied to the first browser
-   that uses it; the seller can unbind it from the keygen. The server holds the
-   save function and hands it over only for a valid code, so this page can never
-   save without one. */
-(function () {
-  var API = "https://channed-unlock.vercel.app/api/unlock_v2";
-  var LKEY = "channed.unlock.v1", BKEY = "channed.bid.v1";
-  var on = false;
-
-  function el(id) { return document.getElementById(id); }
-
-  /* one id per browser: the code binds to it */
-  function bid() {
-    var b = "";
-    try { b = localStorage.getItem(BKEY) || ""; } catch (e) {}
-    if (!b) {
-      var m = document.cookie.match(/(?:^|;\s*)ce_bid=([A-Za-z0-9_-]{16,})/);
-      if (m) b = m[1];
-    }
-    if (!b) {
-      var a = new Uint8Array(16);
-      (window.crypto || window.msCrypto).getRandomValues(a);
-      for (var i = 0; i < a.length; i++) b += ("0" + a[i].toString(16)).slice(-2);
-    }
-    try { localStorage.setItem(BKEY, b); } catch (e) {}
-    try { document.cookie = "ce_bid=" + b + ";max-age=31536000;path=/;samesite=lax"; } catch (e) {}
-    return b;
-  }
-
-  function norm(v) {
-    return String(v || "").toUpperCase().replace(/[^0-9A-Z]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
-  }
-
-  function setKey(node, key) {
-    if (!node) return;
-    node.setAttribute("data-i18n", key);
-    node.textContent = t(key);
-  }
-
-  function paint(isOn) {
-    on = isOn;
-    var lock = el("lockBox"), box = el("saveBox");
-    if (lock) lock.hidden = isOn;
-    if (box) box.hidden = !isOn;
-    setKey(el("barBtn"), isOn ? "barBtnOn" : "barBtn");
-    setKey(el("saveHintLine"), isOn ? "saveHintOn" : "saveHint");
-  }
-
-  /* the server sends the save function; running it defines window.__ceSave */
-  function install(mod) {
-    if (!mod) return false;
-    try { window.eval(mod); } catch (e) { return false; }
-    return typeof window.__ceSave === "function";
-  }
-
-  function say(txt, good) {
-    var m = el("codeMsg");
-    if (!m) return;
-    m.textContent = txt || "";
-    m.className = good ? "ok" : "";
-  }
-
-  function load() {
-    var raw = null;
-    try { raw = localStorage.getItem(LKEY); } catch (e) {}
-    if (!raw) return;
-    try {
-      var o = JSON.parse(raw);
-      if (o && o.mod && install(o.mod)) paint(true);
-    } catch (e) {}
-  }
-
-  function unlock() {
-    var code = norm(el("codeIn") ? el("codeIn").value : "");
-    if (code.length !== 12) { say(t("codeLen")); return; }
-    var dev = norm(el("devIn") ? el("devIn").value : "");
-    var btn = el("codeBtn");
-    if (btn) { btn.disabled = true; btn.textContent = t("codeChecking"); }
-    say("");
-    fetch(API, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "unlock", code: code, bid: bid(), dev: dev || undefined })
-    }).then(function (r) { return r.json(); }).then(function (r) {
-      if (r && r.status === "ok" && install(r.mod)) {
-        try { localStorage.setItem(LKEY, JSON.stringify({ code: code, mod: r.mod, at: Date.now() })); } catch (e) {}
-        say("");
-        paint(true);
-        return;
-      }
-      if (r && r.status === "bound") { say(t("codeBound")); return; }
-      if (r && r.status === "unknown" && !dev) {
-        var row = el("devRow");
-        if (row) row.hidden = false;
-        say(t("codeNeedDev"));
-        return;
-      }
-      if (r && r.status === "busy") { say(t("codeBusy")); return; }
-      say(t("codeBad"));
-    }).catch(function () {
-      say(t("codeNet"));
-    }).then(function () {
-      if (btn) { btn.disabled = false; btn.textContent = t("unlockBtn"); }
-    });
-  }
-
-  var b = el("codeBtn");
-  if (b) b.addEventListener("click", unlock);
-  var ci = el("codeIn");
-  if (ci) {
-    ci.addEventListener("keydown", function (e) { if (e.key === "Enter") { unlock(); } });
-    ci.addEventListener("input", function () {
-      var atEnd = ci.selectionStart === ci.value.length;
-      var raw = norm(ci.value).slice(0, 12);
-      ci.value = raw.replace(/(.{4})(?=.)/g, "$1-");
-      if (atEnd) { try { ci.setSelectionRange(ci.value.length, ci.value.length); } catch (e) {} }
-    });
-  }
-  var di = el("devIn");
-  if (di) {
-    di.addEventListener("keydown", function (e) { if (e.key === "Enter") { unlock(); } });
-    di.addEventListener("input", function () {
-      var atEnd = di.selectionStart === di.value.length;
-      var raw = norm(di.value).slice(0, 8);
-      di.value = raw.replace(/(.{4})(?=.)/g, "$1-");
-      if (atEnd) { try { di.setSelectionRange(di.value.length, di.value.length); } catch (e) {} }
-    });
-  }
-  var sb = el("saveBtn");
-  if (sb) sb.addEventListener("click", function () { if (window.__ceSave) window.__ceSave(); });
-
-  /* the bar button is wired in the page script to open the payment page. On a
-     browser that is already activated it must save instead, so the old listener
-     comes off with the node. */
-  var bar = el("barBtn");
-  if (bar) {
-    var fresh = bar.cloneNode(true);
-    bar.parentNode.replaceChild(fresh, bar);
-    fresh.addEventListener("click", function () {
-      if (on && window.__ceSave) { window.__ceSave(); return; }
-      window.open("https://yousifyacoub14.github.io/buy/", "_blank", "noopener");
-    });
-  }
-
-  load();
-})();
-</script>
 
 </body>
 </html>
